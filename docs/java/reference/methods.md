@@ -260,7 +260,7 @@ public record WorkflowStatus(
     // The workflow ID
     String workflowId,
     // The workflow status: ENQUEUED, PENDING, DELAYED, SUSPENDED, SUCCESS, ERROR, CANCELLED, or MAX_RECOVERY_ATTEMPTS_EXCEEDED.
-    // UNKNOWN if this version of DBOS doesn't know the stored status; see statusValue.
+    // UNKNOWN if this version of DBOS doesn't know the stored status.
     WorkflowState status,
     // The name of the workflow function
     String workflowName,
@@ -327,9 +327,7 @@ public record WorkflowStatus(
     // Whether this is a debounced workflow, whose deduplication ID is its debounce key
     Boolean isDebounced,
     // The latest a debounced workflow's start may be pushed back to, or null for no cap
-    Instant debounceDeadline,
-    // The status as stored, which names the status even when status is UNKNOWN
-    String statusValue
+    Instant debounceDeadline
 )
 ```
 
@@ -1183,7 +1181,7 @@ public enum WorkflowState {
 `WorkflowState.isActive()` returns `true` for `PENDING`, `ENQUEUED`, `DELAYED`, and [`SUSPENDED`](../tutorials/workflow-tutorial.md#suspending-workflows).
 `WorkflowState.isTerminal()` returns `true` for `SUCCESS`, `ERROR`, `CANCELLED`, and `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
 
-`UNKNOWN` is never stored: DBOS reports it when it reads a status it doesn't know, and keeps the stored string in `WorkflowStatus.statusValue()`.
+`UNKNOWN` is never stored: DBOS reports it when it reads a status it doesn't know, such as one a newer DBOS version wrote, and leaves the stored status as it is.
 Since DBOS can't tell whether such a workflow is still running, `UNKNOWN` is neither active nor terminal: waiting for its result keeps waiting, and rewinding it is refused.
 
 ## Serialization Strategy

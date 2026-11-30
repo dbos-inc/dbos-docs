@@ -80,7 +80,7 @@ Naming a partitioned queue without a partition key, for a workflow that has none
 `WorkflowState` gains two constants:
 
 - **`SUSPENDED`**: the workflow is [suspended](./tutorials/workflow-tutorial.md#suspending-workflows). It counts as active, so listings of active workflows, deduplication, and waiting for a result treat it as in flight.
-- **`UNKNOWN`**: DBOS read a status it doesn't know, such as one a newer DBOS version wrote. Before, reading such a status threw. `WorkflowStatus.statusValue()` holds the stored string, and `withStatus(WorkflowState.UNKNOWN)` lists every such workflow.
+- **`UNKNOWN`**: DBOS read a status it doesn't know, such as one a newer DBOS version wrote. Before, reading such a status threw. DBOS leaves the stored status as it is, and `withStatus(WorkflowState.UNKNOWN)` lists every such workflow.
 
 A `switch` expression over `WorkflowState` without a `default` branch no longer compiles.
 
@@ -113,7 +113,6 @@ DBOS Java doesn't support one, and `dbos.launch()` and `DBOSClient` now refuse i
 `DBOSConfig` gains `transactEnterpriseKey` and `suspendMode`.
 Code that calls its canonical constructor directly must pass the new values, and code compiled against 1.3 that calls it fails with `NoSuchMethodError`.
 Code that builds it with `DBOSConfig.defaults(...)` and the `with` methods is unaffected.
-`WorkflowStatus` and `DeduplicationHolder` gain `statusValue`, and keep their previous constructors.
 
 #### Moved Enterprise Contract Classes
 

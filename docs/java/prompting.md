@@ -1486,8 +1486,7 @@ public record WorkflowStatus(
     String scheduleName,       // The schedule that started this workflow, if any
     String applicationName,    // The application that owns this workflow, or null if unclaimed
     Boolean isDebounced,       // Whether this is a debounced workflow
-    Instant debounceDeadline,  // The latest a debounced workflow's start may be pushed back to, if capped
-    String statusValue         // The status as stored, which names the status even when status is UNKNOWN
+    Instant debounceDeadline   // The latest a debounced workflow's start may be pushed back to, if capped
 )
 ```
 
