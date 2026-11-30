@@ -1633,6 +1633,16 @@ Start a new execution of a workflow from a specific step. Steps before `startSte
   - **queueName**: Enqueue the forked workflow on this queue instead of starting immediately
   - **queuePartitionKey**: Partition key for partitioned queues
 
+### recoverWorkflows
+
+```java
+List<WorkflowHandle<Object, Exception>> recoverWorkflows(List<String> executorIds)
+```
+
+Recover the `PENDING` workflows of the given executors (for example, executors that crashed or were shut down) and return handles to them.
+Each recovered workflow is re-enqueued, then resumes from its last completed step on an executor running its application version.
+Safe to call more than once. On `DBOS` only, not `DBOSClient`. Throws `IllegalStateException` if called before launch or from within a workflow or step.
+
 
 ## Configuring DBOS
 

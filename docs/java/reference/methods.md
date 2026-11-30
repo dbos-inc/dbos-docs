@@ -791,6 +791,31 @@ Called from a workflow, the rewind is recorded as a step, so a recovered caller 
 - `IllegalStateException` if the workflow is not in a terminal state, or its status changed while it was being rewound. In the second case, retry the rewind.
 - `RuntimeException` if a step factory's checkpoints could not be deleted. The workflow is not rewound, and the rewind can be retried.
 
+### recoverWorkflows
+
+```java
+List<WorkflowHandle<Object, Exception>> recoverWorkflows(List<String> executorIds)
+```
+
+Recover the `PENDING` workflows of the given executors, for example executors that crashed or were shut down.
+Each recovered workflow is re-enqueued, on whatever application version it was started, then resumes from its last completed step on an executor running that version.
+Returns a handle to each workflow this call re-enqueued: an empty list of executors, or executors with no `PENDING` workflows, return an empty list.
+See [Workflow Recovery](../../production/workflow-recovery.md) for details.
+
+Only recovers workflows belonging to this application.
+Safe to call more than once: a workflow already picked up by a live executor is not recovered again.
+Available on `DBOS` only: [`DBOSClient`](./client.md) has no `recoverWorkflows`.
+
+**Parameters:**
+- **executorIds**: The IDs of the executors whose workflows to recover. Must not be `null`.
+
+**Throws:**
+- `IllegalStateException` if called before DBOS is launched, or from within a workflow or step. Nothing is re-enqueued.
+
+```java
+var handles = dbos.recoverWorkflows(List.of("executor-1"));
+```
+
 ### updateWorkflowAttributes
 
 ```java
