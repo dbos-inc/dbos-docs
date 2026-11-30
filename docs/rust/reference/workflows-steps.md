@@ -492,7 +492,7 @@ async fn checkout(cart: u32) -> dbos::Result<u32, CheckoutError> {
 | `NotLaunched` / `AlreadyLaunched` | A call needs a launched instance, or an unlaunched one (registering a workflow). |
 | `NotInWorkflow` | A call that needs a workflow (`send`, `recv`, `set_event`, `get_event`, management free functions) was made outside one. |
 | `InsideStep` | A call that can't run in a step was made inside one. |
-| `InsideWorkflow` | `apply_schedules`, `backfill_schedule` or `trigger_schedule` was called from a workflow. |
+| `InsideWorkflow` | `apply_schedules`, `backfill_schedule`, `trigger_schedule` or `recover_workflows` was called from a workflow. |
 | `WrongInstance` | A `DBOS` method was called from a workflow another instance runs. |
 | `Config` | The configuration is invalid. |
 | `InvalidArgument` | An argument is out of range or inconsistent, such as priority 0 or a zero duration. |

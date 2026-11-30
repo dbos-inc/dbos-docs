@@ -356,6 +356,28 @@ Re-run a finished workflow (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATT
 [`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html): `start_step` (default 0, the whole workflow), `app_version`, `queue_name`, `queue_partition_key`.
 Rewinding an unfinished workflow returns `dbos::sysdb::Error::WorkflowNotRewindable`; cancel it first.
 
+### recover_workflows
+
+```rust
+impl DBOS {
+    pub async fn recover_workflows<R, E>(&self, executor_ids: &[&str]) -> dbos::Result<Vec<WorkflowHandle<R, E>>>;
+}
+```
+
+Recover the `PENDING` workflows of the given executors, for example executors that crashed or were shut down.
+Each recovered workflow is re-enqueued, on whatever application version it was started, then resumes from its last completed step on an executor running that version.
+Returns a handle to each workflow this call re-enqueued: no executors, or executors with no `PENDING` workflows, return an empty `Vec`.
+See [Workflow Recovery](../../production/workflow-recovery.md) for details.
+
+Only recovers workflows belonging to this application.
+Safe to call more than once: a workflow already picked up by a live executor is not recovered again.
+There is no free function, and the [Client](./client.md) has no such method.
+Before launch it returns `Error::NotLaunched`, and from within a workflow or one of its steps `Error::InsideWorkflow`, without re-enqueueing anything.
+
+```rust
+let handles = dbos.recover_workflows::<(), dbos::EngineOnly>(&["executor-1"]).await?;
+```
+
 ### delete
 
 ```rust

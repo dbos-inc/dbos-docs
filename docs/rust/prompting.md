@@ -829,6 +829,20 @@ async fn fork_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 }
 ```
 
+```rust
+async fn recover_example(dbos: &DBOS) -> dbos::Result<()> {
+    // Re-enqueue the PENDING workflows of executors that crashed or were shut down.
+    let handles = dbos
+        .recover_workflows::<String, dbos::EngineOnly>(&["executor-1"])
+        .await?;
+    println!("Recovered {} workflows", handles.len());
+    Ok(())
+}
+```
+
+`DBOS::recover_workflows` returns a handle to each recovered workflow; each resumes from its last completed step on an executor running its application version.
+It is safe to call more than once, has no free function and no `Client` method, and returns `Error::InsideWorkflow` if called from within a workflow or step.
+
 Inside a workflow, use the free functions, which are recorded as steps:
 
 ```rust
