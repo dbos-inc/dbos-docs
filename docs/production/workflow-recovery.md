@@ -20,7 +20,7 @@ See [Distributed Recovery](../conductor/distributed-recovery.md) for details.
 When an executor launches, it recovers its own `PENDING` workflows.
 On a single server, this means that each time you restart your application, DBOS recovers all workflows that were executing before the restart.
 
-In a distributed setting, give each executor a unique, stable executor ID through DBOS configuration ([Python](../python/reference/configuration.md#application-settings), [TypeScript](../typescript/reference/configuration.md#application-settings)).
+In a distributed setting, give each executor a unique, stable executor ID through DBOS configuration ([Python](../python/reference/configuration.md#application-settings), [TypeScript](../typescript/reference/configuration.md#application-settings), [Go](../golang/reference/configuration.md#configuring-dbos), [Java](../java/reference/lifecycle.md#dbosconfig), [Rust](../rust/reference/configuration.md#config)).
 An executor that restarts with the same ID recovers its own workflows.
 If an executor is gone for good (for example, its host failed or it was scaled down), recover its workflows from any other executor:
 
@@ -41,6 +41,33 @@ const handles = await DBOS.recoverWorkflows(["executor-1"]);
 ```
 
 See [`DBOS.recoverWorkflows`](../typescript/reference/methods.md#dbosrecoverworkflows).
+
+</TabItem>
+<TabItem value="golang" label="Go">
+
+```go
+handles, err := dbos.RecoverWorkflows[any](dbosContext, []string{"executor-1"})
+```
+
+See [`RecoverWorkflows`](../golang/reference/methods.md#recoverworkflows).
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+var handles = dbos.recoverWorkflows(List.of("executor-1"));
+```
+
+See [`recoverWorkflows`](../java/reference/methods.md#recoverworkflows).
+
+</TabItem>
+<TabItem value="rust" label="Rust">
+
+```rust
+let handles = dbos.recover_workflows::<(), dbos::EngineOnly>(&["executor-1"]).await?;
+```
+
+See [`recover_workflows`](../rust/reference/methods.md#recover_workflows).
 
 </TabItem>
 </Tabs>
