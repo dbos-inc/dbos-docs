@@ -1,7 +1,7 @@
 # Sharding
 
 > :::info
-> Sharding is a [DBOS Transact Enterprise](../../explanations/transact-enterprise.md) feature.
+> Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
 > :::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.

@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.a14e5069.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -38,7 +38,7 @@ This acts as a <a href="https://en.wikipedia.org/wiki/Dead_letter_queue" target=
 If a workflow exceeds this limit, its status is set to <code>MAX_RECOVERY_ATTEMPTS_EXCEEDED</code> and it is no longer automatically recovered.</li>
 <li class=""><strong>serialization</strong>: The default <a class="" href="/explanations/portable-workflows">serialization format</a> to use for local invocations of this workflow. Set to <code>&quot;portable&quot;</code> to test <a class="" href="/explanations/portable-workflows">cross-language interoperability</a>.</li>
 <li class=""><strong>inputSchema</strong>: A schema for validating and optionally transforming workflow input arguments. Must have a <code>.parse()</code> method, making it compatible with <a href="https://zod.dev/" target="_blank" rel="noopener noreferrer" class="">Zod</a> schemas, AJV wrappers, or any custom validator. The schema receives the arguments as an array (tuple) and should return the validated/transformed array. Runs before the workflow function on every invocation (direct call, queue dispatch, and recovery). See <a href="#input-validation-and-coercion" class="">Input Validation and Coercion</a> below for details and examples.</li>
-<li class=""><strong>autoUpgrade</strong>: Whether to <a class="" href="/typescript/tutorials/upgrading-workflows#auto-upgrading-workflows">auto-upgrade</a> this workflow, automatically moving instances of it left on older application versions to the latest version. If <code>true</code>, the workflow is auto-upgraded even if <a class="" href="/typescript/reference/configuration#dbos-transact-enterprise-settings"><code>autoUpgrade</code></a> isn&#x27;t set in your configuration; if <code>false</code>, it is never auto-upgraded. If not set, follows <code>autoUpgrade</code> in your configuration. Requires <a class="" href="/explanations/transact-enterprise">DBOS Transact Enterprise</a>.</li>
+<li class=""><strong>autoUpgrade</strong>: Whether to <a class="" href="/typescript/tutorials/upgrading-workflows#auto-upgrading-workflows">auto-upgrade</a> this workflow, automatically moving instances of it left on older application versions to the latest version. If <code>true</code>, the workflow is auto-upgraded even if <a class="" href="/typescript/reference/configuration#dbos-transact-enterprise-settings"><code>autoUpgrade</code></a> isn&#x27;t set in your configuration; if <code>false</code>, it is never auto-upgraded. If not set, follows <code>autoUpgrade</code> in your configuration. Requires the <a class="" href="/explanations/transact-enterprise">DBOS Enterprise Extensions</a>.</li>
 </ul>
 </li>
 </ul>

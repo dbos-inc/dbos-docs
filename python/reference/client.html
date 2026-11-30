@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.a14e5069.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -58,8 +58,8 @@ The synchronous variants raise a <code>RuntimeError</code> there instead of bloc
 <li class=""><code>observability_query_timeout_sec</code>: The statement timeout, in seconds, applied to the client&#x27;s observability queries (such as listing workflows, queued workflows, and workflow steps) on a Postgres system database. A query that exceeds the timeout raises <code>DBOSQueryTimeoutError</code>. Defaults to 30 seconds. Set to zero or a negative value to disable the timeout. See <a class="" href="/python/reference/configuration#database-connection-settings"><code>observability_query_timeout_sec</code></a> in the configuration reference.</li>
 <li class=""><code>sys_db_idle_transaction_timeout_sec</code>: The Postgres <code>idle_in_transaction_session_timeout</code>, in seconds, set on the system database connections the client creates. Defaults to 60 seconds.</li>
 <li class=""><code>sharding</code>: Whether to connect to a <a class="" href="/python/tutorials/sharding">sharded system database</a>. Defaults to <code>False</code>.</li>
-<li class=""><code>external_stores</code>: The stores for <a class="" href="/python/tutorials/external-storage">external objects</a>, matching your application&#x27;s. Requires DBOS Transact Enterprise.</li>
-<li class=""><code>workflow_archive</code>: Your application&#x27;s <a class="" href="/python/tutorials/workflow-archiving">workflow archive</a>. Set it so workflows the client cancels are archived, and to import archived workflows. Requires DBOS Transact Enterprise.</li>
+<li class=""><code>external_stores</code>: The stores for <a class="" href="/python/tutorials/external-storage">external objects</a>, matching your application&#x27;s. Requires the DBOS Enterprise Extensions.</li>
+<li class=""><code>workflow_archive</code>: Your application&#x27;s <a class="" href="/python/tutorials/workflow-archiving">workflow archive</a>. Set it so workflows the client cancels are archived, and to import archived workflows. Requires the DBOS Enterprise Extensions.</li>
 </ul>
 <p><strong>Example syntax:</strong></p>
 <p>This DBOS client connects to the system database specified in the <code>DBOS_SYSTEM_DATABASE_URL</code> environment variable.</p>
