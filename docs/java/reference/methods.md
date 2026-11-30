@@ -100,29 +100,34 @@ A record describing a single message in a [`sendBulk`](#sendbulk) batch.
 
 ```java
 <T> Optional<T> recv(String topic, Duration timeout)
+<T> Optional<T> recv(String topic, Duration timeout, boolean suspend)
 ```
 
 Receive and return a message sent to this workflow.
 Can only be called from within a workflow.
 Messages are dequeued first-in, first-out from a queue associated with the topic.
-Calls to `recv` wait for the next message in the queue, returning null if the wait times out. If the workflow is cancelled while waiting, `recv` throws `DBOSWorkflowCancelledException`.
+Calls to `recv` wait for the next message in the queue, returning an empty `Optional` if the wait times out. If the workflow is cancelled while waiting, `recv` throws `DBOSWorkflowCancelledException`.
 
 **Parameters:**
 - **topic**: A topic queue on which to wait.
 - **timeout**: A timeout duration. If the wait times out, return an empty Optional.
+- **suspend**: If `true` and no message is waiting, [suspend the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until a message arrives on its topic or the timeout passes, instead of keeping it in memory. Requires [`withSuspendMode`](./lifecycle.md#dbosconfig) and the DBOS Enterprise Extensions; otherwise throws `IllegalStateException`. Defaults to `false`.
 
 ### sleep
 
 ```java
-void sleep(Duration sleepduration)
+void sleep(Duration duration)
+void sleep(Duration duration, boolean suspend)
 ```
 
 Sleep for the given duration.
 If called from within a workflow, this sleep is durable&mdash;it records its intended wake-up time in the database so if it is interrupted and recovers, it still wakes up at the intended time.
+The wake-up time is set on the database's clock, so recovering the workflow on a host whose clock differs doesn't move it.
 If called from outside a workflow, or from within a step, it behaves like a regular `Thread.sleep`.
 
 **Parameters:**
 - **duration**: The duration to sleep.
+- **suspend**: If `true`, [suspend the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the sleep ends, instead of keeping it in memory. A sleep with at most one second left doesn't suspend. Requires [`withSuspendMode`](./lifecycle.md#dbosconfig) and the DBOS Enterprise Extensions; otherwise throws `IllegalStateException`. Defaults to `false`.
 
 ### writeStream
 
@@ -254,7 +259,8 @@ This object has the following definition:
 public record WorkflowStatus(
     // The workflow ID
     String workflowId,
-    // The workflow status: ENQUEUED, PENDING, DELAYED, SUCCESS, ERROR, CANCELLED, or MAX_RECOVERY_ATTEMPTS_EXCEEDED
+    // The workflow status: ENQUEUED, PENDING, DELAYED, SUSPENDED, SUCCESS, ERROR, CANCELLED, or MAX_RECOVERY_ATTEMPTS_EXCEEDED.
+    // UNKNOWN if this version of DBOS doesn't know the stored status; see statusValue.
     WorkflowState status,
     // The name of the workflow function
     String workflowName,
@@ -321,7 +327,9 @@ public record WorkflowStatus(
     // Whether this is a debounced workflow, whose deduplication ID is its debounce key
     Boolean isDebounced,
     // The latest a debounced workflow's start may be pushed back to, or null for no cap
-    Instant debounceDeadline
+    Instant debounceDeadline,
+    // The status as stored, which names the status even when status is UNKNOWN
+    String statusValue
 )
 ```
 
@@ -409,7 +417,7 @@ ListWorkflowsInput withStatus(WorkflowState... statuses)
 ListWorkflowsInput withStatus(List<WorkflowState> statuses)
 ```
 
-Filter workflows by status. Status must be one of: `ENQUEUED`, `PENDING`, `DELAYED`, `SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
+Filter workflows by status. Status must be one of: `ENQUEUED`, `PENDING`, `DELAYED`, `SUSPENDED`, `SUCCESS`, `ERROR`, `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, or `UNKNOWN`, which matches every workflow whose status this version of DBOS doesn't know.
 
 #### withApplicationVersion
 
@@ -651,7 +659,7 @@ void cancelWorkflows(List<String> workflowIds)
 void cancelWorkflows(List<String> workflowIds, boolean cancelChildren)
 ```
 
-Cancel one or more workflows. This sets their status to `CANCELLED`, removes them from their queue (if enqueued) and preempts execution (interrupting at the beginning of the next step).
+Cancel one or more workflows. This sets their status to `CANCELLED` and preempts execution (interrupting at the beginning of the next step). A cancelled workflow keeps its queue, partition key, and priority, so [resuming](#resumeworkflow) it puts it back where it was.
 
 A workflow can't cancel itself: called from inside a workflow, or one of its steps, with the calling workflow among the targets, this throws `IllegalArgumentException` and cancels nothing.
 From a workflow body, the refusal is recorded as the call's step, so a recovered workflow throws it again.
@@ -665,21 +673,27 @@ A workflow that wants to stop should return or throw instead.
 ```java
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId)
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName)
+<T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName, String queuePartitionKey)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName)
+List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName, String queuePartitionKey)
 ```
 
 Resume one or more workflows from their last completed step. You can use this to resume workflows that are cancelled or have exceeded their maximum recovery attempts.
 
-Resuming a workflow sets it back to `ENQUEUED`, on `queueName` if given and otherwise on the DBOS internal queue, which has no flow control, so the workflow starts as soon as an executor dequeues it.
-This works on a workflow that is already `ENQUEUED`, so you can also use it to start an enqueued workflow without waiting on its queue, or to move a workflow stranded on a deleted or [newly partitioned](./queues.md#queueoptions) queue.
+Resuming a workflow sets it back to `ENQUEUED`, on `queueName` if given, otherwise on the queue it was on, or on the DBOS internal queue if it wasn't on one.
+The internal queue has no flow control, so a workflow resumed there starts as soon as an executor dequeues it.
+The workflow keeps its partition key unless you name another; naming only a partition key moves it to that partition of its own queue.
+This works on a workflow that is already `ENQUEUED`, so you can also use it to move an enqueued workflow to another queue or partition, or to move a workflow stranded on a deleted or [newly partitioned](./queues.md#queueoptions) queue.
 A resumed workflow keeps its application version, so it runs only on an executor of that version.
 Workflows that already completed with `SUCCESS` or `ERROR` are left unchanged; to run one of them again, [rewind](#rewindworkflow) or [fork](#forkworkflow) it.
 
 A workflow can't resume itself: called from inside a workflow, or one of its steps, with the calling workflow among the targets, this throws `IllegalArgumentException` and resumes nothing.
+It also throws `IllegalArgumentException`, resuming nothing, if `queueName` names a queue that doesn't exist, or a partition key is given with a named queue that isn't partitioned.
 
 **Parameters:**
-- **queueName**: The queue to enqueue the resumed workflow on. If omitted or `null`, it is enqueued on the DBOS internal queue.
+- **queueName**: The queue to enqueue the resumed workflow on. If omitted or `null`, the workflow goes back on its own queue, or the DBOS internal queue if it has none.
+- **queuePartitionKey**: The partition to enqueue the resumed workflow in. If omitted or `null`, the workflow keeps its own partition key.
 
 ### deleteWorkflow
 
@@ -732,8 +746,11 @@ Start a new execution of a workflow from a specific step. The input step ID (`st
   - **forkedWorkflowId**: The workflow ID for the newly forked workflow (if not provided, generate a UUID)
   - **applicationVersion**: The application version for the forked workflow (inherited from the original if not provided)
   - **timeout**: A `Duration` timeout for the forked workflow. Pass `null` for no timeout.
-  - **queueName**: Enqueue the forked workflow on this queue instead of starting it immediately. Set it with `withQueue(QueueName)` or `withQueue(String)`; `withQueue(Queue)` is *(deprecated since 1.1)*.
-  - **queuePartitionKey**: Partition key for the queue (only for partitioned queues).
+  - **queueName**: The queue to enqueue the forked workflow on. Defaults to the original's queue, or the DBOS internal queue if it had none. Set it with `withQueue(QueueName)` or `withQueue(String)`; `withQueue(Queue)` is *(deprecated since 1.1)*.
+  - **queuePartitionKey**: Partition key for the queue (only for partitioned queues). Defaults to the original's.
+
+The forked workflow also keeps the original's priority.
+`forkWorkflow` throws `IllegalArgumentException` if the options name a queue that doesn't exist, or a partition key with a named queue that isn't partitioned.
 
 ### rewindWorkflow
 
@@ -782,12 +799,12 @@ Called from a workflow, the rewind is recorded as a step, so a recovered caller 
 - **startStep**: The first step to discard and run again. `0` re-runs the whole workflow.
 - **options**:
   - **applicationVersion**: The application version on which the rewound workflow runs. Useful for "patching" a workflow that failed due to a bug in a previous application version. Defaults to the workflow's current version.
-  - **queueName**: The queue on which to enqueue the rewound workflow. Defaults to the DBOS internal queue, which dequeues it immediately.
-  - **queuePartitionKey**: The partition key to enqueue the rewound workflow under, if the queue is partitioned.
+  - **queueName**: The queue on which to enqueue the rewound workflow. Defaults to the workflow's own queue, or the DBOS internal queue, which dequeues it immediately, if it has none.
+  - **queuePartitionKey**: The partition key to enqueue the rewound workflow under, if the queue is partitioned. Defaults to the workflow's own key.
 
 **Throws:**
 - `DBOSNonExistentWorkflowException` if the workflow does not exist.
-- `IllegalArgumentException` if `startStep` is negative, the queue does not exist, or the partition key does not match whether the queue is partitioned.
+- `IllegalArgumentException` if `startStep` is negative, the options name a queue that does not exist, or they name a partition key with a queue that is not partitioned.
 - `IllegalStateException` if the workflow is not in a terminal state, or its status changed while it was being rewound. In the second case, retry the rewind.
 - `RuntimeException` if a step factory's checkpoints could not be deleted. The workflow is not rewound, and the rewind can be retried.
 
@@ -1154,14 +1171,20 @@ public enum WorkflowState {
     PENDING,    // Currently executing
     ENQUEUED,   // Waiting on a queue to be dequeued
     DELAYED,    // Waiting until a delay expires before being dequeued
+    SUSPENDED,  // Suspended while waiting; see Suspending Workflows
     SUCCESS,    // Completed successfully
     ERROR,      // Threw an unhandled exception
     CANCELLED,  // Cancelled by cancelWorkflow()
-    MAX_RECOVERY_ATTEMPTS_EXCEEDED  // Crashed too many times; requires manual intervention
+    MAX_RECOVERY_ATTEMPTS_EXCEEDED,  // Crashed too many times; requires manual intervention
+    UNKNOWN     // A status this version of DBOS doesn't know, such as one a newer version wrote
 }
 ```
 
-`WorkflowState.isActive()` returns `true` for `PENDING`, `ENQUEUED`, and `DELAYED`.
+`WorkflowState.isActive()` returns `true` for `PENDING`, `ENQUEUED`, `DELAYED`, and [`SUSPENDED`](../tutorials/workflow-tutorial.md#suspending-workflows).
+`WorkflowState.isTerminal()` returns `true` for `SUCCESS`, `ERROR`, `CANCELLED`, and `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
+
+`UNKNOWN` is never stored: DBOS reports it when it reads a status it doesn't know, and keeps the stored string in `WorkflowStatus.statusValue()`.
+Since DBOS can't tell whether such a workflow is still running, `UNKNOWN` is neither active nor terminal: waiting for its result keeps waiting, and rewinding it is refused.
 
 ## Serialization Strategy
 

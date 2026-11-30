@@ -32,11 +32,26 @@ or with the ['dbos.send_message' PL/pgSQL function](../../explanations/system-ta
 
 ```java
 <T> Optional<T> recv(String topic, Duration timeout)
+<T> Optional<T> recv(String topic, Duration timeout, boolean suspend)
 ```
 
 Workflows can call `dbos.recv()` to receive messages sent to them, optionally for a particular topic.
 Each call to `recv()` waits for and consumes the next message to arrive in the queue for the specified topic, returning `Optional.empty()` if the wait times out.
 If the topic is not specified, this method only receives messages sent without a topic.
+
+If a workflow may wait a long time for a message, you can [suspend it](./workflow-tutorial.md#suspending-workflows) while it waits by passing `true` as `suspend`, so it consumes no resources while waiting:
+
+```java
+@Workflow
+public String approvalWorkflow() {
+    // Ask a reviewer for approval, then suspend for up to a week while waiting for a decision
+    return dbos.<String>recv("approval", Duration.ofDays(7), true).orElse("no decision");
+}
+```
+
+If a message is already waiting, `recv` returns it immediately.
+Otherwise, the workflow suspends until a message is sent on its topic or the timeout passes.
+Any `send` on that topic wakes it, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode.
 
 #### sendBulk
 

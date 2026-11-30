@@ -464,7 +464,7 @@ void onUserTaskSubmission(String userID, Task task) {
 Every enqueue on a partitioned queue must supply a partition key.
 `dbos.startWorkflow` throws if you omit it, but a workflow enqueued without a partition key by other means (such as a [`DBOSClient`](../reference/client.md)) stays `ENQUEUED` and is never dequeued.
 For the same reason, partitioning a queue that already has enqueued workflows strands them; drain the queue first.
-Workflows stranded this way can be moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](../reference/methods.md#resumeworkflow).
+Workflows stranded this way can be given a partition key on the same queue with [`dbos.resumeWorkflow(workflowId, null, partitionKey)`](../reference/methods.md#resumeworkflow), or moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](../reference/methods.md#resumeworkflow).
 :::
 
 #### Combining Queue-Wide and Per-Partition Limits
@@ -512,7 +512,7 @@ The limits of a queue registered with `partitionQueue` cannot be changed with `u
 
 You can set a deduplication ID for an enqueued workflow using [`withQueue`](../reference/workflows-steps.md#startworkflow) when calling `startWorkflow`.
 At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue.
-If a workflow with a deduplication ID is currently enqueued or actively executing (status `DELAYED`, `ENQUEUED`, or `PENDING`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception.
+If a workflow with a deduplication ID is currently enqueued, suspended, or actively executing (status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception.
 
 For example, this is useful if you only want to have one workflow active at a time per user&mdash;set the deduplication ID to the user's ID.
 

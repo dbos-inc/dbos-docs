@@ -59,14 +59,14 @@ import _ "go.dbos.dev/dbos-enterprise-go"
 
 Add the `dev.dbos:transact-enterprise` artifact, at exactly the same version as `dev.dbos:transact`.
 DBOS loads it automatically; no code change is needed.
-In Java, the DBOS Enterprise Extensions package provides the connection to Conductor.
+In Java, the DBOS Enterprise Extensions package provides the connection to Conductor and, from version 1.4, suspending workflows.
 
 <Tabs groupId="build-tool">
 <TabItem value="gradle" label="Gradle">
 ```kotlin
 dependencies {
-    implementation("dev.dbos:transact:1.3.0")
-    implementation("dev.dbos:transact-enterprise:1.3.0")
+    implementation("dev.dbos:transact:1.4.0")
+    implementation("dev.dbos:transact-enterprise:1.4.0")
 }
 ```
 </TabItem>
@@ -76,12 +76,12 @@ dependencies {
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact-enterprise</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -137,8 +137,14 @@ dbosContext, err := dbos.NewContext(context.Background(), dbos.Config{
 </TabItem>
 <TabItem value="java" label="Java">
 
-Java needs no DBOS Enterprise Extensions key.
-In Java, the DBOS Enterprise Extensions provide the connection to Conductor, so only the [Conductor key](../conductor/overview.md#connecting-to-conductor) is required.
+```java
+DBOSConfig config = DBOSConfig.defaults("my-app-name")
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_DATABASE_JDBC_URL"))
+    .withTransactEnterpriseKey(System.getenv("DBOS_TRANSACT_ENTERPRISE_KEY"));
+```
+
+With the Spring Boot starter, set the `dbos.transact-enterprise-key` property.
+DBOS Java checks entitlements from version 1.4 on.
 
 </TabItem>
 </Tabs>
