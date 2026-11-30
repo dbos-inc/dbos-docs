@@ -51,7 +51,7 @@ public String approvalWorkflow() {
 
 If a message is already waiting, `recv` returns it immediately.
 Otherwise, the workflow suspends until a message is sent on its topic or the timeout passes.
-Any `send` on that topic wakes it, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode.
+Any `send` on that topic wakes it, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode, as long as a process of the application runs with suspend mode on.
 
 #### sendBulk
 

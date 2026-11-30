@@ -123,7 +123,7 @@ void sleep(Duration duration, boolean suspend)
 Sleep for the given duration.
 If called from within a workflow, this sleep is durable&mdash;it records its intended wake-up time in the database so if it is interrupted and recovers, it still wakes up at the intended time.
 The wake-up time is set on the database's clock, so recovering the workflow on a host whose clock differs doesn't move it.
-If called from outside a workflow, or from within a step, it behaves like a regular `Thread.sleep`.
+If called from outside a workflow, or from within a step, it behaves like a regular `Thread.sleep`, unless `suspend` is `true`, which throws `IllegalStateException` there.
 
 **Parameters:**
 - **duration**: The duration to sleep.

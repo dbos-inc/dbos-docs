@@ -600,9 +600,12 @@ public String exampleWorkflow(float timeToSleepSeconds, String task) throws Inte
 ## Suspending Workflows
 
 With the DBOS Enterprise Extensions (`dev.dbos:transact-enterprise`) and DBOS Java 1.4 or later, a workflow with a long wait can **suspend** instead of holding a thread: its execution exits, its status becomes `SUSPENDED`, and when the wait ends DBOS re-enqueues it on its queue and it resumes from its last completed step.
-Turn it on with `DBOSConfig.withSuspendMode(true)`, then pass `true` as the `suspend` argument to `dbos.sleep(duration, true)` or `dbos.recv(topic, timeout, true)`.
+Turn it on with `DBOSConfig.withSuspendMode(true)`, which also needs a DBOS key (`withConductorKey`, or `withTransactEnterpriseKey` in development; without one, launch throws `IllegalStateException`), then pass `true` as the `suspend` argument to `dbos.sleep(duration, true)` or `dbos.recv(topic, timeout, true)`.
 A sleep with at most one second left doesn't suspend, and a `recv` with a message already waiting returns it.
 Any `send` on the topic wakes a suspended `recv`, including one from a `DBOSClient`.
+Only a process with suspend mode on wakes suspended workflows, and only its own application's, so keep suspend mode on in at least one process of the application while any workflow is suspended.
+`sleep` or `recv` with `suspend` set to `true` throws `IllegalStateException` outside a workflow or in a step.
+Workflow timeouts and cancellation still apply while a workflow is suspended.
 
 ```java
 @Workflow
@@ -1483,7 +1486,8 @@ public record WorkflowStatus(
     String scheduleName,       // The schedule that started this workflow, if any
     String applicationName,    // The application that owns this workflow, or null if unclaimed
     Boolean isDebounced,       // Whether this is a debounced workflow
-    Instant debounceDeadline   // The latest a debounced workflow's start may be pushed back to, if capped
+    Instant debounceDeadline,  // The latest a debounced workflow's start may be pushed back to, if capped
+    String statusValue         // The status as stored, which names the status even when status is UNKNOWN
 )
 ```
 
@@ -1698,7 +1702,7 @@ Create a DBOSConfig object.  This configuration can be adjusted by using `with` 
 
 - **`withTransactEnterpriseKey(String key)`**: A DBOS Enterprise Extensions key, for development without Conductor. In production, the Conductor key serves as the key.
 
-- **`withSuspendMode(boolean enable)`**: Let workflows suspend in `sleep` and `recv` (see Suspending Workflows). Requires `dev.dbos:transact-enterprise`. Defaults to false.
+- **`withSuspendMode(boolean enable)`**: Let workflows suspend in `sleep` and `recv` (see Suspending Workflows). Requires `dev.dbos:transact-enterprise` and a DBOS key (`withConductorKey`, or `withTransactEnterpriseKey` in development). Defaults to false.
 
 - **`withConductorMetadataOnlyMode(boolean enable)`**: If true, Conductor receives only workflow metadata, never workflow data (inputs, outputs, errors, step outputs, events, notifications, streams, schedule context, exports, or imports). Defaults to false.
 

@@ -227,7 +227,8 @@ public record DeduplicationHolder(
     String className,
     String instanceName,
     WorkflowState status,
-    boolean isDebounced)
+    boolean isDebounced,
+    String statusValue)
 ```
 
 Like [`findWorkflowIdByDeduplicationId`](#findworkflowidbydeduplicationid), but also returns the application that owns the holding workflow, along with its name and status.

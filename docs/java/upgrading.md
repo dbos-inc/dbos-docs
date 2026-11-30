@@ -32,7 +32,7 @@ If your application connects to Conductor, upgrade `dev.dbos:transact-enterprise
 | 127–129 | Add an index over suspended workflows' wake-up times, and replace the index over active workflows' deadlines with one that includes suspended workflows |
 | 130 | Recreate the `send_message` SQL function so that a message wakes a suspended workflow waiting on its topic |
 
-All five are additive, so 1.3 servers keep working against a migrated system database.
+None of them removes anything 1.3 relies on, so 1.3 servers keep working against a migrated system database.
 On PostgreSQL, the index migrations run `CONCURRENTLY`, so they don't block writes.
 
 If you run with `withMigrate(false)`, apply the migrations with [`dbosctl sysdb migrate`](../conductor/reference/dbosctl.md#dbosctl-sysdb-migrate) (dbosctl v0.14.0 or later) before deploying 1.4.
@@ -41,7 +41,7 @@ A 1.4 application with migrations off, and every 1.4 [`DBOSClient`](./reference/
 DBOS Java created `send_message` with its fourth parameter named `idempotency_key`, and the other DBOS SDKs name it `message_id`.
 Migration 130 drops the function and creates it again with `message_id`, which has these consequences:
 
-- **Cross migration 130 with DBOS Java 1.4, dbosctl v0.14.0 or later, or a Python or TypeScript release later than 3.5 or 5.5.** The migration 130 in DBOS Python 3.5 and TypeScript 5.5 fails on a system database Java created, with "cannot change name of input parameter". If yours stopped at version 129 that way, run `DROP FUNCTION "<schema>".send_message(text, json, text, text);` and launch again.
+- **Cross migration 130 with DBOS Java 1.4 or dbosctl v0.14.0 or later.** The migration 130 in DBOS Python (3.5 through 3.7) and TypeScript (5.5 through 5.7) fails on a system database Java created, with "cannot change name of input parameter". If yours stopped at version 129 that way, run `DROP FUNCTION "<schema>".send_message(text, json, text, text);` and launch again.
 - The function is then owned by the role that ran the migration. Re-grant any `EXECUTE` privilege you had restricted to specific roles.
 - SQL that calls `send_message` with the named argument `idempotency_key => ...` must use `message_id`. Positional calls are unaffected.
 - An object that depends on `send_message`, such as a `BEGIN ATOMIC` SQL function, blocks the migration until you drop it.
@@ -57,7 +57,7 @@ Migration 130 drops the function and creates it again with `message_id`, which h
 
 1.3 runs against a schema migrated to 130 and ignores the column 1.4 added. Before you roll back:
 
-- **Turn off suspend mode**, and wait until no workflow is `SUSPENDED`, or cancel the ones that are, since 1.3 can't read them.
+- **Stop suspending, then drain suspended workflows.** First deploy code that no longer passes `true` as `suspend`, with suspend mode still on: once suspend mode is off, a `sleep` or `recv` that asks to suspend throws `IllegalStateException`. Then wait until no workflow is `SUSPENDED`, or resume or cancel the ones that are, since 1.3 can't read them. Only a process with suspend mode on wakes a suspended workflow, so turn suspend mode off only after that.
 - **Downgrade `dev.dbos:transact-enterprise`** to 1.3.0 along with `dev.dbos:transact`.
 
 After you roll back, resuming or rewinding a workflow puts it on the DBOS internal queue again.
@@ -93,7 +93,7 @@ A `switch` expression over `WorkflowState` without a `default` branch no longer 
 #### Durable Waits Use the Database's Clock
 
 A [durable sleep](./reference/methods.md#sleep)'s wake-up time, and the timeout of a [`recv`](./reference/methods.md#recv) or [`getEvent`](./reference/methods.md#getevent) called from a workflow, are now set on the database's clock.
-Before, they were set and checked on the JVM's clock, so a workflow recovered on a server whose clock differed woke early or late by the difference, and a [suspended](./tutorials/workflow-tutorial.md#suspending-workflows) workflow woke early or late by the difference between its server's clock and the database's.
+Before, they were set and checked on the JVM's clock, so a workflow recovered on a server whose clock differed woke early or late by the difference.
 Waits recorded by 1.3 replay as before.
 `getEvent` called outside a workflow, debounce deadlines, and the end of a `withDelay` still use the JVM's clock.
 
