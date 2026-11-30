@@ -2388,6 +2388,16 @@ type ForkWorkflowInput struct {
 }
 ```
 
+### RecoverWorkflows
+
+```go
+func RecoverWorkflows[R any](ctx Context, executorIDs []string) ([]WorkflowHandle[R], error)
+```
+
+Recover the `PENDING` workflows of the given executors (for example, executors that crashed or were shut down) and return handles to them.
+Each recovered workflow is re-enqueued, then resumes from its last completed step on an executor running its application version.
+Safe to call more than once. Requires a launched `Context` (not a standalone client); returns an error if called from within a workflow or step.
+
 ### SetWorkflowDelay
 
 ```go

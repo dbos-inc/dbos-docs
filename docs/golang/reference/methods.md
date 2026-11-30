@@ -1519,6 +1519,31 @@ Also delete all child workflows, recursively.
 err := dbos.DeleteWorkflows(ctx, []string{"wf-1", "wf-2"}, dbos.WithDeleteChildren())
 ```
 
+### RecoverWorkflows
+
+```go
+func RecoverWorkflows[R any](ctx Context, executorIDs []string) ([]WorkflowHandle[R], error)
+```
+
+Recover the `PENDING` workflows of the given executors, for example executors that crashed or were shut down.
+Each recovered workflow is re-enqueued, on whatever application version it was started, then resumes from its last completed step on an executor running that version.
+Returns a handle to each workflow this call re-enqueued: an empty `executorIDs`, or executors with no `PENDING` workflows, return an empty slice.
+See [Workflow Recovery](../../production/workflow-recovery.md) for details.
+
+Only recovers workflows belonging to this application.
+Safe to call more than once: a workflow already picked up by a live executor is not recovered again.
+Requires a launched [`Context`](./dbos-context.md#context): a standalone client cannot recover workflows.
+Before [`Launch`](./dbos-context.md#launch), it returns a `*dbos.Error` with code `ErrorCodeInitialization`.
+Called from within a workflow or step, it returns an error and re-enqueues nothing.
+
+**Parameters:**
+- **ctx**: A launched DBOS context.
+- **executorIDs**: The IDs of the executors whose workflows to recover.
+
+```go
+handles, err := dbos.RecoverWorkflows[any](dbosContext, []string{"executor-1"})
+```
+
 ### Workflow Status
 
 Some workflow introspection and management methods return a `WorkflowStatus`.

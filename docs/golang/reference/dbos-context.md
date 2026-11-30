@@ -100,6 +100,9 @@ type Context interface {
     GetAuthenticatedUser() (string, error) // Only available within workflows
     GetShardKey() (string, error)          // Only available within workflows
 
+    // Workflow management
+    RecoverWorkflows(_ Context, executorIDs []string) ([]WorkflowHandle[any], error) // Not available within workflows
+
     // Registration
     ListRegisteredWorkflows(_ Context) []WorkflowRegistryEntry
     ListenQueues(_ Context, names ...string)
@@ -129,6 +132,7 @@ type Context interface {
 - **Every method in the `Client` interface** works from a standalone client and from any `Context`, before or after `Launch()`. These operations talk directly to the system database. One exception: on the `Context` a step body receives, mutating operations return an error — see [Calling DBOS operations from steps](./workflows-steps.md#calling-dbos-operations-from-steps). When called from workflow code, these operations are checkpointed as steps (`DBOS.*` step names in the workflow's step list).
 - **`Launch()`, workflow registration ([`RegisterWorkflow`](./workflows-steps.md#registerworkflow)), and `SetAlertHandler`** require a `Context`; registration and `SetAlertHandler` must happen before `Launch()`.
 - **Starting workflows (with [`RunWorkflow`](./workflows-steps.md#runworkflow))** requires a launched `Context`.
+- **Recovering an executor's workflows (with [`RecoverWorkflows`](./methods.md#recoverworkflows))** requires a launched `Context`, and cannot be called from within a workflow or step.
 - **Workflow-scope methods** ([`RunAsStep`](./workflows-steps.md#runasstep), [`Recv`](./methods.md#recv), [`SetEvent`](./methods.md#setevent), [`WriteStream`](./methods.md#writestream), [`CloseStream`](./methods.md#closestream), [`Sleep`](./methods.md#sleep), [`GetWorkflowID`](./methods.md#getworkflowid), [`GetStepID`](./methods.md#getstepid), [`GetAuthenticatedUser`](./methods.md#getauthenticateduser), [`GetShardKey`](./methods.md#getshardkey), [`Patch`](./workflows-steps.md#patch)) can only be called on the `Context` a workflow function receives.
 
 In practice, never call the interface methods directly — call their mirror package-level functions instead. These are strongly typed (generic) and the interface methods are not.
