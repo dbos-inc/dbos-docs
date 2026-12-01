@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ea558810.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -71,14 +71,24 @@ If you rename an application, transfer ownership of its data with <a class="" hr
 </li>
 <li class="">
 <p><strong><code>withMigrate(boolean enable)</code></strong>: If true, attempt to apply migrations to the system database.  Defaults to true.
-If false, <code>dbos.launch()</code> checks that the system database has every migration this version of DBOS defines (version 125 for 1.3) and throws <code>IllegalStateException</code> otherwise. A schema migrated further by a newer DBOS release is accepted. See <a class="" href="/java/upgrading#upgrading-a-running-application">Upgrading a Running Application</a>.</p>
+If false, <code>dbos.launch()</code> checks that the system database has every migration this version of DBOS defines (version 130 for 1.4) and throws <code>IllegalStateException</code> otherwise. A schema migrated further by a newer DBOS release is accepted. See <a class="" href="/java/upgrading#upgrading-a-running-application">Upgrading a Running Application</a>.</p>
 </li>
 <li class="">
 <p><strong><code>withConductorKey(String key)</code></strong>: An API key for <a class="" href="/conductor/overview">DBOS Conductor</a>. If provided, application is connected to Conductor. API keys can be created from the <a href="https://console.dbos.dev" target="_blank" rel="noopener noreferrer" class="">DBOS Console</a>.
 Connecting to Conductor requires the <code>dev.dbos:transact-enterprise</code> artifact on the class path, at the same version as <code>dev.dbos:transact</code>; without it, <code>dbos.launch()</code> throws <code>IllegalStateException</code>. See <a class="" href="/conductor/overview#connecting-to-conductor">Connecting to Conductor</a>.</p>
 </li>
+</ul>
+<p>An empty or whitespace-only key means no key, and surrounding whitespace, such as a trailing newline read from a secret file, is ignored.</p>
+<ul>
 <li class="">
-<p><strong><code>withConductorDomain(String domain)</code></strong>: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor.</p>
+<p><strong><code>withConductorDomain(String domain)</code></strong>: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor. Like the key, an empty value means unset.</p>
+</li>
+<li class="">
+<p><strong><code>withTransactEnterpriseKey(String key)</code></strong>: A key that entitles this application to the <a class="" href="/explanations/transact-enterprise">DBOS Enterprise Extensions</a> without connecting to Conductor. <strong>For development only</strong>: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with <code>withConductorKey</code>, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the <a href="https://console.dbos.dev" target="_blank" rel="noopener noreferrer" class="">DBOS Console</a>.
+Before loading a DBOS Enterprise Extensions feature, such as suspend mode, <code>dbos.launch()</code> checks with Conductor that your organization is entitled to it, using this key or else the Conductor key, and throws <code>IllegalStateException</code> if it isn&#x27;t. If DBOS&#x27;s hosted Conductor can&#x27;t be reached, DBOS logs a warning and launches; a self-hosted Conductor that can&#x27;t be reached fails the launch.</p>
+</li>
+<li class="">
+<p><strong><code>withSuspendMode(boolean enable)</code></strong>: Whether workflows can <a class="" href="/java/tutorials/workflow-tutorial#suspending-workflows">suspend</a> while waiting in <a class="" href="/java/reference/methods#sleep"><code>sleep</code></a> or <a class="" href="/java/reference/methods#recv"><code>recv</code></a>. Requires the <code>dev.dbos:transact-enterprise</code> artifact and a DBOS Enterprise Extensions entitlement, checked with the Transact Enterprise key or the Conductor key; with neither set, <code>dbos.launch()</code> throws <code>IllegalStateException</code>, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with <code>withConductorDomain</code>, that grants it without one. Turn it on in every process that may run a suspending workflow: a process without it throws <code>IllegalStateException</code> when it runs, recovers, or resumes a workflow that reaches a <code>sleep</code> or <code>recv</code> with <code>suspend</code> set to <code>true</code>. Processes with suspend mode on also wake their application&#x27;s suspended workflows. Defaults to false.</p>
 </li>
 <li class="">
 <p><strong><code>withConductorMetadataOnlyMode(boolean enable)</code></strong>: If true, the application sends Conductor only workflow metadata, never workflow data: no inputs, outputs, errors, step outputs, events, notifications, streams, schedule context, exports, or imports. See <a class="" href="/conductor/overview#metadata-only-mode">Metadata-Only Mode</a>. Defaults to false. Has no effect without Conductor.</p>

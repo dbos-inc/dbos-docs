@@ -118,7 +118,7 @@ An explicit timeout and a deadline cannot both be set.
 :::
 
 - **`withDelay(Duration delay)`**: Delay the start of the workflow by the specified duration after it is dequeued.
-- **`withDeduplicationId(String deduplicationId)`**: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued or actively executing (status `ENQUEUED`, `PENDING`, or `DELAYED`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.
+- **`withDeduplicationId(String deduplicationId)`**: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued, suspended, or actively executing (status `ENQUEUED`, `PENDING`, `DELAYED`, or `SUSPENDED`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.
 - **`withPriority(Integer priority)`**: The priority of the enqueued workflow in the specified queue. Workflows with the same priority are dequeued in FIFO (first in, first out) order. Priority values can range from `0` to `2,147,483,647`, where a low number indicates a higher priority. A negative priority throws `IllegalArgumentException`. Workflows without assigned priorities have priority `0`, the highest priority.
 - **`withSerialization(SerializationStrategy serialization)`**: Specify the [serialization strategy](./lifecycle.md#custom-serialization) for the workflow arguments. Options are `SerializationStrategy.DEFAULT`, `SerializationStrategy.PORTABLE`, or `SerializationStrategy.NATIVE`.
 - **`withQueuePartitionKey(String partitionKey)`**: Set a queue partition key for the workflow. Use if and only if the queue is partitioned, which it is when any per-partition limit (`partitionConcurrency`, `partitionWorkerConcurrency`, or `partitionRateLimit`) is set, or when it was registered with the deprecated `partitionQueue` flag. Per-partition limits apply to each partition key separately; queue-wide limits still apply to the queue as a whole, except on a queue registered with the deprecated `partitionQueue` flag, where they apply to each partition instead. See [Partitioning Queues](../tutorials/queue-tutorial.md#partitioning-queues).
@@ -209,7 +209,7 @@ If no workflow with the given ID exists, iterating throws `DBOSNonExistentWorkfl
 String findWorkflowIdByDeduplicationId(String queueName, String deduplicationId)
 ```
 
-Return the ID of the active (`ENQUEUED`, `PENDING`, or `DELAYED`) workflow holding the given deduplication ID on the given queue, or `null` if there is none.
+Return the ID of the active (`ENQUEUED`, `PENDING`, `DELAYED`, or `SUSPENDED`) workflow holding the given deduplication ID on the given queue, or `null` if there is none.
 
 ### findDeduplicationHolder
 
@@ -281,11 +281,14 @@ Similar to [`dbos.cancelWorkflow`](./methods.md#cancelworkflow). When `cancelChi
 ```java
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId)
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName)
+<T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName, String queuePartitionKey)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName)
+List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName, String queuePartitionKey)
 ```
 
 Similar to [`dbos.resumeWorkflow`](./methods.md#resumeworkflow). A client call isn't made from inside a workflow, so the refusal of a workflow resuming itself doesn't apply.
+A client doesn't know the application's queues, so it doesn't check that a named queue exists or is partitioned.
 
 ### deleteWorkflow
 

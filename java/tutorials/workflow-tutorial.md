@@ -239,6 +239,75 @@ public String exampleWorkflow(Duration sleepTime, String task) {
 }
 ```
 
+## Suspending Workflows
+
+:::info
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) and requires DBOS Java 1.4 or later.
+:::
+
+Normally, a workflow that is waiting stays in memory, holding a thread and potentially queue capacity until the wait ends.
+If your application has many workflows with long waits, you can instead **suspend** them.
+A suspended workflow's execution exits and its status becomes `SUSPENDED`, so it uses no memory, threads, or queue capacity.
+When its wait ends, DBOS returns it to the queue it was running on (or an internal queue, if it wasn't enqueued) and it resumes from its last completed step, just as it would after a crash.
+
+To enable suspending, add the `dev.dbos:transact-enterprise` artifact and set [`withSuspendMode`](../reference/lifecycle.md#dbosconfig) in your DBOS configuration.
+Suspending is a DBOS Enterprise Extensions feature, so it also needs a DBOS key: connect to Conductor with [`withConductorKey`](../reference/lifecycle.md#dbosconfig), or, in development, set [`withTransactEnterpriseKey`](../reference/lifecycle.md#dbosconfig).
+Without a key, `dbos.launch()` throws `IllegalStateException`, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with `withConductorDomain`, that grants it without one.
+
+```java
+DBOSConfig config = DBOSConfig.defaults("my-app-name")
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
+    .withConductorKey(System.getenv("DBOS_CONDUCTOR_KEY"))
+    .withSuspendMode(true);
+```
+
+With the Spring Boot starter, set it from a [`DBOSConfigCustomizer`](../reference/spring-boot-starter.md#dbosconfigcustomizer) bean.
+
+Then pass `true` as the `suspend` argument to either of the two waits that can suspend: sleeping and waiting for a message.
+
+When using workflow suspension, keep in mind that:
+
+- **Queue limits apply upon wake.** A suspended workflow doesn't count against its queue's concurrency limits, but when it wakes it must wait for capacity like any other enqueued workflow.
+- **Workflow timeouts and cancellation still apply** while a workflow is suspended.
+- **Turn suspend mode on in every process that may run a suspending workflow.** A process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a `sleep` or `recv` with `suspend` set to `true`, even one whose wait was already recorded.
+- **Processes with suspend mode on wake suspended workflows**, each only its own application's. Each checks once a second for suspended workflows whose wait has ended and returns them to their queues. A `send`, from any process or a `DBOSClient`, or the end of a sleep or timeout, only marks a workflow as ready to wake.
+- **Suspending throws `DBOSWorkflowSuspendedException`**, an `Error`, to exit the execution. `catch (Exception e)` doesn't catch it, but `catch (Throwable t)` or `catch (Error e)` does and must rethrow it.
+- **Every process reading the system database must know the `SUSPENDED` status** before you turn suspend mode on: DBOS Java 1.4, Python 3.5.0, TypeScript 5.5 or later. An older process fails on, or misreads, a suspended workflow, and a message sent from DBOS Java 1.3 doesn't wake one.
+
+### Suspending While Sleeping
+
+Pass `true` as the `suspend` argument to [`sleep`](../reference/methods.md#sleep) to suspend the workflow until the sleep ends.
+A sleep with at most one second left doesn't suspend.
+
+```java
+@Workflow
+public void sendReminder(String user) {
+    // Sleep suspended for 30 days, then send the reminder
+    dbos.sleep(Duration.ofDays(30), true);
+    dbos.runStep(() -> sendEmail(user), "sendEmail");
+}
+```
+
+### Suspending While Waiting for a Message
+
+Pass `true` as the `suspend` argument to [`recv`](../reference/methods.md#recv) to suspend the workflow until a message arrives on its topic or the timeout passes.
+If a message is already waiting, `recv` returns it without suspending.
+
+```java
+@Workflow
+public void processOrder(Order order) {
+    // Suspend for up to a day waiting for payment confirmation
+    Optional<String> payment = dbos.<String>recv("payment", Duration.ofDays(1), true);
+    if (payment.isEmpty()) {
+        dbos.runStep(() -> cancelOrder(order), "cancelOrder");
+    } else {
+        dbos.runStep(() -> shipOrder(order), "shipOrder");
+    }
+}
+```
+
+Any [`send`](./workflow-communication.md#send) on that topic wakes the workflow, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode.
+
 ## Debouncing Workflows
 
 You can debounce workflows to delay their execution until some time has passed since the workflow was last called.

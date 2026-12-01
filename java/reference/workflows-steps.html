@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ea558810.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -151,7 +151,7 @@ To enqueue, use the <code>QueueName</code> constructor below.</p>
 <p><strong><code>withPriority(int priority)</code></strong> - May only be used when enqueuing. The priority of the enqueued workflow in the specified queue. Workflows with the same priority are dequeued in FIFO (first in, first out) order. Priority values can range from <code>0</code> to <code>2,147,483,647</code>, where a low number indicates a higher priority. A negative priority throws <code>IllegalArgumentException</code>. Workflows without assigned priorities have priority <code>0</code>, the highest priority. Priority works on every queue; no queue configuration is needed.</p>
 </li>
 <li class="">
-<p><strong><code>withDeduplicationId(String deduplicationId)</code></strong> - May only be used when enqueuing. At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued, delayed, or actively executing (status <code>ENQUEUED</code>, <code>PENDING</code>, or <code>DELAYED</code>), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.</p>
+<p><strong><code>withDeduplicationId(String deduplicationId)</code></strong> - May only be used when enqueuing. At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued, delayed, suspended, or actively executing (status <code>ENQUEUED</code>, <code>PENDING</code>, <code>DELAYED</code>, or <code>SUSPENDED</code>), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.</p>
 </li>
 <li class="">
 <p><strong><code>withQueuePartitionKey(String queuePartitionKey)</code></strong> - Set a queue partition key for the workflow. Use if and only if the queue is partitioned, which it is when any per-partition limit (<code>partitionConcurrency</code>, <code>partitionWorkerConcurrency</code>, or <code>partitionRateLimit</code>) is set, or when it was registered with the deprecated <code>partitionQueue</code> flag. Per-partition limits apply to each partition key separately; queue-wide limits still apply to the queue as a whole, except on a queue registered with the deprecated <code>partitionQueue</code> flag, where they apply to each partition instead. See <a class="" href="/java/tutorials/queue-tutorial#partitioning-queues">Partitioning Queues</a>.</p>

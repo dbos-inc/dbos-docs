@@ -55,12 +55,19 @@ Using a data source that doesn't support connection pooling like `PGSimpleDataSo
 - **`withDatabaseSchema(String schema)`**: PostgreSQL database schema for system database tables. Defaults to `dbos`.
 
 - **`withMigrate(boolean enable)`**: If true, attempt to apply migrations to the system database.  Defaults to true.
-If false, `dbos.launch()` checks that the system database has every migration this version of DBOS defines (version 125 for 1.3) and throws `IllegalStateException` otherwise. A schema migrated further by a newer DBOS release is accepted. See [Upgrading a Running Application](../upgrading.md#upgrading-a-running-application).
+If false, `dbos.launch()` checks that the system database has every migration this version of DBOS defines (version 130 for 1.4) and throws `IllegalStateException` otherwise. A schema migrated further by a newer DBOS release is accepted. See [Upgrading a Running Application](../upgrading.md#upgrading-a-running-application).
 
 - **`withConductorKey(String key)`**: An API key for [DBOS Conductor](../../conductor/overview.md). If provided, application is connected to Conductor. API keys can be created from the [DBOS Console](https://console.dbos.dev).
 Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact on the class path, at the same version as `dev.dbos:transact`; without it, `dbos.launch()` throws `IllegalStateException`. See [Connecting to Conductor](../../conductor/overview.md#connecting-to-conductor).
 
-- **`withConductorDomain(String domain)`**: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor.
+An empty or whitespace-only key means no key, and surrounding whitespace, such as a trailing newline read from a secret file, is ignored.
+
+- **`withConductorDomain(String domain)`**: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor. Like the key, an empty value means unset.
+
+- **`withTransactEnterpriseKey(String key)`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with `withConductorKey`, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+Before loading a DBOS Enterprise Extensions feature, such as suspend mode, `dbos.launch()` checks with Conductor that your organization is entitled to it, using this key or else the Conductor key, and throws `IllegalStateException` if it isn't. If DBOS's hosted Conductor can't be reached, DBOS logs a warning and launches; a self-hosted Conductor that can't be reached fails the launch.
+
+- **`withSuspendMode(boolean enable)`**: Whether workflows can [suspend](../tutorials/workflow-tutorial.md#suspending-workflows) while waiting in [`sleep`](./methods.md#sleep) or [`recv`](./methods.md#recv). Requires the `dev.dbos:transact-enterprise` artifact and a DBOS Enterprise Extensions entitlement, checked with the Transact Enterprise key or the Conductor key; with neither set, `dbos.launch()` throws `IllegalStateException`, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with `withConductorDomain`, that grants it without one. Turn it on in every process that may run a suspending workflow: a process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a `sleep` or `recv` with `suspend` set to `true`. Processes with suspend mode on also wake their application's suspended workflows. Defaults to false.
 
 - **`withConductorMetadataOnlyMode(boolean enable)`**: If true, the application sends Conductor only workflow metadata, never workflow data: no inputs, outputs, errors, step outputs, events, notifications, streams, schedule context, exports, or imports. See [Metadata-Only Mode](../../conductor/overview.md#metadata-only-mode). Defaults to false. Has no effect without Conductor.
 

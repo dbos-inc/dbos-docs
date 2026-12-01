@@ -885,7 +885,7 @@ Conductor is the control plane for your durable workflows, providing:
 Conductor also gives your applications access to the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package which provides advanced features such as:
 - **Sharding** ([**Python**](./python/tutorials/sharding.md), [**TypeScript**](./typescript/tutorials/sharding.md), [**Go**](./golang/tutorials/sharding.md)): Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database.
 - **Auto-upgrade** ([**Python**](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**TypeScript**](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Go**](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows)): Automatically move workflows from older application versions to the latest version.
-- **Suspending workflows** ([**Python**](./python/tutorials/workflow-tutorial.md#suspending-workflows), [**TypeScript**](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [**Go**](./golang/tutorials/workflow-tutorial.md#suspending-workflows)): Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
+- **Suspending workflows** ([**Python**](./python/tutorials/workflow-tutorial.md#suspending-workflows), [**TypeScript**](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [**Go**](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [**Java**](./java/tutorials/workflow-tutorial.md#suspending-workflows)): Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
 - **External storage** ([**Python**](./python/tutorials/external-storage.md), [**TypeScript**](./typescript/tutorials/external-storage.md)): Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
 - **Workflow archiving** ([**Python**](./python/tutorials/workflow-archiving.md), [**TypeScript**](./typescript/tutorials/workflow-archiving.md)): Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3.
 
@@ -1910,8 +1910,8 @@ Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact, at
 
 ```kotlin
 dependencies {
-    implementation("dev.dbos:transact:1.3.0")
-    implementation("dev.dbos:transact-enterprise:1.3.0")
+    implementation("dev.dbos:transact:1.4.0")
+    implementation("dev.dbos:transact-enterprise:1.4.0")
 }
 ```
 
@@ -1922,12 +1922,12 @@ dependencies {
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact-enterprise</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -8611,14 +8611,14 @@ import _ "go.dbos.dev/dbos-enterprise-go"
 
 Add the `dev.dbos:transact-enterprise` artifact, at exactly the same version as `dev.dbos:transact`.
 DBOS loads it automatically; no code change is needed.
-In Java, the DBOS Enterprise Extensions package provides the connection to Conductor.
+In Java, the DBOS Enterprise Extensions package provides the connection to Conductor and, from version 1.4, suspending workflows.
 
 **Gradle**
 
 ```kotlin
 dependencies {
-    implementation("dev.dbos:transact:1.3.0")
-    implementation("dev.dbos:transact-enterprise:1.3.0")
+    implementation("dev.dbos:transact:1.4.0")
+    implementation("dev.dbos:transact-enterprise:1.4.0")
 }
 ```
 
@@ -8629,12 +8629,12 @@ dependencies {
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact-enterprise</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -8680,8 +8680,14 @@ dbosContext, err := dbos.NewContext(context.Background(), dbos.Config{
 
 **Java**
 
-Java needs no DBOS Enterprise Extensions key.
-In Java, the DBOS Enterprise Extensions provide the connection to Conductor, so only the [Conductor key](../conductor/overview.md#connecting-to-conductor) is required.
+```java
+DBOSConfig config = DBOSConfig.defaults("my-app-name")
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
+    .withTransactEnterpriseKey(System.getenv("DBOS_TRANSACT_ENTERPRISE_KEY"));
+```
+
+With the Spring Boot starter, set the `dbos.transact-enterprise-key` property.
+DBOS Java checks entitlements from version 1.4 on.
 
 :::warning
 Use a DBOS Enterprise Extensions key without Conductor only for development.
@@ -22726,7 +22732,7 @@ Add DBOS to your application by including it in your build configuration.
 
 ```groovy
 dependencies {
-    implementation 'dev.dbos:transact:1.3.0'
+    implementation 'dev.dbos:transact:1.4.0'
 }
 ```
 
@@ -22737,7 +22743,7 @@ dependencies {
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -22877,7 +22883,7 @@ Then, install DBOS (plus Logback for logging) by adding the following to your `a
 
 ```kotlin
 dependencies {
-  implementation("dev.dbos:transact:1.3.0")
+  implementation("dev.dbos:transact:1.4.0")
   implementation("org.slf4j:slf4j-simple:2.0.17") // needed to see DBOS log messages
   implementation("io.javalin:javalin:7.0.1") // needed for creating HTTP endpoint later in the guide
 
@@ -22972,7 +22978,7 @@ Now, build and run this code with:
 Your program should print output like:
 
 ```shell
-[main] INFO dev.dbos.transact.DBOS - Launching DBOS v1.3.0
+[main] INFO dev.dbos.transact.DBOS - Launching DBOS v1.4.0
 [main] INFO dev.dbos.transact.execution.DBOSExecutor - DBOS Executor starting
 [main] INFO dev.dbos.transact.execution.DBOSExecutor - System Database: jdbc:postgresql://localhost:5432/dbos_java_starter
 [main] INFO dev.dbos.transact.execution.DBOSExecutor - System Database User name: postgres
@@ -23344,7 +23350,7 @@ The main addition to any project is additional dependencies.
 For **Gradle** (`build.gradle`):
 ```groovy
 dependencies {
-    implementation 'dev.dbos:transact:1.3.0'
+    implementation 'dev.dbos:transact:1.4.0'
 }
 ```
 
@@ -23354,7 +23360,7 @@ For **Maven** (`pom.xml`):
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -23858,6 +23864,28 @@ public String exampleWorkflow(float timeToSleepSeconds, String task) throws Inte
 }
 ```
 
+### Suspending Workflows
+
+With the DBOS Enterprise Extensions (`dev.dbos:transact-enterprise`) and DBOS Java 1.4 or later, a workflow with a long wait can **suspend** instead of holding a thread: its execution exits, its status becomes `SUSPENDED`, and when the wait ends DBOS re-enqueues it on its queue and it resumes from its last completed step.
+Turn it on with `DBOSConfig.withSuspendMode(true)`, which also needs a DBOS key (`withConductorKey`, or `withTransactEnterpriseKey` in development; without one, launch throws `IllegalStateException` unless the app runs on DBOS Cloud or a self-hosted Conductor grants it), then pass `true` as the `suspend` argument to `dbos.sleep(duration, true)` or `dbos.recv(topic, timeout, true)`.
+A sleep with at most one second left doesn't suspend, and a `recv` with a message already waiting returns it.
+Any `send` on the topic wakes a suspended `recv`, including one from a `DBOSClient`.
+Turn suspend mode on in every process that may run a suspending workflow: a process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a suspending `sleep` or `recv`. Those processes also wake their application's suspended workflows.
+`sleep` or `recv` with `suspend` set to `true` throws `IllegalStateException` outside a workflow or in a step.
+Workflow timeouts and cancellation still apply while a workflow is suspended.
+
+```java
+@Workflow
+public void sendReminder(String user) {
+    dbos.sleep(Duration.ofDays(30), true);  // suspended for 30 days
+    dbos.runStep(() -> sendEmail(user), "sendEmail");
+}
+```
+
+Suspending throws `DBOSWorkflowSuspendedException`, an `Error`: never catch `Throwable` or `Error` in a workflow without rethrowing it.
+A suspended workflow doesn't count against its queue's concurrency, and waits for capacity when it wakes.
+Turn on suspend mode only when every process reading the system database runs DBOS Java 1.4, Python 3.5, TypeScript 5.5 or later.
+
 ### Workflow Versioning and Recovery
 
 Because DBOS recovers workflows by re-executing them using information saved in the database, a workflow cannot safely be recovered if its code has changed since the workflow was started.
@@ -23903,10 +23931,12 @@ You can also call `send` from outside of your DBOS application with the DBOS Cli
 
 ```java
 <T> Optional<T> recv(String topic, Duration timeout)
+<T> Optional<T> recv(String topic, Duration timeout, boolean suspend)
 ```
 
 Workflows can call `dbos.recv()` to receive messages sent to them, optionally for a particular topic.
-Each call to `recv()` waits for and consumes the next message to arrive in the queue for the specified topic, returning `null` if the wait times out.
+Each call to `recv()` waits for and consumes the next message to arrive in the queue for the specified topic, returning `Optional.empty()` if the wait times out.
+With `suspend` set to `true` and suspend mode on, the workflow suspends while it waits (see Suspending Workflows).
 If the topic is not specified, this method only receives messages sent without a topic.
 
 ##### Messages Example
@@ -24436,14 +24466,14 @@ A deduplication ID on a partitioned queue applies across the whole queue, whatev
 :::warning
 Workflows already on a queue without a partition key are never dequeued once the queue becomes partitioned.
 Drain a queue before adding its first per-partition limit.
-If workflows are already stuck this way, move them to a queue that is not partitioned with `dbos.resumeWorkflow(workflowId, "new-queue")` (or `dbos.resumeWorkflows(workflowIds, "new-queue")`); find them with `dbos.listWorkflows(new ListWorkflowsInput().withQueueName("partitioned-queue").withStatus(WorkflowState.ENQUEUED))`.
+If workflows are already stuck this way, give them a partition key on the same queue with `dbos.resumeWorkflow(workflowId, null, partitionKey)`, or move them to a queue that is not partitioned with `dbos.resumeWorkflow(workflowId, "new-queue")` (or `dbos.resumeWorkflows(workflowIds, "new-queue")`); find them with `dbos.listWorkflows(new ListWorkflowsInput().withQueueName("partitioned-queue").withStatus(WorkflowState.ENQUEUED))`.
 :::
 
 #### Deduplication
 
 You can set a deduplication ID for an enqueued workflow with `withDeduplicationId` when calling `startWorkflow`.
 At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue.
-If a workflow with a deduplication ID is currently enqueued, delayed, or actively executing (status `ENQUEUED`, `DELAYED`, or `PENDING`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will throw a `DBOSQueueDuplicatedException`.
+If a workflow with a deduplication ID is currently enqueued, delayed, suspended, or actively executing (status `ENQUEUED`, `DELAYED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will throw a `DBOSQueueDuplicatedException`.
 
 For example, this is useful if you only want to have one workflow active at a time per user&mdash;set the deduplication ID to the user's ID.
 
@@ -24683,7 +24713,7 @@ This object has the following definition:
 ```java
 public record WorkflowStatus(
     String workflowId,         // The workflow ID
-    WorkflowState status,      // PENDING, ENQUEUED, DELAYED, SUCCESS, ERROR, CANCELLED, or MAX_RECOVERY_ATTEMPTS_EXCEEDED
+    WorkflowState status,      // PENDING, ENQUEUED, DELAYED, SUSPENDED, SUCCESS, ERROR, CANCELLED, MAX_RECOVERY_ATTEMPTS_EXCEEDED, or UNKNOWN (a status this DBOS version doesn't know)
     String workflowName,       // The workflow function name
     String className,          // The class containing the workflow
     String instanceName,       // The named class instance, if any
@@ -24716,7 +24746,8 @@ public record WorkflowStatus(
     String scheduleName,       // The schedule that started this workflow, if any
     String applicationName,    // The application that owns this workflow, or null if unclaimed
     Boolean isDebounced,       // Whether this is a debounced workflow
-    Instant debounceDeadline   // The latest a debounced workflow's start may be pushed back to, if capped
+    Instant debounceDeadline,  // The latest a debounced workflow's start may be pushed back to, if capped
+    String unknownStatus       // The stored status when status is UNKNOWN; null otherwise
 )
 ```
 
@@ -24775,7 +24806,7 @@ Retrieve a list of WorkflowStatus of all workflows matching specified criteria.
 - `withClassName(String className)` — filter by class name
 - `withInstanceName(String instanceName)` — filter by instance name
 - `withAuthenticatedUser(String user)` / `withAuthenticatedUser(List<String>)` — filter by authenticated user
-- `withStatus(WorkflowState status)` / `withStatus(List<WorkflowState>)` — filter by status (`ENQUEUED`, `PENDING`, `SUCCESS`, `ERROR`, `CANCELLED`, `DELAYED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`)
+- `withStatus(WorkflowState status)` / `withStatus(List<WorkflowState>)` — filter by status (`ENQUEUED`, `PENDING`, `SUCCESS`, `ERROR`, `CANCELLED`, `DELAYED`, `SUSPENDED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, or `UNKNOWN` for every status this version doesn't know)
 - `withStartTime(Instant startTime)` — workflows created after this time
 - `withEndTime(Instant endTime)` — workflows created before this time
 - `withApplicationVersion(String version)` / `withApplicationVersion(List<String>)` — filter by app version
@@ -24825,7 +24856,7 @@ void cancelWorkflow(String workflowId)
 void cancelWorkflows(List<String> workflowIds)
 ```
 
-Cancel one or more workflows. Sets status to `CANCELLED`, removes from queue, and preempts execution at the next step boundary.
+Cancel one or more workflows. Sets status to `CANCELLED` and preempts execution at the next step boundary. The workflow keeps its queue, partition key, and priority.
 
 A workflow can't cancel, resume, or delete itself: called from inside a workflow or one of its steps with the calling workflow among the targets, `cancelWorkflow`, `resumeWorkflow`, and `deleteWorkflow` throw `IllegalArgumentException` and change nothing. To stop a workflow from inside, return or throw.
 
@@ -24834,10 +24865,13 @@ A workflow can't cancel, resume, or delete itself: called from inside a workflow
 ```java
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId)
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName)
+<T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName, String queuePartitionKey)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds)
+List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName)
+List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName, String queuePartitionKey)
 ```
 
-Resume one or more workflows from their last completed step. Optionally re-enqueue on a queue instead of starting immediately.
+Resume one or more workflows from their last completed step. The workflow goes back on its own queue with its own partition key, or on the DBOS internal queue if it had none, unless you name a queue or partition key. Naming only a partition key moves it to that partition of its own queue.
 
 #### rewindWorkflow
 
@@ -24846,7 +24880,7 @@ Resume one or more workflows from their last completed step. Optionally re-enque
 <T, E extends Exception> WorkflowHandle<T, E> rewindWorkflow(String workflowId, int startStep, RewindOptions options)
 ```
 
-Re-run a finished workflow (`SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`) in place, under the same workflow ID, from `startStep` (`0` re-runs it all). Steps before `startStep` replay their recorded outputs; from `startStep` on, recorded steps, events set, and messages consumed are discarded, as is every message sent to the workflow that it hasn't consumed yet, and the workflow is re-enqueued. Child workflows are left alone and keep their IDs: a replayed child start returns the existing child. Cancel a running workflow before rewinding it. `RewindOptions` sets the application version, queue, and partition key: `new RewindOptions().withApplicationVersion("2.0.0").withQueue("q")`. Use fork instead when you want a new workflow ID.
+Re-run a finished workflow (`SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`) in place, under the same workflow ID, from `startStep` (`0` re-runs it all). Steps before `startStep` replay their recorded outputs; from `startStep` on, recorded steps, events set, and messages consumed are discarded, as is every message sent to the workflow that it hasn't consumed yet, and the workflow is re-enqueued. Child workflows are left alone and keep their IDs: a replayed child start returns the existing child. Cancel a running workflow before rewinding it. `RewindOptions` sets the application version, queue, and partition key, which default to the workflow's own (the DBOS internal queue if it had none): `new RewindOptions().withApplicationVersion("2.0.0").withQueue("q")`. Use fork instead when you want a new workflow ID.
 
 #### forkWorkflow
 
@@ -24882,8 +24916,8 @@ Start a new execution of a workflow from a specific step. Steps before `startSte
   - **forkedWorkflowId**: Workflow ID for the forked workflow (UUID if not provided)
   - **applicationVersion**: App version for the forked workflow (inherited if not provided)
   - **timeout**: A timeout for the forked workflow (`null` for no timeout)
-  - **queueName**: Enqueue the forked workflow on this queue instead of starting immediately
-  - **queuePartitionKey**: Partition key for partitioned queues
+  - **queueName**: The queue for the forked workflow (the original's if not provided, or the DBOS internal queue if it had none)
+  - **queuePartitionKey**: Partition key for partitioned queues (the original's if not provided)
 
 ### Configuring DBOS
 
@@ -24921,6 +24955,10 @@ Create a DBOSConfig object.  This configuration can be adjusted by using `with` 
 - **`withConductorKey(String key)`**: An API key for DBOS Conductor. If provided, the application is connected to Conductor. Connecting requires the `dev.dbos:transact-enterprise` artifact at the same version as `dev.dbos:transact`; without it, `dbos.launch()` throws `IllegalStateException`.
 
 - **`withConductorDomain(String domain)`**: A custom hostname for DBOS Conductor, for self-hosted Conductor.
+
+- **`withTransactEnterpriseKey(String key)`**: A DBOS Enterprise Extensions key, for development without Conductor. In production, the Conductor key serves as the key.
+
+- **`withSuspendMode(boolean enable)`**: Let workflows suspend in `sleep` and `recv` (see Suspending Workflows). Requires `dev.dbos:transact-enterprise` and a DBOS key (`withConductorKey`, or `withTransactEnterpriseKey` in development). Turn it on in every process that may run a suspending workflow. Defaults to false.
 
 - **`withConductorMetadataOnlyMode(boolean enable)`**: If true, Conductor receives only workflow metadata, never workflow data (inputs, outputs, errors, step outputs, events, notifications, streams, schedule context, exports, or imports). Defaults to false.
 
@@ -25070,7 +25108,7 @@ An explicit timeout and a deadline cannot both be set.
 :::
 
 - **`withDelay(Duration delay)`**: Delay the start of the workflow by the specified duration after it is dequeued.
-- **`withDeduplicationId(String deduplicationId)`**: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued or actively executing (status `ENQUEUED`, `PENDING`, or `DELAYED`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.
+- **`withDeduplicationId(String deduplicationId)`**: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued, suspended, or actively executing (status `ENQUEUED`, `PENDING`, `DELAYED`, or `SUSPENDED`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.
 - **`withPriority(Integer priority)`**: The priority of the enqueued workflow in the specified queue. Workflows with the same priority are dequeued in FIFO (first in, first out) order. Priority values can range from `0` to `2,147,483,647`, where a low number indicates a higher priority. A negative priority throws `IllegalArgumentException`. Workflows without assigned priorities have priority `0`, the highest priority.
 - **`withSerialization(SerializationStrategy serialization)`**: Specify the [serialization strategy](./lifecycle.md#custom-serialization) for the workflow arguments. Options are `SerializationStrategy.DEFAULT`, `SerializationStrategy.PORTABLE`, or `SerializationStrategy.NATIVE`.
 - **`withQueuePartitionKey(String partitionKey)`**: Set a queue partition key for the workflow. Use if and only if the queue is partitioned, which it is when any per-partition limit (`partitionConcurrency`, `partitionWorkerConcurrency`, or `partitionRateLimit`) is set, or when it was registered with the deprecated `partitionQueue` flag. Per-partition limits apply to each partition key separately; queue-wide limits still apply to the queue as a whole, except on a queue registered with the deprecated `partitionQueue` flag, where they apply to each partition instead. See [Partitioning Queues](../tutorials/queue-tutorial.md#partitioning-queues).
@@ -25161,7 +25199,7 @@ If no workflow with the given ID exists, iterating throws `DBOSNonExistentWorkfl
 String findWorkflowIdByDeduplicationId(String queueName, String deduplicationId)
 ```
 
-Return the ID of the active (`ENQUEUED`, `PENDING`, or `DELAYED`) workflow holding the given deduplication ID on the given queue, or `null` if there is none.
+Return the ID of the active (`ENQUEUED`, `PENDING`, `DELAYED`, or `SUSPENDED`) workflow holding the given deduplication ID on the given queue, or `null` if there is none.
 
 #### findDeduplicationHolder
 
@@ -25233,11 +25271,14 @@ Similar to [`dbos.cancelWorkflow`](./methods.md#cancelworkflow). When `cancelChi
 ```java
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId)
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName)
+<T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName, String queuePartitionKey)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName)
+List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName, String queuePartitionKey)
 ```
 
 Similar to [`dbos.resumeWorkflow`](./methods.md#resumeworkflow). A client call isn't made from inside a workflow, so the refusal of a workflow resuming itself doesn't apply.
+A client doesn't know the application's queues, so it doesn't check that a named queue exists or is partitioned.
 
 #### deleteWorkflow
 
@@ -25697,12 +25738,19 @@ Using a data source that doesn't support connection pooling like `PGSimpleDataSo
 - **`withDatabaseSchema(String schema)`**: PostgreSQL database schema for system database tables. Defaults to `dbos`.
 
 - **`withMigrate(boolean enable)`**: If true, attempt to apply migrations to the system database.  Defaults to true.
-If false, `dbos.launch()` checks that the system database has every migration this version of DBOS defines (version 125 for 1.3) and throws `IllegalStateException` otherwise. A schema migrated further by a newer DBOS release is accepted. See [Upgrading a Running Application](../upgrading.md#upgrading-a-running-application).
+If false, `dbos.launch()` checks that the system database has every migration this version of DBOS defines (version 130 for 1.4) and throws `IllegalStateException` otherwise. A schema migrated further by a newer DBOS release is accepted. See [Upgrading a Running Application](../upgrading.md#upgrading-a-running-application).
 
 - **`withConductorKey(String key)`**: An API key for [DBOS Conductor](../../conductor/overview.md). If provided, application is connected to Conductor. API keys can be created from the [DBOS Console](https://console.dbos.dev).
 Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact on the class path, at the same version as `dev.dbos:transact`; without it, `dbos.launch()` throws `IllegalStateException`. See [Connecting to Conductor](../../conductor/overview.md#connecting-to-conductor).
 
-- **`withConductorDomain(String domain)`**: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor.
+An empty or whitespace-only key means no key, and surrounding whitespace, such as a trailing newline read from a secret file, is ignored.
+
+- **`withConductorDomain(String domain)`**: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor. Like the key, an empty value means unset.
+
+- **`withTransactEnterpriseKey(String key)`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with `withConductorKey`, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+Before loading a DBOS Enterprise Extensions feature, such as suspend mode, `dbos.launch()` checks with Conductor that your organization is entitled to it, using this key or else the Conductor key, and throws `IllegalStateException` if it isn't. If DBOS's hosted Conductor can't be reached, DBOS logs a warning and launches; a self-hosted Conductor that can't be reached fails the launch.
+
+- **`withSuspendMode(boolean enable)`**: Whether workflows can [suspend](../tutorials/workflow-tutorial.md#suspending-workflows) while waiting in [`sleep`](./methods.md#sleep) or [`recv`](./methods.md#recv). Requires the `dev.dbos:transact-enterprise` artifact and a DBOS Enterprise Extensions entitlement, checked with the Transact Enterprise key or the Conductor key; with neither set, `dbos.launch()` throws `IllegalStateException`, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with `withConductorDomain`, that grants it without one. Turn it on in every process that may run a suspending workflow: a process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a `sleep` or `recv` with `suspend` set to `true`. Processes with suspend mode on also wake their application's suspended workflows. Defaults to false.
 
 - **`withConductorMetadataOnlyMode(boolean enable)`**: If true, the application sends Conductor only workflow metadata, never workflow data: no inputs, outputs, errors, step outputs, events, notifications, streams, schedule context, exports, or imports. See [Metadata-Only Mode](../../conductor/overview.md#metadata-only-mode). Defaults to false. Has no effect without Conductor.
 
@@ -25998,29 +26046,34 @@ A record describing a single message in a [`sendBulk`](#sendbulk) batch.
 
 ```java
 <T> Optional<T> recv(String topic, Duration timeout)
+<T> Optional<T> recv(String topic, Duration timeout, boolean suspend)
 ```
 
 Receive and return a message sent to this workflow.
 Can only be called from within a workflow.
 Messages are dequeued first-in, first-out from a queue associated with the topic.
-Calls to `recv` wait for the next message in the queue, returning null if the wait times out. If the workflow is cancelled while waiting, `recv` throws `DBOSWorkflowCancelledException`.
+Calls to `recv` wait for the next message in the queue, returning an empty `Optional` if the wait times out. If the workflow is cancelled while waiting, `recv` throws `DBOSWorkflowCancelledException`.
 
 **Parameters:**
 - **topic**: A topic queue on which to wait.
 - **timeout**: A timeout duration. If the wait times out, return an empty Optional.
+- **suspend**: If `true` and no message is waiting, [suspend the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until a message arrives on its topic or the timeout passes, instead of keeping it in memory. Requires [`withSuspendMode`](./lifecycle.md#dbosconfig) and the DBOS Enterprise Extensions; otherwise throws `IllegalStateException`. Defaults to `false`.
 
 #### sleep
 
 ```java
-void sleep(Duration sleepduration)
+void sleep(Duration duration)
+void sleep(Duration duration, boolean suspend)
 ```
 
 Sleep for the given duration.
 If called from within a workflow, this sleep is durable&mdash;it records its intended wake-up time in the database so if it is interrupted and recovers, it still wakes up at the intended time.
-If called from outside a workflow, or from within a step, it behaves like a regular `Thread.sleep`.
+The wake-up time is set on the database's clock, so recovering the workflow on a host whose clock differs doesn't move it.
+If called from outside a workflow, or from within a step, it behaves like a regular `Thread.sleep`, unless `suspend` is `true`, which throws `IllegalStateException` there.
 
 **Parameters:**
 - **duration**: The duration to sleep.
+- **suspend**: If `true`, [suspend the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the sleep ends, instead of keeping it in memory. A sleep with at most one second left doesn't suspend. Requires [`withSuspendMode`](./lifecycle.md#dbosconfig) and the DBOS Enterprise Extensions; otherwise throws `IllegalStateException`. Defaults to `false`.
 
 #### writeStream
 
@@ -26152,7 +26205,8 @@ This object has the following definition:
 public record WorkflowStatus(
     // The workflow ID
     String workflowId,
-    // The workflow status: ENQUEUED, PENDING, DELAYED, SUCCESS, ERROR, CANCELLED, or MAX_RECOVERY_ATTEMPTS_EXCEEDED
+    // The workflow status: ENQUEUED, PENDING, DELAYED, SUSPENDED, SUCCESS, ERROR, CANCELLED, or MAX_RECOVERY_ATTEMPTS_EXCEEDED.
+    // UNKNOWN if this version of DBOS doesn't know the stored status; see unknownStatus.
     WorkflowState status,
     // The name of the workflow function
     String workflowName,
@@ -26219,7 +26273,9 @@ public record WorkflowStatus(
     // Whether this is a debounced workflow, whose deduplication ID is its debounce key
     Boolean isDebounced,
     // The latest a debounced workflow's start may be pushed back to, or null for no cap
-    Instant debounceDeadline
+    Instant debounceDeadline,
+    // The stored status when status is UNKNOWN, such as one a newer version wrote; null otherwise
+    String unknownStatus
 )
 ```
 
@@ -26307,7 +26363,7 @@ ListWorkflowsInput withStatus(WorkflowState... statuses)
 ListWorkflowsInput withStatus(List<WorkflowState> statuses)
 ```
 
-Filter workflows by status. Status must be one of: `ENQUEUED`, `PENDING`, `DELAYED`, `SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
+Filter workflows by status. Status must be one of: `ENQUEUED`, `PENDING`, `DELAYED`, `SUSPENDED`, `SUCCESS`, `ERROR`, `CANCELLED`, `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, or `UNKNOWN`, which matches every workflow whose status this version of DBOS doesn't know.
 
 ##### withApplicationVersion
 
@@ -26548,7 +26604,7 @@ void cancelWorkflows(List<String> workflowIds)
 void cancelWorkflows(List<String> workflowIds, boolean cancelChildren)
 ```
 
-Cancel one or more workflows. This sets their status to `CANCELLED`, removes them from their queue (if enqueued) and preempts execution (interrupting at the beginning of the next step).
+Cancel one or more workflows. This sets their status to `CANCELLED` and preempts execution (interrupting at the beginning of the next step). A cancelled workflow keeps its queue, partition key, and priority, so [resuming](#resumeworkflow) it puts it back where it was.
 
 A workflow can't cancel itself: called from inside a workflow, or one of its steps, with the calling workflow among the targets, this throws `IllegalArgumentException` and cancels nothing.
 From a workflow body, the refusal is recorded as the call's step, so a recovered workflow throws it again.
@@ -26562,21 +26618,27 @@ A workflow that wants to stop should return or throw instead.
 ```java
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId)
 <T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName)
+<T, E extends Exception> WorkflowHandle<T, E> resumeWorkflow(String workflowId, String queueName, String queuePartitionKey)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds)
 List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName)
+List<WorkflowHandle<Object, Exception>> resumeWorkflows(List<String> workflowIds, String queueName, String queuePartitionKey)
 ```
 
 Resume one or more workflows from their last completed step. You can use this to resume workflows that are cancelled or have exceeded their maximum recovery attempts.
 
-Resuming a workflow sets it back to `ENQUEUED`, on `queueName` if given and otherwise on the DBOS internal queue, which has no flow control, so the workflow starts as soon as an executor dequeues it.
-This works on a workflow that is already `ENQUEUED`, so you can also use it to start an enqueued workflow without waiting on its queue, or to move a workflow stranded on a deleted or [newly partitioned](./queues.md#queueoptions) queue.
+Resuming a workflow sets it back to `ENQUEUED`, on `queueName` if given, otherwise on the queue it was on, or on the DBOS internal queue if it wasn't on one.
+The internal queue has no flow control, so a workflow resumed there starts as soon as an executor dequeues it.
+The workflow keeps its partition key unless you name another; naming only a partition key moves it to that partition of its own queue.
+This works on a workflow that is already `ENQUEUED`, so you can also use it to move an enqueued workflow to another queue or partition, or to move a workflow stranded on a deleted or [newly partitioned](./queues.md#queueoptions) queue.
 A resumed workflow keeps its application version, so it runs only on an executor of that version.
 Workflows that already completed with `SUCCESS` or `ERROR` are left unchanged; to run one of them again, [rewind](#rewindworkflow) or [fork](#forkworkflow) it.
 
 A workflow can't resume itself: called from inside a workflow, or one of its steps, with the calling workflow among the targets, this throws `IllegalArgumentException` and resumes nothing.
+It also throws `IllegalArgumentException`, resuming nothing, if `queueName` names a queue that doesn't exist, or a partition key is given with a named queue that isn't partitioned.
 
 **Parameters:**
-- **queueName**: The queue to enqueue the resumed workflow on. If omitted or `null`, it is enqueued on the DBOS internal queue.
+- **queueName**: The queue to enqueue the resumed workflow on. If omitted or `null`, the workflow goes back on its own queue, or the DBOS internal queue if it has none.
+- **queuePartitionKey**: The partition to enqueue the resumed workflow in. If omitted or `null`, the workflow keeps its own partition key.
 
 #### deleteWorkflow
 
@@ -26629,8 +26691,11 @@ Start a new execution of a workflow from a specific step. The input step ID (`st
   - **forkedWorkflowId**: The workflow ID for the newly forked workflow (if not provided, generate a UUID)
   - **applicationVersion**: The application version for the forked workflow (inherited from the original if not provided)
   - **timeout**: A `Duration` timeout for the forked workflow. Pass `null` for no timeout.
-  - **queueName**: Enqueue the forked workflow on this queue instead of starting it immediately. Set it with `withQueue(QueueName)` or `withQueue(String)`; `withQueue(Queue)` is *(deprecated since 1.1)*.
-  - **queuePartitionKey**: Partition key for the queue (only for partitioned queues).
+  - **queueName**: The queue to enqueue the forked workflow on. Defaults to the original's queue, or the DBOS internal queue if it had none. Set it with `withQueue(QueueName)` or `withQueue(String)`; `withQueue(Queue)` is *(deprecated since 1.1)*.
+  - **queuePartitionKey**: Partition key for the queue (only for partitioned queues). Defaults to the original's.
+
+The forked workflow also keeps the original's priority.
+`forkWorkflow` throws `IllegalArgumentException` if the options name a queue that doesn't exist, or a partition key with a named queue that isn't partitioned.
 
 #### rewindWorkflow
 
@@ -26679,12 +26744,12 @@ Called from a workflow, the rewind is recorded as a step, so a recovered caller 
 - **startStep**: The first step to discard and run again. `0` re-runs the whole workflow.
 - **options**:
   - **applicationVersion**: The application version on which the rewound workflow runs. Useful for "patching" a workflow that failed due to a bug in a previous application version. Defaults to the workflow's current version.
-  - **queueName**: The queue on which to enqueue the rewound workflow. Defaults to the DBOS internal queue, which dequeues it immediately.
-  - **queuePartitionKey**: The partition key to enqueue the rewound workflow under, if the queue is partitioned.
+  - **queueName**: The queue on which to enqueue the rewound workflow. Defaults to the workflow's own queue, or the DBOS internal queue, which dequeues it immediately, if it has none.
+  - **queuePartitionKey**: The partition key to enqueue the rewound workflow under, if the queue is partitioned. Defaults to the workflow's own key.
 
 **Throws:**
 - `DBOSNonExistentWorkflowException` if the workflow does not exist.
-- `IllegalArgumentException` if `startStep` is negative, the queue does not exist, or the partition key does not match whether the queue is partitioned.
+- `IllegalArgumentException` if `startStep` is negative, the options name a queue that does not exist, or they name a partition key with a queue that is not partitioned.
 - `IllegalStateException` if the workflow is not in a terminal state, or its status changed while it was being rewound. In the second case, retry the rewind.
 - `RuntimeException` if a step factory's checkpoints could not be deleted. The workflow is not rewound, and the rewind can be retried.
 
@@ -27048,16 +27113,23 @@ import dev.dbos.transact.workflow.WorkflowState;
 ```java
 public enum WorkflowState {
     PENDING,    // Currently executing
-    ENQUEUED,   // Waiting on a queue to be dequeued
-    DELAYED,    // Waiting until a delay expires before being dequeued
     SUCCESS,    // Completed successfully
     ERROR,      // Threw an unhandled exception
+    MAX_RECOVERY_ATTEMPTS_EXCEEDED,  // Crashed too many times; requires manual intervention
     CANCELLED,  // Cancelled by cancelWorkflow()
-    MAX_RECOVERY_ATTEMPTS_EXCEEDED  // Crashed too many times; requires manual intervention
+    ENQUEUED,   // Waiting on a queue to be dequeued
+    DELAYED,    // Waiting until a delay expires before being dequeued
+    SUSPENDED,  // Suspended while waiting; see Suspending Workflows
+    UNKNOWN     // A status this version of DBOS doesn't know, such as one a newer version wrote
 }
 ```
 
-`WorkflowState.isActive()` returns `true` for `PENDING`, `ENQUEUED`, and `DELAYED`.
+`WorkflowState.isActive()` returns `true` for `PENDING`, `ENQUEUED`, `DELAYED`, and [`SUSPENDED`](../tutorials/workflow-tutorial.md#suspending-workflows).
+`WorkflowState.isTerminal()` returns `true` for `SUCCESS`, `ERROR`, `CANCELLED`, and `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
+
+`UNKNOWN` is never stored: DBOS reports it when it reads a status it doesn't know, such as one a newer DBOS version wrote, names that status in `WorkflowStatus.unknownStatus()`, and leaves it stored as it is.
+`unknownStatus()` is `null` for every other status.
+Since DBOS can't tell whether such a workflow is still running, `UNKNOWN` is neither active nor terminal: waiting for its result keeps waiting, and rewinding it is refused.
 
 ### Serialization Strategy
 
@@ -27553,7 +27625,7 @@ The following forms are deprecated:
 
 Setting any per-partition limit [partitions](../tutorials/queue-tutorial.md#partitioning-queues) the queue: every workflow enqueued on it must supply a partition key, and the per-partition limits are enforced for each partition key alongside the queue-wide limits.
 Partitioning a queue that already has enqueued workflows strands them: they have no partition key, so they are never dequeued. Drain a queue before partitioning it.
-Workflows stranded this way can be moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](./methods.md#resumeworkflow).
+Workflows stranded this way can be given a partition key on the same queue with [`dbos.resumeWorkflow(workflowId, null, partitionKey)`](./methods.md#resumeworkflow), or moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](./methods.md#resumeworkflow).
 
 The limits are validated when a queue is registered or updated, and an invalid combination throws `IllegalArgumentException`:
 - `concurrency` and `workerConcurrency` must not be negative; `0` pauses the queue.
@@ -27765,8 +27837,12 @@ This also applies to your application's own transactions on that pool.
 | `dbos.conductor.key` | `String` | — | DBOS Conductor API key. |
 | `dbos.conductor.domain` | `String` | — | DBOS Conductor domain. |
 | `dbos.conductor.metadata-only-mode` | `boolean` | `false` | Send Conductor only workflow metadata, never workflow data. See [`withConductorMetadataOnlyMode`](./lifecycle.md#dbosconfig). |
+| `dbos.transact-enterprise-key` | `String` | — | A [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) key, for development without Conductor. See [`withTransactEnterpriseKey`](./lifecycle.md#dbosconfig). |
 
 Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact, at the same version as `dev.dbos:transact-spring-boot-starter`. See [Connecting to Conductor](../../conductor/overview.md#connecting-to-conductor).
+
+An empty value, such as `${DBOS_CONDUCTOR_KEY:}` with the variable unset, means unset.
+There is no property for [suspend mode](../tutorials/workflow-tutorial.md#suspending-workflows); turn it on with `config.withSuspendMode(true)` in a [`DBOSConfigCustomizer`](#dbosconfigcustomizer).
 
 #### Admin Server
 
@@ -28211,7 +28287,7 @@ An explicit timeout and deadline cannot both be set: building a `StartWorkflowOp
 
 - **`withPriority(int priority)`** - May only be used when enqueuing. The priority of the enqueued workflow in the specified queue. Workflows with the same priority are dequeued in FIFO (first in, first out) order. Priority values can range from `0` to `2,147,483,647`, where a low number indicates a higher priority. A negative priority throws `IllegalArgumentException`. Workflows without assigned priorities have priority `0`, the highest priority. Priority works on every queue; no queue configuration is needed.
 
-- **`withDeduplicationId(String deduplicationId)`** - May only be used when enqueuing. At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued, delayed, or actively executing (status `ENQUEUED`, `PENDING`, or `DELAYED`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.
+- **`withDeduplicationId(String deduplicationId)`** - May only be used when enqueuing. At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently enqueued, delayed, suspended, or actively executing (status `ENQUEUED`, `PENDING`, `DELAYED`, or `SUSPENDED`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception. On a partitioned queue, the deduplication ID applies across the whole queue, whatever the partition key; to deduplicate within one partition, include the partition key in the ID.
 
 - **`withQueuePartitionKey(String queuePartitionKey)`** - Set a queue partition key for the workflow. Use if and only if the queue is partitioned, which it is when any per-partition limit (`partitionConcurrency`, `partitionWorkerConcurrency`, or `partitionRateLimit`) is set, or when it was registered with the deprecated `partitionQueue` flag. Per-partition limits apply to each partition key separately; queue-wide limits still apply to the queue as a whole, except on a queue registered with the deprecated `partitionQueue` flag, where they apply to each partition instead. See [Partitioning Queues](../tutorials/queue-tutorial.md#partitioning-queues).
 
@@ -28578,7 +28654,7 @@ The Kotlin extensions are included in the main `transact` artifact alongside the
 
 ```kotlin
 dependencies {
-    implementation("dev.dbos:transact:1.3.0")
+    implementation("dev.dbos:transact:1.4.0")
 }
 ```
 
@@ -28589,7 +28665,7 @@ dependencies {
     <dependency>
         <groupId>dev.dbos</groupId>
         <artifactId>transact</artifactId>
-        <version>1.3.0</version>
+        <version>1.4.0</version>
     </dependency>
 </dependencies>
 ```
@@ -29147,7 +29223,7 @@ void onUserTaskSubmission(String userID, Task task) {
 Every enqueue on a partitioned queue must supply a partition key.
 `dbos.startWorkflow` throws if you omit it, but a workflow enqueued without a partition key by other means (such as a [`DBOSClient`](../reference/client.md)) stays `ENQUEUED` and is never dequeued.
 For the same reason, partitioning a queue that already has enqueued workflows strands them; drain the queue first.
-Workflows stranded this way can be moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](../reference/methods.md#resumeworkflow).
+Workflows stranded this way can be given a partition key on the same queue with [`dbos.resumeWorkflow(workflowId, null, partitionKey)`](../reference/methods.md#resumeworkflow), or moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](../reference/methods.md#resumeworkflow).
 :::
 
 ##### Combining Queue-Wide and Per-Partition Limits
@@ -29195,7 +29271,7 @@ The limits of a queue registered with `partitionQueue` cannot be changed with `u
 
 You can set a deduplication ID for an enqueued workflow using [`withQueue`](../reference/workflows-steps.md#startworkflow) when calling `startWorkflow`.
 At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue.
-If a workflow with a deduplication ID is currently enqueued or actively executing (status `DELAYED`, `ENQUEUED`, or `PENDING`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception.
+If a workflow with a deduplication ID is currently enqueued, suspended, or actively executing (status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception.
 
 For example, this is useful if you only want to have one workflow active at a time per user&mdash;set the deduplication ID to the user's ID.
 
@@ -29425,7 +29501,7 @@ that illustrates the features described in this documentation.
 
 ```kotlin
 dependencies {
-  implementation("dev.dbos:transact-spring-boot-starter:1.3.0")
+  implementation("dev.dbos:transact-spring-boot-starter:1.4.0")
 }
 ```
 
@@ -29436,7 +29512,7 @@ dependencies {
   <dependency>
     <groupId>dev.dbos</groupId>
     <artifactId>transact-spring-boot-starter</artifactId>
-    <version>1.3.0</version>
+    <version>1.4.0</version>
   </dependency>
 </dependencies>
 ```
@@ -30675,11 +30751,26 @@ or with the ['dbos.send_message' PL/pgSQL function](../../explanations/system-ta
 
 ```java
 <T> Optional<T> recv(String topic, Duration timeout)
+<T> Optional<T> recv(String topic, Duration timeout, boolean suspend)
 ```
 
 Workflows can call `dbos.recv()` to receive messages sent to them, optionally for a particular topic.
 Each call to `recv()` waits for and consumes the next message to arrive in the queue for the specified topic, returning `Optional.empty()` if the wait times out.
 If the topic is not specified, this method only receives messages sent without a topic.
+
+If a workflow may wait a long time for a message, you can [suspend it](./workflow-tutorial.md#suspending-workflows) while it waits by passing `true` as `suspend`, so it consumes no resources while waiting:
+
+```java
+@Workflow
+public String approvalWorkflow() {
+    // Ask a reviewer for approval, then suspend for up to a week while waiting for a decision
+    return dbos.<String>recv("approval", Duration.ofDays(7), true).orElse("no decision");
+}
+```
+
+If a message is already waiting, `recv` returns it immediately.
+Otherwise, the workflow suspends until a message is sent on its topic or the timeout passes.
+Any `send` on that topic wakes it, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode; a process of the workflow's application with suspend mode on then wakes it.
 
 ##### sendBulk
 
@@ -30848,7 +30939,8 @@ For example, here is the trace of a workflow that processes multiple tasks concu
 You can cancel the execution of a workflow from the web UI, programmatically via [`dbos.cancelWorkflow`](../reference/methods.md#cancelworkflow), or using the [`DBOSClient`](../reference/client.md#cancelworkflow).
 
 If the workflow is currently executing, cancelling it preempts its execution (interrupting it at the beginning of its next step).
-If the workflow is enqueued, cancelling removes it from the queue.
+If the workflow is enqueued, cancelling stops it from being dequeued.
+A cancelled workflow keeps its queue, partition key, and priority, so resuming it puts it back on the same queue.
 
 To also cancel all descendant workflows spawned by the cancelled workflow, pass `cancelChildren = true`:
 
@@ -30869,7 +30961,8 @@ A workflow that wants to stop should return or throw instead.
 You can resume a workflow from its last completed step from the web UI, programmatically via [`dbos.resumeWorkflow`](../reference/methods.md#resumeworkflow), or using the [`DBOSClient`](../reference/client.md#resumeworkflow).
 
 You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
-You can also use this to start an enqueued workflow immediately, bypassing its queue.
+A resumed workflow goes back on the queue it was on, keeping its partition key, unless you name another queue or partition key; a workflow that wasn't on a queue goes on the DBOS internal queue, which dequeues it immediately.
+You can also use this to move an enqueued workflow to another queue, or to another partition of its queue.
 
 ### Forking Workflows
 
@@ -31185,6 +31278,75 @@ public String exampleWorkflow(Duration sleepTime, String task) {
 }
 ```
 
+### Suspending Workflows
+
+:::info
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) and requires DBOS Java 1.4 or later.
+:::
+
+Normally, a workflow that is waiting stays in memory, holding a thread and potentially queue capacity until the wait ends.
+If your application has many workflows with long waits, you can instead **suspend** them.
+A suspended workflow's execution exits and its status becomes `SUSPENDED`, so it uses no memory, threads, or queue capacity.
+When its wait ends, DBOS returns it to the queue it was running on (or an internal queue, if it wasn't enqueued) and it resumes from its last completed step, just as it would after a crash.
+
+To enable suspending, add the `dev.dbos:transact-enterprise` artifact and set [`withSuspendMode`](../reference/lifecycle.md#dbosconfig) in your DBOS configuration.
+Suspending is a DBOS Enterprise Extensions feature, so it also needs a DBOS key: connect to Conductor with [`withConductorKey`](../reference/lifecycle.md#dbosconfig), or, in development, set [`withTransactEnterpriseKey`](../reference/lifecycle.md#dbosconfig).
+Without a key, `dbos.launch()` throws `IllegalStateException`, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with `withConductorDomain`, that grants it without one.
+
+```java
+DBOSConfig config = DBOSConfig.defaults("my-app-name")
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
+    .withConductorKey(System.getenv("DBOS_CONDUCTOR_KEY"))
+    .withSuspendMode(true);
+```
+
+With the Spring Boot starter, set it from a [`DBOSConfigCustomizer`](../reference/spring-boot-starter.md#dbosconfigcustomizer) bean.
+
+Then pass `true` as the `suspend` argument to either of the two waits that can suspend: sleeping and waiting for a message.
+
+When using workflow suspension, keep in mind that:
+
+- **Queue limits apply upon wake.** A suspended workflow doesn't count against its queue's concurrency limits, but when it wakes it must wait for capacity like any other enqueued workflow.
+- **Workflow timeouts and cancellation still apply** while a workflow is suspended.
+- **Turn suspend mode on in every process that may run a suspending workflow.** A process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a `sleep` or `recv` with `suspend` set to `true`, even one whose wait was already recorded.
+- **Processes with suspend mode on wake suspended workflows**, each only its own application's. Each checks once a second for suspended workflows whose wait has ended and returns them to their queues. A `send`, from any process or a `DBOSClient`, or the end of a sleep or timeout, only marks a workflow as ready to wake.
+- **Suspending throws `DBOSWorkflowSuspendedException`**, an `Error`, to exit the execution. `catch (Exception e)` doesn't catch it, but `catch (Throwable t)` or `catch (Error e)` does and must rethrow it.
+- **Every process reading the system database must know the `SUSPENDED` status** before you turn suspend mode on: DBOS Java 1.4, Python 3.5.0, TypeScript 5.5 or later. An older process fails on, or misreads, a suspended workflow, and a message sent from DBOS Java 1.3 doesn't wake one.
+
+#### Suspending While Sleeping
+
+Pass `true` as the `suspend` argument to [`sleep`](../reference/methods.md#sleep) to suspend the workflow until the sleep ends.
+A sleep with at most one second left doesn't suspend.
+
+```java
+@Workflow
+public void sendReminder(String user) {
+    // Sleep suspended for 30 days, then send the reminder
+    dbos.sleep(Duration.ofDays(30), true);
+    dbos.runStep(() -> sendEmail(user), "sendEmail");
+}
+```
+
+#### Suspending While Waiting for a Message
+
+Pass `true` as the `suspend` argument to [`recv`](../reference/methods.md#recv) to suspend the workflow until a message arrives on its topic or the timeout passes.
+If a message is already waiting, `recv` returns it without suspending.
+
+```java
+@Workflow
+public void processOrder(Order order) {
+    // Suspend for up to a day waiting for payment confirmation
+    Optional<String> payment = dbos.<String>recv("payment", Duration.ofDays(1), true);
+    if (payment.isEmpty()) {
+        dbos.runStep(() -> cancelOrder(order), "cancelOrder");
+    } else {
+        dbos.runStep(() -> shipOrder(order), "shipOrder");
+    }
+}
+```
+
+Any [`send`](./workflow-communication.md#send) on that topic wakes the workflow, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode.
+
 ### Debouncing Workflows
 
 You can debounce workflows to delay their execution until some time has passed since the workflow was last called.
@@ -31237,6 +31399,39 @@ With `withMigrate(true)` (the default), `dbos.launch()` migrates the system data
 If you run with `withMigrate(false)`, run [`dbosctl sysdb migrate`](../conductor/reference/dbosctl.md#dbosctl-sysdb-migrate) before deploying the upgrade.
 [`DBOSClient`](./reference/client.md) never migrates, so upgrade clients only after an upgraded application has launched or you have run `dbosctl sysdb migrate`.
 An application or client that needs a newer schema than the system database has throws `IllegalStateException` at launch or construction.
+
+### Upgrading to v1.4
+
+Most code written against DBOS Transact Java 1.3 compiles and runs unchanged on 1.4.
+This section covers what might require a change to your code or operations.
+For new features and other changes, such as [suspending workflows](./tutorials/workflow-tutorial.md#suspending-workflows) and resuming a workflow into a partition, see the [release notes](https://github.com/dbos-inc/dbos-transact-java/releases).
+
+#### Upgrade `dev.dbos:transact-enterprise` Too
+
+If your application connects to Conductor, upgrade `dev.dbos:transact-enterprise` to 1.4.0 along with `dev.dbos:transact`.
+1.4 refuses a 1.3 `dev.dbos:transact-enterprise` at launch.
+
+#### Rolling Upgrades
+
+1.3 and 1.4 servers can share a system database during a rolling upgrade, with these caveats:
+
+- **Suspend mode.** Don't turn on [suspend mode](./tutorials/workflow-tutorial.md#suspending-workflows) until every server and client reading the system database runs 1.4, and then turn it on in every server that may run a suspending workflow. A 1.3 server fails to list or read a `SUSPENDED` workflow, and a message sent from 1.3 doesn't wake one, so it waits until its `recv` times out.
+- **Queue concurrency.** 1.4 serializes claims against a queue's `concurrency`, per-partition concurrency, and rate limits with an advisory lock, so two servers can't both admit a workflow when the queue has room for one. A 1.3 server takes no lock, so a queue that 1.3 servers also dequeue from can briefly exceed its limits, as it could before.
+
+#### Changes That May Require Action
+
+##### Workflow Management Keeps the Queue
+
+[Cancelling](./reference/methods.md#cancelworkflow), [resuming](./reference/methods.md#resumeworkflow), [rewinding](./reference/methods.md#rewindworkflow), and [forking](./reference/methods.md#forkworkflow) a workflow now keep its queue, partition key, and priority:
+
+- Cancelling a workflow, and cancelling it at its deadline or after too many recovery attempts, no longer clears its queue.
+- Resuming or rewinding a workflow puts it back on its own queue, keeping its partition key, unless you name another queue or key. Before, both used the DBOS internal queue, which dequeues immediately. To keep that behavior, resume or rewind onto a queue without flow control that you name.
+- A forked workflow runs on the original's queue, with its partition key and priority, unless `ForkOptions` names others. Before, a fork with no queue named started on the internal queue.
+- Resuming, rewinding, and forking through `DBOS` check only what you name: a named queue must exist, and a partition key needs a partitioned queue. Resuming didn't check before.
+
+Naming a partitioned queue without a partition key, for a workflow that has none, leaves the workflow on that queue where it is never dequeued; resume it again with a key.
+
+---
 
 ### Upgrading to v1.3
 

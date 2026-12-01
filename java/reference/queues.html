@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ea558810.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -88,7 +88,7 @@ While the deprecated <code>Field</code> overloads below exist, a bare <code>null
 </ul>
 <p>Setting any per-partition limit <a class="" href="/java/tutorials/queue-tutorial#partitioning-queues">partitions</a> the queue: every workflow enqueued on it must supply a partition key, and the per-partition limits are enforced for each partition key alongside the queue-wide limits.
 Partitioning a queue that already has enqueued workflows strands them: they have no partition key, so they are never dequeued. Drain a queue before partitioning it.
-Workflows stranded this way can be moved to a queue that is not partitioned with <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow(workflowId, queueName)</code></a>.</p>
+Workflows stranded this way can be given a partition key on the same queue with <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow(workflowId, null, partitionKey)</code></a>, or moved to a queue that is not partitioned with <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow(workflowId, queueName)</code></a>.</p>
 <p>The limits are validated when a queue is registered or updated, and an invalid combination throws <code>IllegalArgumentException</code>:</p>
 <ul>
 <li class="">

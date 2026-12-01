@@ -145,7 +145,7 @@ The following forms are deprecated:
 
 Setting any per-partition limit [partitions](../tutorials/queue-tutorial.md#partitioning-queues) the queue: every workflow enqueued on it must supply a partition key, and the per-partition limits are enforced for each partition key alongside the queue-wide limits.
 Partitioning a queue that already has enqueued workflows strands them: they have no partition key, so they are never dequeued. Drain a queue before partitioning it.
-Workflows stranded this way can be moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](./methods.md#resumeworkflow).
+Workflows stranded this way can be given a partition key on the same queue with [`dbos.resumeWorkflow(workflowId, null, partitionKey)`](./methods.md#resumeworkflow), or moved to a queue that is not partitioned with [`dbos.resumeWorkflow(workflowId, queueName)`](./methods.md#resumeworkflow).
 
 The limits are validated when a queue is registered or updated, and an invalid combination throws `IllegalArgumentException`:
 - `concurrency` and `workerConcurrency` must not be negative; `0` pauses the queue.

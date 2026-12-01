@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ea558810.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -34,7 +34,8 @@ For example, here is the trace of a workflow that processes multiple tasks concu
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="cancelling-workflows">Cancelling Workflows<a href="#cancelling-workflows" class="hash-link" aria-label="Direct link to Cancelling Workflows" title="Direct link to Cancelling Workflows" translate="no">​</a></h2>
 <p>You can cancel the execution of a workflow from the web UI, programmatically via <a class="" href="/java/reference/methods#cancelworkflow"><code>dbos.cancelWorkflow</code></a>, or using the <a class="" href="/java/reference/client#cancelworkflow"><code>DBOSClient</code></a>.</p>
 <p>If the workflow is currently executing, cancelling it preempts its execution (interrupting it at the beginning of its next step).
-If the workflow is enqueued, cancelling removes it from the queue.</p>
+If the workflow is enqueued, cancelling stops it from being dequeued.
+A cancelled workflow keeps its queue, partition key, and priority, so resuming it puts it back on the same queue.</p>
 <p>To also cancel all descendant workflows spawned by the cancelled workflow, pass <code>cancelChildren = true</code>:</p>
 <div class="language-java codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#f8f8f2;--prism-background-color:#272822"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-java codeBlock_bY9V thin-scrollbar" style="color:#f8f8f2;background-color:#272822"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#f8f8f2"><span class="token plain">dbos</span><span class="token punctuation" style="color:#f8f8f2">.</span><span class="token function" style="color:#e6db74">cancelWorkflow</span><span class="token punctuation" style="color:#f8f8f2">(</span><span class="token plain">workflowId</span><span class="token punctuation" style="color:#f8f8f2">,</span><span class="token plain"> </span><span class="token boolean" style="color:#ae81ff">true</span><span class="token punctuation" style="color:#f8f8f2">)</span><span class="token punctuation" style="color:#f8f8f2">;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#f8f8f2"><span class="token plain"></span><span class="token comment" style="color:#8292a2;font-style:italic">// or for multiple workflows:</span><span class="token plain"></span><br></div><div class="token-line" style="color:#f8f8f2"><span class="token plain">dbos</span><span class="token punctuation" style="color:#f8f8f2">.</span><span class="token function" style="color:#e6db74">cancelWorkflows</span><span class="token punctuation" style="color:#f8f8f2">(</span><span class="token plain">workflowIds</span><span class="token punctuation" style="color:#f8f8f2">,</span><span class="token plain"> </span><span class="token boolean" style="color:#ae81ff">true</span><span class="token punctuation" style="color:#f8f8f2">)</span><span class="token punctuation" style="color:#f8f8f2">;</span><br></div></code></pre></div></div>
 <p>When a workflow is cancelled while it is waiting inside <a class="" href="/java/reference/methods#recv"><code>recv</code></a> or <a class="" href="/java/reference/methods#getevent"><code>getEvent</code></a>, a <code>DBOSWorkflowCancelledException</code> is thrown to abort it immediately rather than waiting for the timeout to expire.</p>
@@ -44,7 +45,8 @@ A workflow that wants to stop should return or throw instead.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="resuming-workflows">Resuming Workflows<a href="#resuming-workflows" class="hash-link" aria-label="Direct link to Resuming Workflows" title="Direct link to Resuming Workflows" translate="no">​</a></h2>
 <p>You can resume a workflow from its last completed step from the web UI, programmatically via <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow</code></a>, or using the <a class="" href="/java/reference/client#resumeworkflow"><code>DBOSClient</code></a>.</p>
 <p>You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
-You can also use this to start an enqueued workflow immediately, bypassing its queue.</p>
+A resumed workflow goes back on the queue it was on, keeping its partition key, unless you name another queue or partition key; a workflow that wasn&#x27;t on a queue goes on the DBOS internal queue, which dequeues it immediately.
+You can also use this to move an enqueued workflow to another queue, or to another partition of its queue.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="forking-workflows">Forking Workflows<a href="#forking-workflows" class="hash-link" aria-label="Direct link to Forking Workflows" title="Direct link to Forking Workflows" translate="no">​</a></h2>
 <p>You can start a new execution of a workflow by <strong>forking</strong> it from a specific step.
 When you fork a workflow, DBOS generates a new workflow with a new workflow ID, copies to that workflow the original workflow&#x27;s inputs and all its steps up to the selected step, then begins executing the new workflow from the selected step.</p>

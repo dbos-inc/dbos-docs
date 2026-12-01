@@ -14,7 +14,7 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.141dbc18.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ea558810.js" defer="defer"></script>
 <script src="/assets/js/main.c9e75dae.js" defer="defer"></script>
 </head>
 <body>
@@ -127,7 +127,7 @@ You can do this with a queue whose <code>partitionConcurrency</code> is 1, where
 <div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>warning</div><div class="admonitionContent_BuS1"><p>Every enqueue on a partitioned queue must supply a partition key.
 <code>dbos.startWorkflow</code> throws if you omit it, but a workflow enqueued without a partition key by other means (such as a <a class="" href="/java/reference/client"><code>DBOSClient</code></a>) stays <code>ENQUEUED</code> and is never dequeued.
 For the same reason, partitioning a queue that already has enqueued workflows strands them; drain the queue first.
-Workflows stranded this way can be moved to a queue that is not partitioned with <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow(workflowId, queueName)</code></a>.</p></div></div>
+Workflows stranded this way can be given a partition key on the same queue with <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow(workflowId, null, partitionKey)</code></a>, or moved to a queue that is not partitioned with <a class="" href="/java/reference/methods#resumeworkflow"><code>dbos.resumeWorkflow(workflowId, queueName)</code></a>.</p></div></div>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="combining-queue-wide-and-per-partition-limits">Combining Queue-Wide and Per-Partition Limits<a href="#combining-queue-wide-and-per-partition-limits" class="hash-link" aria-label="Direct link to Combining Queue-Wide and Per-Partition Limits" title="Direct link to Combining Queue-Wide and Per-Partition Limits" translate="no">​</a></h4>
 <p>A partitioned queue enforces its per-partition limits <strong>and</strong> its queue-wide limits (<a href="#global-concurrency" class=""><code>concurrency</code></a>, <a href="#worker-concurrency" class=""><code>workerConcurrency</code></a>, and <a href="#rate-limiting" class=""><code>rateLimit</code></a>) at the same time.
 This lets you protect your workers from overload while still fairly distributing work between partitions.</p>
@@ -144,7 +144,7 @@ The limits of a queue registered with <code>partitionQueue</code> cannot be chan
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="deduplication">Deduplication<a href="#deduplication" class="hash-link" aria-label="Direct link to Deduplication" title="Direct link to Deduplication" translate="no">​</a></h3>
 <p>You can set a deduplication ID for an enqueued workflow using <a class="" href="/java/reference/workflows-steps#startworkflow"><code>withQueue</code></a> when calling <code>startWorkflow</code>.
 At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue.
-If a workflow with a deduplication ID is currently enqueued or actively executing (status <code>DELAYED</code>, <code>ENQUEUED</code>, or <code>PENDING</code>), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception.</p>
+If a workflow with a deduplication ID is currently enqueued, suspended, or actively executing (status <code>DELAYED</code>, <code>ENQUEUED</code>, <code>SUSPENDED</code>, or <code>PENDING</code>), subsequent workflow enqueue attempts with the same deduplication ID in the same queue will raise an exception.</p>
 <p>For example, this is useful if you only want to have one workflow active at a time per user—set the deduplication ID to the user&#x27;s ID.</p>
 <p>On a <a href="#partitioning-queues" class="">partitioned queue</a>, a deduplication ID applies across the whole queue: while a workflow holds it, enqueueing another workflow with the same ID fails whatever its partition key.
 To deduplicate within one partition, include the partition key in the ID, as in <code>partitionKey + &quot;:&quot; + userID</code>.</p>

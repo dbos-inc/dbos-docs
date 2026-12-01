@@ -20,7 +20,8 @@ For example, here is the trace of a workflow that processes multiple tasks concu
 You can cancel the execution of a workflow from the web UI, programmatically via [`dbos.cancelWorkflow`](../reference/methods.md#cancelworkflow), or using the [`DBOSClient`](../reference/client.md#cancelworkflow).
 
 If the workflow is currently executing, cancelling it preempts its execution (interrupting it at the beginning of its next step).
-If the workflow is enqueued, cancelling removes it from the queue.
+If the workflow is enqueued, cancelling stops it from being dequeued.
+A cancelled workflow keeps its queue, partition key, and priority, so resuming it puts it back on the same queue.
 
 To also cancel all descendant workflows spawned by the cancelled workflow, pass `cancelChildren = true`:
 
@@ -41,7 +42,8 @@ A workflow that wants to stop should return or throw instead.
 You can resume a workflow from its last completed step from the web UI, programmatically via [`dbos.resumeWorkflow`](../reference/methods.md#resumeworkflow), or using the [`DBOSClient`](../reference/client.md#resumeworkflow).
 
 You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
-You can also use this to start an enqueued workflow immediately, bypassing its queue.
+A resumed workflow goes back on the queue it was on, keeping its partition key, unless you name another queue or partition key; a workflow that wasn't on a queue goes on the DBOS internal queue, which dequeues it immediately.
+You can also use this to move an enqueued workflow to another queue, or to another partition of its queue.
 
 ## Forking Workflows
 
