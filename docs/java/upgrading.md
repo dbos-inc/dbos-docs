@@ -13,38 +13,14 @@ An application or client that needs a newer schema than the system database has 
 
 ## Upgrading to v1.4
 
-Most code written against DBOS Transact Java 1.3 compiles and runs on 1.4; the exceptions are listed below.
-This section covers what might require a change to your code, configuration, or operations.
-For new features, such as [suspending workflows](./tutorials/workflow-tutorial.md#suspending-workflows) and resuming a workflow into a partition, see the [release notes](https://github.com/dbos-inc/dbos-transact-java/releases).
+Most code written against DBOS Transact Java 1.3 compiles and runs unchanged on 1.4.
+This section covers what might require a change to your code or operations.
+For new features and other changes, such as [suspending workflows](./tutorials/workflow-tutorial.md#suspending-workflows) and resuming a workflow into a partition, see the [release notes](https://github.com/dbos-inc/dbos-transact-java/releases).
 
 ### Upgrade `dev.dbos:transact-enterprise` Too
 
 If your application connects to Conductor, upgrade `dev.dbos:transact-enterprise` to 1.4.0 along with `dev.dbos:transact`.
 1.4 refuses a 1.3 `dev.dbos:transact-enterprise` at launch.
-
-### System Database Migrations
-
-1.4 migrates the system database from version 125 to 130:
-
-| Migrations | Change |
-|---|---|
-| 126 | Add `workflow_status.suspend_key`, the topic a suspended `recv` waits on |
-| 127–129 | Add an index over suspended workflows' wake-up times, and replace the index over active workflows' deadlines with one that includes suspended workflows |
-| 130 | Recreate the `send_message` SQL function so that a message wakes a suspended workflow waiting on its topic |
-
-None of them removes anything 1.3 relies on, so 1.3 servers keep working against a migrated system database.
-On PostgreSQL, the index migrations run `CONCURRENTLY`, so they don't block writes.
-
-If you run with `withMigrate(false)`, apply the migrations with [`dbosctl sysdb migrate`](../conductor/reference/dbosctl.md#dbosctl-sysdb-migrate) (dbosctl v0.14.0 or later) before deploying 1.4.
-A 1.4 application with migrations off, and every 1.4 [`DBOSClient`](./reference/client.md), throws `IllegalStateException` against a system database below version 130.
-
-DBOS Java created `send_message` with its fourth parameter named `idempotency_key`, and the other DBOS SDKs name it `message_id`.
-Migration 130 drops the function and creates it again with `message_id`, which has these consequences:
-
-- **Cross migration 130 with DBOS Java 1.4 or dbosctl v0.14.0 or later.** Only DBOS Java and dbosctl drop and recreate the function; the migration 130 in DBOS Python (3.5 and later) and TypeScript (5.5 and later) replaces it in place, so it fails on a system database Java created, with "cannot change name of input parameter". If yours stopped at version 129 that way, run `DROP FUNCTION "<schema>".send_message(text, json, text, text);` and launch again.
-- The function is then owned by the role that ran the migration. Re-grant any `EXECUTE` privilege you had restricted to specific roles.
-- SQL that calls `send_message` with the named argument `idempotency_key => ...` must use `message_id`. Positional calls are unaffected.
-- An object that depends on `send_message`, such as a `BEGIN ATOMIC` SQL function, blocks the migration until you drop it.
 
 ### Rolling Upgrades
 
@@ -52,15 +28,6 @@ Migration 130 drops the function and creates it again with `message_id`, which h
 
 - **Suspend mode.** Don't turn on [suspend mode](./tutorials/workflow-tutorial.md#suspending-workflows) until every server and client reading the system database runs 1.4, and then turn it on in every server that may run a suspending workflow. A 1.3 server fails to list or read a `SUSPENDED` workflow, and a message sent from 1.3 doesn't wake one, so it waits until its `recv` times out.
 - **Queue concurrency.** 1.4 serializes claims against a queue's `concurrency`, per-partition concurrency, and rate limits with an advisory lock, so two servers can't both admit a workflow when the queue has room for one. A 1.3 server takes no lock, so a queue that 1.3 servers also dequeue from can briefly exceed its limits, as it could before.
-
-### Rolling Back to 1.3
-
-1.3 runs against a schema migrated to 130 and ignores the column 1.4 added. Before you roll back:
-
-- **Stop suspending, then drain suspended workflows.** First deploy code that no longer passes `true` as `suspend`, with suspend mode still on: once suspend mode is off, a `sleep` or `recv` that asks to suspend throws `IllegalStateException`. Changing workflow code changes the computed [application version](./tutorials/upgrading-workflows.md#application-version-management), and a suspended workflow runs only on executors of its own version, which still suspend. So keep the previous version's executors running, with suspend mode on, until no workflow is `SUSPENDED`, or cancel the ones that are, since 1.3 can't read them. Pinning the version with `withAppVersion` avoids this, if the new code replays the old workflows. Only a process with suspend mode on wakes a suspended workflow, so turn suspend mode off only after that.
-- **Downgrade `dev.dbos:transact-enterprise`** to 1.3.0 along with `dev.dbos:transact`.
-
-After you roll back, resuming or rewinding a workflow puts it on the DBOS internal queue again.
 
 ### Changes That May Require Action
 
@@ -74,51 +41,6 @@ After you roll back, resuming or rewinding a workflow puts it on the DBOS intern
 - Resuming, rewinding, and forking through `DBOS` check only what you name: a named queue must exist, and a partition key needs a partitioned queue. Resuming didn't check before.
 
 Naming a partitioned queue without a partition key, for a workflow that has none, leaves the workflow on that queue where it is never dequeued; resume it again with a key.
-
-#### New Workflow States
-
-`WorkflowState` gains two constants:
-
-- **`SUSPENDED`**: the workflow is [suspended](./tutorials/workflow-tutorial.md#suspending-workflows). It counts as active, so listings of active workflows, deduplication, and waiting for a result treat it as in flight.
-- **`UNKNOWN`**: DBOS read a status it doesn't know, such as one a newer DBOS version wrote. Before, reading such a status threw. `WorkflowStatus.unknownStatus()` names the stored status, which DBOS leaves as it is, and `withStatus(WorkflowState.UNKNOWN)` lists every such workflow.
-
-A `switch` expression over `WorkflowState` without a `default` branch no longer compiles.
-
-#### Unserializable Errors and Results Are Recorded
-
-- When a workflow throws an exception your serializer can't write, DBOS now records a `RuntimeException` naming the original class and message, with the original's stack trace, and the workflow ends `ERROR`. Before, the workflow stayed `PENDING` and recovery ran it again until it exceeded its recovery attempts. The first caller of `getResult()` still gets the original exception; later reads get the recorded one.
-- When a step's exception or result can't be serialized, DBOS now records an error for the step, and the workflow receives that recorded error, so the workflow takes the same path on every replay. Before, nothing was recorded and a replay ran the step again.
-- A recorded error whose class can no longer be read back, because it was removed or changed incompatibly, now reads back as a `PortableWorkflowException` naming the recorded class, instead of failing the read. `catch` blocks for the original class don't catch it.
-
-#### Durable Waits Use the Database's Clock
-
-A [durable sleep](./reference/methods.md#sleep)'s wake-up time, and the timeout of a [`recv`](./reference/methods.md#recv) or [`getEvent`](./reference/methods.md#getevent) called from a workflow, are now set on the database's clock.
-Before, they were set and checked on the JVM's clock, so a workflow recovered on a server whose clock differed woke early or late by the difference.
-Waits recorded by 1.3 replay as before.
-`getEvent` called outside a workflow, debounce deadlines, and the end of a `withDelay` still use the JVM's clock.
-
-#### Configuration
-
-- An empty or whitespace-only Conductor key or Conductor domain now means unset. For example, `dbos.conductor.key=${DBOS_CONDUCTOR_KEY:}` with the variable unset now starts without Conductor; before, an empty key threw, and a whitespace-only key connected to Conductor with it.
-- Surrounding whitespace is stripped from the Conductor key, the Conductor domain, and the new [`withTransactEnterpriseKey`](./reference/lifecycle.md#dbosconfig).
-- `DBOSConfig.toString()` masks both keys and any credentials in the Conductor domain.
-
-#### Sharded System Databases Are Refused
-
-DBOS Python, TypeScript, and Go can create a sharded system database through their DBOS Enterprise Extensions packages.
-DBOS Java doesn't support one, and `dbos.launch()` and `DBOSClient` now refuse it with `IllegalStateException` before creating or reading anything, instead of migrating or reading it as an unsharded system database.
-
-#### New Record Components
-
-`DBOSConfig` gains `transactEnterpriseKey` and `suspendMode`.
-Code that calls its canonical constructor directly must pass the new values, and code compiled against 1.3 that calls it fails with `NoSuchMethodError`.
-Code that builds it with `DBOSConfig.defaults(...)` and the `with` methods is unaffected.
-`WorkflowStatus` gains `unknownStatus`, and keeps its previous constructor.
-
-#### Moved Enterprise Contract Classes
-
-The classes through which `dev.dbos:transact-enterprise` plugs into DBOS move to `dev.dbos.transact.spi` and are renamed: `ConductorProvider` becomes `EnterpriseProvider`, `ConductorEngine` becomes `EnterpriseEngine`, and `ConductorSystemDatabase` becomes `EnterpriseSystemDatabase`; `ConductorProviders` is removed, `WorkflowFork` moves unchanged, and `SystemDatabase.forConductor()` becomes `forEnterprise()`.
-They are not part of the `DBOS` or `DBOSClient` API.
 
 ---
 
