@@ -11,6 +11,39 @@ If you run with `withMigrate(false)`, run [`dbosctl sysdb migrate`](../conductor
 [`DBOSClient`](./reference/client.md) never migrates, so upgrade clients only after an upgraded application has launched or you have run `dbosctl sysdb migrate`.
 An application or client that needs a newer schema than the system database has throws `IllegalStateException` at launch or construction.
 
+## Upgrading to v1.4
+
+Most code written against DBOS Transact Java 1.3 compiles and runs unchanged on 1.4.
+This section covers what might require a change to your code or operations.
+For new features and other changes, such as [suspending workflows](./tutorials/workflow-tutorial.md#suspending-workflows) and resuming a workflow into a partition, see the [release notes](https://github.com/dbos-inc/dbos-transact-java/releases).
+
+### Upgrade `dev.dbos:transact-enterprise` Too
+
+If your application connects to Conductor, upgrade `dev.dbos:transact-enterprise` to 1.4.0 along with `dev.dbos:transact`.
+1.4 refuses a 1.3 `dev.dbos:transact-enterprise` at launch.
+
+### Rolling Upgrades
+
+1.3 and 1.4 servers can share a system database during a rolling upgrade, with these caveats:
+
+- **Suspend mode.** Don't turn on [suspend mode](./tutorials/workflow-tutorial.md#suspending-workflows) until every server and client reading the system database runs 1.4, and then turn it on in every server that may run a suspending workflow. A 1.3 server fails to list or read a `SUSPENDED` workflow, and a message sent from 1.3 doesn't wake one, so it waits until its `recv` times out.
+- **Queue concurrency.** 1.4 serializes claims against a queue's `concurrency`, per-partition concurrency, and rate limits with an advisory lock, so two servers can't both admit a workflow when the queue has room for one. A 1.3 server takes no lock, so a queue that 1.3 servers also dequeue from can briefly exceed its limits, as it could before.
+
+### Changes That May Require Action
+
+#### Workflow Management Keeps the Queue
+
+[Cancelling](./reference/methods.md#cancelworkflow), [resuming](./reference/methods.md#resumeworkflow), [rewinding](./reference/methods.md#rewindworkflow), and [forking](./reference/methods.md#forkworkflow) a workflow now keep its queue, partition key, and priority:
+
+- Cancelling a workflow, and cancelling it at its deadline or after too many recovery attempts, no longer clears its queue.
+- Resuming or rewinding a workflow puts it back on its own queue, keeping its partition key, unless you name another queue or key. Before, both used the DBOS internal queue, which dequeues immediately. To keep that behavior, resume or rewind onto a queue without flow control that you name.
+- A forked workflow runs on the original's queue, with its partition key and priority, unless `ForkOptions` names others. Before, a fork with no queue named started on the internal queue.
+- Resuming, rewinding, and forking through `DBOS` check only what you name: a named queue must exist, and a partition key needs a partitioned queue. Resuming didn't check before.
+
+Naming a partitioned queue without a partition key, for a workflow that has none, leaves the workflow on that queue where it is never dequeued; resume it again with a key.
+
+---
+
 ## Upgrading to v1.3
 
 Most code written against DBOS Transact Java 1.2 compiles and runs on 1.3; the exceptions, including public classes 1.3 removes and records that gain components, are listed below.
