@@ -1169,13 +1169,13 @@ import dev.dbos.transact.workflow.WorkflowState;
 ```java
 public enum WorkflowState {
     PENDING,    // Currently executing
+    SUCCESS,    // Completed successfully
+    ERROR,      // Threw an unhandled exception
+    MAX_RECOVERY_ATTEMPTS_EXCEEDED,  // Crashed too many times; requires manual intervention
+    CANCELLED,  // Cancelled by cancelWorkflow()
     ENQUEUED,   // Waiting on a queue to be dequeued
     DELAYED,    // Waiting until a delay expires before being dequeued
     SUSPENDED,  // Suspended while waiting; see Suspending Workflows
-    SUCCESS,    // Completed successfully
-    ERROR,      // Threw an unhandled exception
-    CANCELLED,  // Cancelled by cancelWorkflow()
-    MAX_RECOVERY_ATTEMPTS_EXCEEDED,  // Crashed too many times; requires manual intervention
     UNKNOWN     // A status this version of DBOS doesn't know, such as one a newer version wrote
 }
 ```

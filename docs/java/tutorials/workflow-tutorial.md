@@ -256,11 +256,11 @@ When its wait ends, DBOS returns it to the queue it was running on (or an intern
 
 To enable suspending, add the `dev.dbos:transact-enterprise` artifact and set [`withSuspendMode`](../reference/lifecycle.md#dbosconfig) in your DBOS configuration.
 Suspending is a DBOS Enterprise Extensions feature, so it also needs a DBOS key: connect to Conductor with [`withConductorKey`](../reference/lifecycle.md#dbosconfig), or, in development, set [`withTransactEnterpriseKey`](../reference/lifecycle.md#dbosconfig).
-Without a key, `dbos.launch()` throws `IllegalStateException`.
+Without a key, `dbos.launch()` throws `IllegalStateException`, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with `withConductorDomain`, that grants it without one.
 
 ```java
 DBOSConfig config = DBOSConfig.defaults("my-app-name")
-    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_DATABASE_JDBC_URL"))
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
     .withConductorKey(System.getenv("DBOS_CONDUCTOR_KEY"))
     .withSuspendMode(true);
 ```
@@ -273,7 +273,8 @@ When using workflow suspension, keep in mind that:
 
 - **Queue limits apply upon wake.** A suspended workflow doesn't count against its queue's concurrency limits, but when it wakes it must wait for capacity like any other enqueued workflow.
 - **Workflow timeouts and cancellation still apply** while a workflow is suspended.
-- **Only a process with suspend mode on wakes suspended workflows**, and only its own application's. Each such process checks once a second for suspended workflows whose wait has ended and returns them to their queues. A `send`, or the end of a sleep or timeout, only marks a workflow as ready to wake, so keep suspend mode on in at least one process of the application while any of its workflows is suspended.
+- **Turn suspend mode on in every process that may run a suspending workflow.** A process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a `sleep` or `recv` with `suspend` set to `true`, even one whose wait was already recorded.
+- **Processes with suspend mode on wake suspended workflows**, each only its own application's. Each checks once a second for suspended workflows whose wait has ended and returns them to their queues. A `send`, from any process or a `DBOSClient`, or the end of a sleep or timeout, only marks a workflow as ready to wake.
 - **Suspending throws `DBOSWorkflowSuspendedException`**, an `Error`, to exit the execution. `catch (Exception e)` doesn't catch it, but `catch (Throwable t)` or `catch (Error e)` does and must rethrow it.
 - **Every process reading the system database must know the `SUSPENDED` status** before you turn suspend mode on: DBOS Java 1.4, Python 3.5.0, TypeScript 5.5 or later. An older process fails on, or misreads, a suspended workflow, and a message sent from DBOS Java 1.3 doesn't wake one.
 
@@ -309,7 +310,7 @@ public void processOrder(Order order) {
 }
 ```
 
-Any [`send`](./workflow-communication.md#send) on that topic wakes the workflow, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode, as long as a process of the application runs with suspend mode on.
+Any [`send`](./workflow-communication.md#send) on that topic wakes the workflow, including one from a [`DBOSClient`](../reference/client.md) or a process without suspend mode.
 
 ## Debouncing Workflows
 

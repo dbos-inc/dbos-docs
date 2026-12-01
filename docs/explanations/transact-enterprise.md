@@ -139,7 +139,7 @@ dbosContext, err := dbos.NewContext(context.Background(), dbos.Config{
 
 ```java
 DBOSConfig config = DBOSConfig.defaults("my-app-name")
-    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_DATABASE_JDBC_URL"))
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
     .withTransactEnterpriseKey(System.getenv("DBOS_TRANSACT_ENTERPRISE_KEY"));
 ```
 

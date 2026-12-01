@@ -41,7 +41,7 @@ A 1.4 application with migrations off, and every 1.4 [`DBOSClient`](./reference/
 DBOS Java created `send_message` with its fourth parameter named `idempotency_key`, and the other DBOS SDKs name it `message_id`.
 Migration 130 drops the function and creates it again with `message_id`, which has these consequences:
 
-- **Cross migration 130 with DBOS Java 1.4 or dbosctl v0.14.0 or later.** The migration 130 in DBOS Python (3.5 through 3.7) and TypeScript (5.5 through 5.7) fails on a system database Java created, with "cannot change name of input parameter". If yours stopped at version 129 that way, run `DROP FUNCTION "<schema>".send_message(text, json, text, text);` and launch again.
+- **Cross migration 130 with DBOS Java 1.4 or dbosctl v0.14.0 or later.** Only DBOS Java and dbosctl drop and recreate the function; the migration 130 in DBOS Python (3.5 and later) and TypeScript (5.5 and later) replaces it in place, so it fails on a system database Java created, with "cannot change name of input parameter". If yours stopped at version 129 that way, run `DROP FUNCTION "<schema>".send_message(text, json, text, text);` and launch again.
 - The function is then owned by the role that ran the migration. Re-grant any `EXECUTE` privilege you had restricted to specific roles.
 - SQL that calls `send_message` with the named argument `idempotency_key => ...` must use `message_id`. Positional calls are unaffected.
 - An object that depends on `send_message`, such as a `BEGIN ATOMIC` SQL function, blocks the migration until you drop it.
@@ -50,14 +50,14 @@ Migration 130 drops the function and creates it again with `message_id`, which h
 
 1.3 and 1.4 servers can share a system database during a rolling upgrade, with these caveats:
 
-- **Suspend mode.** Don't turn on [suspend mode](./tutorials/workflow-tutorial.md#suspending-workflows) until every server and client reading the system database runs 1.4. A 1.3 server fails to list or read a `SUSPENDED` workflow, and a message sent from 1.3 doesn't wake one, so it waits until its `recv` times out.
+- **Suspend mode.** Don't turn on [suspend mode](./tutorials/workflow-tutorial.md#suspending-workflows) until every server and client reading the system database runs 1.4, and then turn it on in every server that may run a suspending workflow. A 1.3 server fails to list or read a `SUSPENDED` workflow, and a message sent from 1.3 doesn't wake one, so it waits until its `recv` times out.
 - **Queue concurrency.** 1.4 serializes claims against a queue's `concurrency`, per-partition concurrency, and rate limits with an advisory lock, so two servers can't both admit a workflow when the queue has room for one. A 1.3 server takes no lock, so a queue that 1.3 servers also dequeue from can briefly exceed its limits, as it could before.
 
 ### Rolling Back to 1.3
 
 1.3 runs against a schema migrated to 130 and ignores the column 1.4 added. Before you roll back:
 
-- **Stop suspending, then drain suspended workflows.** First deploy code that no longer passes `true` as `suspend`, with suspend mode still on: once suspend mode is off, a `sleep` or `recv` that asks to suspend throws `IllegalStateException`. Then wait until no workflow is `SUSPENDED`, or resume or cancel the ones that are, since 1.3 can't read them. Only a process with suspend mode on wakes a suspended workflow, so turn suspend mode off only after that.
+- **Stop suspending, then drain suspended workflows.** First deploy code that no longer passes `true` as `suspend`, with suspend mode still on: once suspend mode is off, a `sleep` or `recv` that asks to suspend throws `IllegalStateException`. Changing workflow code changes the computed [application version](./tutorials/upgrading-workflows.md#application-version-management), and a suspended workflow runs only on executors of its own version, which still suspend. So keep the previous version's executors running, with suspend mode on, until no workflow is `SUSPENDED`, or cancel the ones that are, since 1.3 can't read them. Pinning the version with `withAppVersion` avoids this, if the new code replays the old workflows. Only a process with suspend mode on wakes a suspended workflow, so turn suspend mode off only after that.
 - **Downgrade `dev.dbos:transact-enterprise`** to 1.3.0 along with `dev.dbos:transact`.
 
 After you roll back, resuming or rewinding a workflow puts it on the DBOS internal queue again.
