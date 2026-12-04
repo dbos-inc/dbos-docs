@@ -78,7 +78,7 @@ The import registers [modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite)
 
 ## DBOS Enterprise Extensions {#dbos-transact-enterprise}
 
-[DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) features, [connecting to Conductor](#connecting-to-conductor), [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), [sharding](../tutorials/sharding.md), and [suspending workflows](../tutorials/workflow-tutorial.md#suspending-workflows), are provided by the `go.dbos.dev/dbos-enterprise-go` module, licensed under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
+[DBOS Enterprise Extensions](../../enterprise-extensions.md) features, [connecting to Conductor](#connecting-to-conductor), [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), [sharding](../tutorials/sharding.md), and [suspending workflows](../tutorials/workflow-tutorial.md#suspending-workflows), are provided by the `go.dbos.dev/dbos-enterprise-go` module, licensed under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
 Add it to your application and import it once, anywhere in your program, with a blank import:
 
 ```shell
@@ -111,9 +111,9 @@ When Conductor is configured, `Launch` does not recover this executor's pending 
 
 ### DBOS Enterprise Extensions Settings {#dbos-transact-enterprise-settings}
 
-All of the following settings require the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+All of the following settings require the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 
-- **`TransactEnterpriseKey`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `ConductorAPIKey`, which stands in for it. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **`TransactEnterpriseKey`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `ConductorAPIKey`, which stands in for it. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 - **`AutoUpgrade`**: If `true`, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) all workflows in this application, except those registered with [`WithAutoUpgrade(false)`](./workflows-steps.md#withautoupgrade). Defaults to `false`.
 - **`AutoUpgradeInterval`**: How often to check for workflows to auto-upgrade. Defaults to 30 seconds.
 - **`AutoUpgradeGracePeriod`**: How long the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED` and `DELAYED` workflows are moved without waiting. Defaults to 0.

@@ -95,6 +95,11 @@ const sidebars = {
       ],
     },
     {
+      type: 'doc',
+      id: 'enterprise-extensions',
+      label: 'DBOS Enterprise Extensions',
+    },
+    {
       type: 'category',
       label: 'DBOS Conductor',
       items: [

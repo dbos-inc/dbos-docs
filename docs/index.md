@@ -38,9 +38,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -70,9 +70,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -102,9 +102,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -134,9 +134,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -266,6 +266,8 @@ import { BsDatabaseCheck } from "react-icons/bs";
 import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
 import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
 import { PiQueueBold } from "react-icons/pi";
+import { HiOutlineSparkles } from "react-icons/hi";
+import { MdOutlineDashboard } from "react-icons/md";
 
 <section className="row list">
   <IndexCardLink
@@ -309,6 +311,20 @@ import { PiQueueBold } from "react-icons/pi";
     description="Run your workflows exactly-once per time interval"
     index="6"
     icon={<RiCalendarScheduleLine color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Advanced Durable Execution Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations."
+    index="7"
+    icon={<HiOutlineSparkles color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Workflow Control Plane"
+    href="/conductor/overview"
+    description="Observe, manage, and recover durable workflows across distributed applications."
+    index="8"
+    icon={<MdOutlineDashboard color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
 </section>
 

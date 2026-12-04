@@ -55,7 +55,7 @@ Note that there is nothing DBOS-specific about this&mdash;we recommend following
 If your Postgres database does become unavailable, all DBOS applications connected to it will pause workflow execution until they reconnect.
 When your database becomes available again, they will seamlessly resume.
 
-If you use [DBOS Conductor](../conductor/overview.md), note that it is out-of-band and off your application's workflow execution path, so its availability does not affect the availability of your applications.
+If you use [DBOS Conductor](../conductor/overview.md), note that it is off your application's workflow execution path, so its availability does not affect the availability of your applications.
 If your connection to Conductor is interrupted, your applications will continue operating normally.
 All Conductor features (recovery, observability, workflow management) will automatically resume once connectivity is restored.
 

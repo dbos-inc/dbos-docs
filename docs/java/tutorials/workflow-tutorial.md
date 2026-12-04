@@ -246,7 +246,7 @@ public String exampleWorkflow(Duration sleepTime, String task) {
 ## Suspending Workflows
 
 :::info
-Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) and requires DBOS Java 1.4 or later.
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) and requires DBOS Java 1.4 or later.
 :::
 
 Normally, a workflow that is waiting stays in memory, holding a thread and potentially queue capacity until the wait ends.
