@@ -98,6 +98,7 @@ dependencies {
 ## Testing Without DBOS Conductor
 
 Your DBOS Conductor [API key](./conductor/permissions.md#api-keys), whether for DBOS-hosted or self-hosted DBOS Conductor, also unlocks the features in DBOS Enterprise Extensions included in your plan.
+Any valid API key in your organization works; no special permissions are needed.
 In production, no additional key configuration is needed.
 
 For development and testing, you can use DBOS Enterprise Extensions without connecting to DBOS Conductor.
