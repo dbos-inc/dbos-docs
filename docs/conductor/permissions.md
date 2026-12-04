@@ -72,6 +72,7 @@ Changing a member's role replaces their previous role. A member always has exact
 
 An **API key** authenticates a non-human caller.
 API keys are used by running DBOS applications connecting to Conductor, but can also be used by scripts and CI/CD automation that call the Conductor API.
+An API key also unlocks the features in [DBOS Enterprise Extensions](../enterprise-extensions.md) included in your plan, so applications using the extensions need no separate key. You can also use it to [test the extensions without connecting to Conductor](../enterprise-extensions.md#testing-without-dbos-conductor).
 Like a role, every API key carries a set of permissions.
 They can also be scoped to specific applications or workspaces.
 
