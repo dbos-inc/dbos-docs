@@ -14,7 +14,7 @@ Architecturally, an application built with DBOS looks like the below diagram.
 The open-source DBOS library uses Postgres to orchestrate durable workflows and queues.
 There's no separate orchestration server and no infrastructure required besides Postgres.
 The open-source library is production-ready on its own.
-DBOS also offers [operational tooling and advanced features](#operating-dbos-in-production-with-conductor):
+DBOS also offers [operational tooling and advanced features](#operational-tooling-and-advanced-features):
 the DBOS Enterprise Extensions add advanced durable execution features for scalability and resource efficiency, and DBOS Conductor, a "control plane" for your durable workflows, coordinates workflow recovery to guarantee high availability and provides operational tooling such as an admin UI and dashboard, observability integrations, and managed workflow retention policies.
 
 <img src={require('@site/static/img/architecture/dbos-architecture.png').default} alt="DBOS Architecture" width="750" className="custom-img"/>
@@ -28,7 +28,7 @@ You can create a distributed DBOS application by launching multiple server proce
 Within an application, each server must connect to the same Postgres database, called the system database. 
 This database stores all workflow checkpoints, step outputs, and schedule and queue state.
 To distribute work across many servers in a cluster, you should use [durable queues](#durable-queues).
-Distributed applications should also connect to [DBOS Conductor](#operating-dbos-in-production-with-conductor), the control plane for cluster-wide observability and management.
+Distributed applications should also connect to [DBOS Conductor](#operational-tooling-and-advanced-features), the control plane for cluster-wide observability and management.
 For example, if one of your workers crashes or fails, Conductor detects the failure and automatically recovers its workflows to a compatible live worker.
 
 When using DBOS in a distributed setting, you often want to implement durable workflows in one service, but manage them from another service.
@@ -73,7 +73,7 @@ Workflow recovery occurs in three steps:
 
 1. First, DBOS detects interrupted workflows.
 In single-node deployments, this happens automatically at startup when DBOS scans for incomplete (PENDING) workflows.
-In a distributed deployment, some coordination is required, either automatically through services like [DBOS Conductor](#operating-dbos-in-production-with-conductor) or [manually](./production/workflow-recovery.md).
+In a distributed deployment, some coordination is required, either automatically through services like [DBOS Conductor](#operational-tooling-and-advanced-features) or [manually](./production/workflow-recovery.md).
 
 2. Next, DBOS restarts each interrupted workflow by calling it with its checkpointed inputs.
 As the workflow re-executes, it checks before each step if that step's output is checkpointed in Postgres.
@@ -118,7 +118,10 @@ You can customize the rate and concurrency at which workflows are dequeued and e
 For example, you can set a **worker concurrency** for each of your queues on each of your servers, limiting how many workflows from that queue may execute concurrently on that server.
 For more information on queues, see the docs ([Python](./python/tutorials/queue-tutorial.md), [TypeScript](./typescript/tutorials/queue-tutorial.md), [Go](./golang/tutorials/queue-tutorial.md), [Java](./java/tutorials/queue-tutorial.md)).
 
-## Operational Tooling and Advanced Features {#operating-dbos-in-production-with-conductor}
+{/* Old anchor, kept so existing links to #operating-dbos-in-production-with-conductor still land here. */}
+<a id="operating-dbos-in-production-with-conductor"></a>
+
+## Operational Tooling and Advanced Features
 
 The open-source DBOS library is production-ready: it executes and recovers durable workflows on its own, with no other infrastructure besides Postgres.
 Alongside it, DBOS offers two products for operating durable workflows at scale: the DBOS Enterprise Extensions and DBOS Conductor.
