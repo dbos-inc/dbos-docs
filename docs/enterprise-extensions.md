@@ -97,7 +97,7 @@ dependencies {
 
 ## Testing Without DBOS Conductor
 
-Your [DBOS Conductor API key](./conductor/permissions.md#api-keys), whether for DBOS-hosted or self-hosted DBOS Conductor, also unlocks the features in DBOS Enterprise Extensions included in your plan.
+Your [DBOS Conductor API key](./conductor/permissions.md#api-keys) also unlocks the features in DBOS Enterprise Extensions included in your plan.
 In production, no additional key configuration is needed.
 
 For development and testing, you can use DBOS Enterprise Extensions without connecting to DBOS Conductor.
@@ -156,9 +156,9 @@ DBOS Java checks entitlements from version 1.4 on.
 </TabItem>
 </Tabs>
 
+If you [self-host DBOS Conductor](./conductor/self-hosting/hosting-conductor.md#connecting-applications), also configure your Conductor URL so that feature entitlements are verified by your own DBOS Conductor instance.
+
 :::warning
 You can use DBOS Enterprise Extensions without DBOS Conductor for development and testing.
 For production use, the [Software License](https://www.dbos.dev/conductor-license) requires applications to [connect to DBOS Conductor](./conductor/overview.md#connecting-to-conductor).
 :::
-
-If you [self-host Conductor](./conductor/self-hosting/hosting-conductor.md), DBOS checks entitlements with the Conductor at your configured Conductor URL instead.
