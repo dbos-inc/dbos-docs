@@ -315,14 +315,14 @@ import { MdOutlineDashboard } from "react-icons/md";
   <IndexCardLink
     label="Advanced Durable Execution Features"
     href="/explanations/transact-enterprise"
-    description="DBOS Enterprise Extensions: sharding to 1M+ workflows per second, suspending workflows, auto-upgrade, external storage, and archiving"
+    description="Extend open-source DBOS Transact with advanced features and optimizations."
     index="7"
     icon={<HiOutlineSparkles color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
     label="Workflow Control Plane"
     href="/conductor/overview"
-    description="DBOS Conductor: distributed recovery, observability, workflow management, and alerting for your workflows in production"
+    description="Observe, manage, and recover durable workflows across distributed applications."
     index="8"
     icon={<MdOutlineDashboard color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
