@@ -38,9 +38,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor & Extensions"
-    href="/conductor/overview"
-    description="Advanced features and a control plane to run durable workflows in production at scale"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -70,9 +70,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor & Extensions"
-    href="/conductor/overview"
-    description="Advanced features and a control plane to run durable workflows in production at scale"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -102,9 +102,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor & Extensions"
-    href="/conductor/overview"
-    description="Advanced features and a control plane to run durable workflows in production at scale"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -134,9 +134,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor & Extensions"
-    href="/conductor/overview"
-    description="Advanced features and a control plane to run durable workflows in production at scale"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
