@@ -774,7 +774,9 @@ When failures occur, whether from crashes, interruptions, or restarts, DBOS uses
 Architecturally, an application built with DBOS looks like the below diagram.
 The open-source DBOS library uses Postgres to orchestrate durable workflows and queues.
 There's no separate orchestration server and no infrastructure required besides Postgres.
-When running in production, we also recommend connecting your DBOS applications to [Conductor](#operating-dbos-in-production-with-conductor), a "control plane" for your durable workflows that coordinates workflow recovery to guarantee high availability and provides operational tooling such as an admin UI and dashboard, observability integrations, and managed workflow retention policies.
+The open-source library is production-ready on its own.
+DBOS also offers [operational tooling and advanced features](#operational-tooling-and-advanced-features):
+the DBOS Enterprise Extensions add advanced durable execution features for scalability and resource efficiency, and DBOS Conductor, a "control plane" for your durable workflows, coordinates workflow recovery to guarantee high availability and provides operational tooling such as an admin UI and dashboard, observability integrations, and managed workflow retention policies.
 
 To learn more about how to add DBOS to your application, check out the language-specific integration guides ([Python](./python/integrating-dbos.md), [TypeScript](./typescript/integrating-dbos.md), [Go](./golang/integrating-dbos.md), [Java](./java/integrating-dbos.md)).
 
@@ -784,7 +786,7 @@ You can create a distributed DBOS application by launching multiple server proce
 Within an application, each server must connect to the same Postgres database, called the system database. 
 This database stores all workflow checkpoints, step outputs, and schedule and queue state.
 To distribute work across many servers in a cluster, you should use [durable queues](#durable-queues).
-Distributed applications should also connect to [DBOS Conductor](#operating-dbos-in-production-with-conductor), the control plane for cluster-wide observability and management.
+Distributed applications should also connect to [DBOS Conductor](#operational-tooling-and-advanced-features), the control plane for cluster-wide observability and management.
 For example, if one of your workers crashes or fails, Conductor detects the failure and automatically recovers its workflows to a compatible live worker.
 
 When using DBOS in a distributed setting, you often want to implement durable workflows in one service, but manage them from another service.
@@ -827,7 +829,7 @@ Workflow recovery occurs in three steps:
 
 1. First, DBOS detects interrupted workflows.
 In single-node deployments, this happens automatically at startup when DBOS scans for incomplete (PENDING) workflows.
-In a distributed deployment, some coordination is required, either automatically through services like [DBOS Conductor](#operating-dbos-in-production-with-conductor) or [manually](./production/workflow-recovery.md).
+In a distributed deployment, some coordination is required, either automatically through services like [DBOS Conductor](#operational-tooling-and-advanced-features) or [manually](./production/workflow-recovery.md).
 
 2. Next, DBOS restarts each interrupted workflow by calling it with its checkpointed inputs.
 As the workflow re-executes, it checks before each step if that step's output is checkpointed in Postgres.
@@ -870,10 +872,27 @@ You can customize the rate and concurrency at which workflows are dequeued and e
 For example, you can set a **worker concurrency** for each of your queues on each of your servers, limiting how many workflows from that queue may execute concurrently on that server.
 For more information on queues, see the docs ([Python](./python/tutorials/queue-tutorial.md), [TypeScript](./typescript/tutorials/queue-tutorial.md), [Go](./golang/tutorials/queue-tutorial.md), [Java](./java/tutorials/queue-tutorial.md)).
 
-### Running in Production with Conductor and the DBOS Enterprise Extensions {#operating-dbos-in-production-with-conductor}
+### Operational Tooling and Advanced Features
 
-When operating DBOS durable workflows in production, we strongly recommend connecting your application to Conductor.
-Conductor is the control plane for your durable workflows, providing:
+The open-source DBOS library is production-ready: it executes and recovers durable workflows on its own, with no other infrastructure besides Postgres.
+Alongside it, DBOS offers two products for operating durable workflows at scale: the DBOS Enterprise Extensions and DBOS Conductor.
+See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
+
+#### DBOS Enterprise Extensions
+
+The [DBOS Enterprise Extensions](./enterprise-extensions.md) are a package that adds advanced durable execution features to the open-source DBOS library:
+
+- **Sharding** ([**Python**](./python/tutorials/sharding.md), [**TypeScript**](./typescript/tutorials/sharding.md), [**Go**](./golang/tutorials/sharding.md)): Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. Requires a DBOS Enterprise plan.
+- **Auto-upgrade** ([**Python**](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**TypeScript**](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Go**](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows)): Automatically move workflows from older application versions to the latest version.
+- **Suspending workflows** ([**Python**](./python/tutorials/workflow-tutorial.md#suspending-workflows), [**TypeScript**](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [**Go**](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [**Java**](./java/tutorials/workflow-tutorial.md#suspending-workflows)): Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
+- **External storage** ([**Python**](./python/tutorials/external-storage.md), [**TypeScript**](./typescript/tutorials/external-storage.md)): Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
+- **Workflow archiving** ([**Python**](./python/tutorials/workflow-archiving.md), [**TypeScript**](./typescript/tutorials/workflow-archiving.md)): Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3.
+
+Applications using the DBOS Enterprise Extensions in production connect to Conductor, whose API key also entitles them to the features their plan includes.
+
+#### DBOS Conductor
+
+[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing:
 
 - [**High availability**](./production/workflow-recovery.md): In a distributed environment with many executors running durable workflows, Conductor automatically detects when the execution of a durable workflow is interrupted (for example, if its executor is restarted, interrupted, or crashes) and recovers the workflow to another healthy executor.
 - [**Workflow and queue observability**](./conductor/workflow-management.md): Conductor provides dashboards of all active and past workflows and all queued tasks as well as real-time workflow visualization, scaling to billions of workflows.
@@ -882,14 +901,12 @@ Conductor is the control plane for your durable workflows, providing:
 - [**Autoscaling and version management**](./conductor/autoscaling.md): Conductor computes how many executors each version of your application needs from queue utilization, so autoscalers like KEDA can size a deployment per application version, drain old versions down to zero, and drive rollouts.
 - [**Observability Integrations**](./conductor/metrics.md): Conductor exposes metrics about your applications' workflows, steps, and executors from a Prometheus-compatible endpoint, so you can monitor your DBOS applications in Datadog, Grafana, or any other tool that understands the OpenMetrics format.
 
-Conductor also gives your applications access to the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package which provides advanced features such as:
-- **Sharding** ([**Python**](./python/tutorials/sharding.md), [**TypeScript**](./typescript/tutorials/sharding.md), [**Go**](./golang/tutorials/sharding.md)): Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database.
-- **Auto-upgrade** ([**Python**](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**TypeScript**](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Go**](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows)): Automatically move workflows from older application versions to the latest version.
-- **Suspending workflows** ([**Python**](./python/tutorials/workflow-tutorial.md#suspending-workflows), [**TypeScript**](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [**Go**](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [**Java**](./java/tutorials/workflow-tutorial.md#suspending-workflows)): Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
-- **External storage** ([**Python**](./python/tutorials/external-storage.md), [**TypeScript**](./typescript/tutorials/external-storage.md)): Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
-- **Workflow archiving** ([**Python**](./python/tutorials/workflow-archiving.md), [**TypeScript**](./typescript/tutorials/workflow-archiving.md)): Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3.
+#### Architecture
 
-Architecturally, Conductor looks like this:
+Architecturally, a DBOS deployment with the Enterprise Extensions and Conductor looks like this.
+The DBOS Enterprise Extensions run inside your application processes, alongside the open-source DBOS library.
+Workflow state stays in your Postgres database, and large objects and workflow archives can optionally go to your own external storage, such as Amazon S3.
+Each application process also connects to Conductor:
 
 Each of your application servers opens a secure websocket connection to Conductor.
 All of Conductor's capabilities are powered by these websocket connections.
@@ -897,11 +914,11 @@ When you open a Conductor dashboard in your browser, your request is sent over w
 If one of your application servers fails, Conductor detects the failure through the closed websocket connection and, after a grace period, directs another server to recover its workflows.
 This architecture has two useful implications:
 
-1. Conductor is **secure** and **privacy-preserving**. It does not have access to your database, nor does it need direct access to your application servers. Instead, your servers open outbound websocket connections to it and communicate exclusively through its websocket protocol.
+1. Conductor is **secure** and **privacy-preserving**. It does not have access to your database or external storage, nor does it need direct access to your application servers. Instead, your servers open outbound websocket connections to it and communicate exclusively through its websocket protocol.
 2. Conductor is **off your workflows orchestration path**. Conductor drives observability, recovery, and retention policies, and is never involved in workflow execution (unlike the external orchestrators of other workflow systems).
 If your application's connection to Conductor is interrupted, it will continue to operate normally, and any failed workflows will automatically be recovered as soon as the connection is restored.
 
-For more information on Conductor, see [its docs](./conductor/overview.md).
+For more information, see the [DBOS Enterprise Extensions](./enterprise-extensions.md) and [Conductor](./conductor/overview.md) docs.
 
 ---
 
@@ -1824,7 +1841,7 @@ Conductor is the control plane for your durable workflows, providing:
 - [**Autoscaling and version management**](./autoscaling.md): Conductor computes how many executors each version of your application needs from queue utilization, so autoscalers like KEDA can size a deployment per application version, drain old versions down to zero, and drive rollouts.
 - [**Observability Integrations**](./metrics.md): Conductor exposes metrics about your applications' workflows, steps, and executors from a Prometheus-compatible endpoint, so you can monitor your DBOS applications in Datadog, Grafana, or any other tool that understands the OpenMetrics format.
 - [**Programmatic access**](./reference/conductor-api.md): Conductor's workflow, queue, and schedule management is available over an OpenAPI-described HTTP API and from the [`dbosctl` command-line client](./reference/dbosctl.md), so you can script incident response and wire Conductor into your own tooling.
-- [**The DBOS Enterprise Extensions package**](../explanations/transact-enterprise.md): Conductor gives your applications access to advanced features such as sharding, auto-upgrade, suspending workflows, and external storage.
+- [**The DBOS Enterprise Extensions package**](../enterprise-extensions.md): Conductor gives your applications access to advanced features such as sharding, auto-upgrade, suspending workflows, and external storage.
 
 Architecturally, Conductor is not part of your workflows orchestration path.
 If your connection to Conductor is interrupted, your applications will continue operating normally.
@@ -2099,6 +2116,7 @@ Changing a member's role replaces their previous role. A member always has exact
 
 An **API key** authenticates a non-human caller.
 API keys are used by running DBOS applications connecting to Conductor, but can also be used by scripts and CI/CD automation that call the Conductor API.
+Any valid API key in your organization also unlocks the features in [DBOS Enterprise Extensions](../enterprise-extensions.md) included in your plan, regardless of its permissions or application scope, so applications using the extensions need no separate key.
 Like a role, every API key carries a set of permissions.
 They can also be scoped to specific applications or workspaces.
 
@@ -4919,7 +4937,7 @@ Its `DBOS_CONDUCTOR_URL` is the in-cluster Conductor Service address, `conductor
 
 :::info Updating Conductor
 
-Conductor is architecturally **out-of-band** — it is not on the critical path of your application.
+Conductor is off your workflow execution path: it is not on the critical path of your application.
 To upgrade, update the container image tag in `conductor.yaml` and `console.yaml`, (`latest` by default) then `kubectl rollout restart`. Prefer updating both Conductor and the console together.
 Applications seamlessly reconnect to the new Conductor version with no impact on their availability.
 :::
@@ -6013,7 +6031,7 @@ This will also enable user and organization management features.
 ### Upgrading
 
 You can upgrade Conductor and the DBOS Console by simply upgrading the container versions and restarting the service.
-Because Conductor is entirely out-of-band, this will have no impact on your DBOS applications' availability; your apps will seamlessly reconnect to your new Conductor version.
+Because Conductor is off your workflow execution path, this will have no impact on your DBOS applications' availability; your apps will seamlessly reconnect to your new Conductor version.
 
 We recommend regularly upgrading Conductor and the DBOS Console to the latest versions to take advantage of new features.
 We always guarantee it is safe to upgrade directly from any past version to any future version.
@@ -6183,6 +6201,155 @@ For more on rewinding, see Workflow Management for [Python](../python/tutorials/
 You can export a workflow from one application to another by clicking the "Export" button in the workflow details panel.
 This copies all information on that workflow (and optionally its children) to the other application's system database.
 This is most useful for copying workflows from a production to development environment, for example to examine and (using fork) reproduce a bug that originally occurred in production.
+
+---
+
+## DBOS Enterprise Extensions
+
+DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
+They are distributed as a separate package under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
+
+### Features
+
+:::info Feature Availability by Plan
+All features in DBOS Enterprise Extensions are included in every paid [DBOS plan](https://www.dbos.dev/dbos-pricing), except sharding, which requires the DBOS Enterprise plan.
+:::
+
+The DBOS Enterprise Extensions provide the features below.
+
+| Feature | Description | Available in |
+| --- | --- | --- |
+| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | [Python](/conductor/overview?language=python#connecting-to-conductor), [TypeScript](/conductor/overview?language=typescript#connecting-to-conductor), [Go](/conductor/overview?language=golang#connecting-to-conductor), [Java](/conductor/overview?language=java#connecting-to-conductor) |
+| **Workflow retention** | Set a retention policy for how long to retain workflow data. | Python, TypeScript, Go, Java (set in the [DBOS Console](./conductor/retention.md)) |
+| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | [Python](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [TypeScript](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Go](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows) |
+| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | [Python](./python/tutorials/workflow-tutorial.md#suspending-workflows), [TypeScript](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [Go](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [Java](./java/tutorials/workflow-tutorial.md#suspending-workflows) |
+| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | [Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md) |
+| **Workflow archiving** | Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3. | [Python](./python/tutorials/workflow-archiving.md), [TypeScript](./typescript/tutorials/workflow-archiving.md) |
+| **Sharding** | Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. | [Python](./python/tutorials/sharding.md), [TypeScript](./typescript/tutorials/sharding.md), [Go](./golang/tutorials/sharding.md) |
+
+### Installation
+
+The DBOS Enterprise Extensions are distributed as a package alongside DBOS Transact:
+
+**Python**
+
+Install the `dbos-enterprise` package as an extra of `dbos`:
+
+```shell
+pip install "dbos[enterprise]"
+```
+
+**TypeScript**
+
+Install the `@dbos-inc/dbos-enterprise` package, at the same minor version as `@dbos-inc/dbos-sdk`:
+
+```shell
+npm install @dbos-inc/dbos-enterprise
+```
+
+**Go**
+
+Add the `go.dbos.dev/dbos-enterprise-go` module, at the same minor version as `github.com/dbos-inc/dbos-transact-golang`, and import it once, anywhere in your program:
+
+```shell
+go get go.dbos.dev/dbos-enterprise-go
+```
+
+```go
+import _ "go.dbos.dev/dbos-enterprise-go"
+```
+
+**Java**
+
+Add the `dev.dbos:transact-enterprise` artifact, at exactly the same version as `dev.dbos:transact`.
+DBOS loads it automatically; no code change is needed.
+In Java, the DBOS Enterprise Extensions package provides the connection to Conductor and, from version 1.4, suspending workflows.
+
+**Gradle**
+
+```kotlin
+dependencies {
+    implementation("dev.dbos:transact:1.4.0")
+    implementation("dev.dbos:transact-enterprise:1.4.0")
+}
+```
+
+**Maven**
+
+```xml
+<dependencies>
+    <dependency>
+        <groupId>dev.dbos</groupId>
+        <artifactId>transact</artifactId>
+        <version>1.4.0</version>
+    </dependency>
+    <dependency>
+        <groupId>dev.dbos</groupId>
+        <artifactId>transact-enterprise</artifactId>
+        <version>1.4.0</version>
+    </dependency>
+</dependencies>
+```
+
+### Testing Without a DBOS Conductor Connection
+
+Your [DBOS Conductor API key](./conductor/permissions.md#api-keys) also unlocks the features in DBOS Enterprise Extensions included in your plan.
+In production, no additional key configuration is needed.
+
+For development and testing, you can use DBOS Enterprise Extensions without connecting to DBOS Conductor.
+This is useful when running local tests without external dependencies or in CI environments with restricted network access.
+
+Simply set your DBOS Conductor API key directly in your DBOS configuration:
+
+**Python**
+
+```python
+config: DBOSConfig = {
+    "name": "my-app-name",
+    "system_database_url": os.environ.get("DBOS_SYSTEM_DATABASE_URL"),
+    "transact_enterprise_key": os.environ.get("DBOS_TRANSACT_ENTERPRISE_KEY"),
+}
+DBOS(config=config)
+```
+
+**TypeScript**
+
+```typescript
+DBOS.setConfig({
+  name: "my-app-name",
+  systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL,
+  transactEnterpriseKey: process.env.DBOS_TRANSACT_ENTERPRISE_KEY,
+});
+await DBOS.launch();
+```
+
+**Go**
+
+```go
+dbosContext, err := dbos.NewContext(context.Background(), dbos.Config{
+    AppName:               "my-app-name",
+    DatabaseURL:           os.Getenv("DBOS_SYSTEM_DATABASE_URL"),
+    TransactEnterpriseKey: os.Getenv("DBOS_TRANSACT_ENTERPRISE_KEY"),
+})
+```
+
+**Java**
+
+```java
+DBOSConfig config = DBOSConfig.defaults("my-app-name")
+    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
+    .withTransactEnterpriseKey(System.getenv("DBOS_TRANSACT_ENTERPRISE_KEY"));
+```
+
+With the Spring Boot starter, set the `dbos.transact-enterprise-key` property.
+DBOS Java checks entitlements from version 1.4 on.
+
+If you [self-host DBOS Conductor](./conductor/self-hosting/hosting-conductor.md#connecting-applications), also configure your Conductor URL so that feature entitlements are verified by your own DBOS Conductor instance.
+
+:::warning
+You can use DBOS Enterprise Extensions without DBOS Conductor for development and testing.
+For production use, the [Software License](https://www.dbos.dev/conductor-license) requires applications to [connect to DBOS Conductor](./conductor/overview.md#connecting-to-conductor).
+:::
 
 ---
 
@@ -8557,147 +8724,6 @@ This table tracks which DBOS system database schema migrations have been applied
 
 ---
 
-## DBOS Enterprise Extensions
-
-**The DBOS Enterprise Extensions** are a set of advanced features that enhance the open-source (MIT license) DBOS Transact library.
-They are provided by a separate package licensed under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
-All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include access to this package.
-
-### Features
-
-The DBOS Enterprise Extensions provide:
-
-- **Conductor access**: connect to the [DBOS Conductor](../conductor/overview.md), the control plane for your durable workflows.
-- **Sharding**: Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database.
-- **Workflow Retention**: Set a retention policy (configurable through the [DBOS Console](../conductor/retention.md)) for how long to retain workflow data.
-- **Auto-upgrade**: Automatically move workflows from older application versions to the latest version.
-- **Suspending workflows**: Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
-- **External storage**: Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
-- **Workflow archiving**: Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3.
-
-### Installation
-
-The DBOS Enterprise Extensions are distributed as a package alongside DBOS Transact:
-
-**Python**
-
-Install the `dbos-enterprise` package as an extra of `dbos`:
-
-```shell
-pip install "dbos[enterprise]"
-```
-
-**TypeScript**
-
-Install the `@dbos-inc/dbos-enterprise` package, at the same minor version as `@dbos-inc/dbos-sdk`:
-
-```shell
-npm install @dbos-inc/dbos-enterprise
-```
-
-**Go**
-
-Add the `go.dbos.dev/dbos-enterprise-go` module, at the same minor version as `github.com/dbos-inc/dbos-transact-golang`, and import it once, anywhere in your program:
-
-```shell
-go get go.dbos.dev/dbos-enterprise-go
-```
-
-```go
-import _ "go.dbos.dev/dbos-enterprise-go"
-```
-
-**Java**
-
-Add the `dev.dbos:transact-enterprise` artifact, at exactly the same version as `dev.dbos:transact`.
-DBOS loads it automatically; no code change is needed.
-In Java, the DBOS Enterprise Extensions package provides the connection to Conductor and, from version 1.4, suspending workflows.
-
-**Gradle**
-
-```kotlin
-dependencies {
-    implementation("dev.dbos:transact:1.4.0")
-    implementation("dev.dbos:transact-enterprise:1.4.0")
-}
-```
-
-**Maven**
-
-```xml
-<dependencies>
-    <dependency>
-        <groupId>dev.dbos</groupId>
-        <artifactId>transact</artifactId>
-        <version>1.4.0</version>
-    </dependency>
-    <dependency>
-        <groupId>dev.dbos</groupId>
-        <artifactId>transact-enterprise</artifactId>
-        <version>1.4.0</version>
-    </dependency>
-</dependencies>
-```
-
-### DBOS Enterprise Extensions Keys
-
-In production, applications using the DBOS Enterprise Extensions should [connect to Conductor](../conductor/overview.md#connecting-to-conductor).
-The Conductor key also serves as the DBOS Enterprise Extensions key, so you don't need to configure anything else.
-
-During development, you can use the DBOS Enterprise Extensions without connecting to Conductor by setting a key in your DBOS configuration:
-
-**Python**
-
-```python
-config: DBOSConfig = {
-    "name": "my-app-name",
-    "system_database_url": os.environ.get("DBOS_SYSTEM_DATABASE_URL"),
-    "transact_enterprise_key": os.environ.get("DBOS_TRANSACT_ENTERPRISE_KEY"),
-}
-DBOS(config=config)
-```
-
-**TypeScript**
-
-```typescript
-DBOS.setConfig({
-  name: "my-app-name",
-  systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL,
-  transactEnterpriseKey: process.env.DBOS_TRANSACT_ENTERPRISE_KEY,
-});
-await DBOS.launch();
-```
-
-**Go**
-
-```go
-dbosContext, err := dbos.NewContext(context.Background(), dbos.Config{
-    AppName:               "my-app-name",
-    DatabaseURL:           os.Getenv("DBOS_SYSTEM_DATABASE_URL"),
-    TransactEnterpriseKey: os.Getenv("DBOS_TRANSACT_ENTERPRISE_KEY"),
-})
-```
-
-**Java**
-
-```java
-DBOSConfig config = DBOSConfig.defaults("my-app-name")
-    .withDatabaseUrl(System.getenv("DBOS_SYSTEM_JDBC_URL"))
-    .withTransactEnterpriseKey(System.getenv("DBOS_TRANSACT_ENTERPRISE_KEY"));
-```
-
-With the Spring Boot starter, set the `dbos.transact-enterprise-key` property.
-DBOS Java checks entitlements from version 1.4 on.
-
-:::warning
-Use a DBOS Enterprise Extensions key without Conductor only for development.
-In production, connect applications using the DBOS Enterprise Extensions to Conductor.
-:::
-
-If you [self-host Conductor](../conductor/self-hosting/hosting-conductor.md), DBOS checks entitlements with the Conductor at your configured Conductor URL instead.
-
----
-
 ## Troubleshooting & FAQ
 
 #### Where do I find the DBOS tables?
@@ -8840,7 +8866,7 @@ The [architecture page](./architecture.md) describes how to architect a distribu
 
 #### When should I use the DBOS Conductor?
 
-Conductor is required for correct workflow recovery in applications that use more than one process. Additionally, Conductor offers data retention, observability, cluster-wide metrics, alerts, organization management with RBAC, and access to the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md). These features are designed to help engineering teams maintain long-term app health and reliability. We recommend using Conductor whenever you are running in a production environment.
+Conductor is required for correct workflow recovery in applications that use more than one process. Additionally, Conductor offers data retention, observability, cluster-wide metrics, alerts, organization management with RBAC, and access to the [DBOS Enterprise Extensions](./enterprise-extensions.md). These features are designed to help engineering teams maintain long-term app health and reliability. We recommend using Conductor whenever you are running in a production environment.
 
 #### Why is my application not connecting to Conductor?
 
@@ -13211,7 +13237,7 @@ The import registers [modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite)
 
 ### DBOS Enterprise Extensions {#dbos-transact-enterprise}
 
-[DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) features, [connecting to Conductor](#connecting-to-conductor), [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), [sharding](../tutorials/sharding.md), and [suspending workflows](../tutorials/workflow-tutorial.md#suspending-workflows), are provided by the `go.dbos.dev/dbos-enterprise-go` module, licensed under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
+[DBOS Enterprise Extensions](../../enterprise-extensions.md) features, [connecting to Conductor](#connecting-to-conductor), [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), [sharding](../tutorials/sharding.md), and [suspending workflows](../tutorials/workflow-tutorial.md#suspending-workflows), are provided by the `go.dbos.dev/dbos-enterprise-go` module, licensed under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
 Add it to your application and import it once, anywhere in your program, with a blank import:
 
 ```shell
@@ -13244,9 +13270,9 @@ When Conductor is configured, `Launch` does not recover this executor's pending 
 
 #### DBOS Enterprise Extensions Settings {#dbos-transact-enterprise-settings}
 
-All of the following settings require the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+All of the following settings require the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 
-- **`TransactEnterpriseKey`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `ConductorAPIKey`, which stands in for it. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **`TransactEnterpriseKey`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `ConductorAPIKey`, which stands in for it. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 - **`AutoUpgrade`**: If `true`, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) all workflows in this application, except those registered with [`WithAutoUpgrade(false)`](./workflows-steps.md#withautoupgrade). Defaults to `false`.
 - **`AutoUpgradeInterval`**: How often to check for workflows to auto-upgrade. Defaults to 30 seconds.
 - **`AutoUpgradeGracePeriod`**: How long the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED` and `DELAYED` workflows are moved without waiting. Defaults to 0.
@@ -15826,7 +15852,7 @@ A running application would race the rename, creating new work under its old nam
 ### Shard Keys
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 On a [sharded system database](../tutorials/sharding.md), bind workflow IDs to their shard keys on a context to address those workflows by ID.
@@ -16623,7 +16649,7 @@ dbos.RegisterWorkflow(ctx, email.Send, dbos.WithInstance(email))
 func WithAutoUpgrade(enabled bool) WorkflowRegistrationOption
 ```
 
-Enroll the workflow in, or withdraw it from, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), which moves workflows left on older application versions to the latest one and is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Enroll the workflow in, or withdraw it from, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), which moves workflows left on older application versions to the latest one and is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 A workflow registered with `WithAutoUpgrade(true)` is auto-upgraded even if [`Config.AutoUpgrade`](./configuration.md#dbos-transact-enterprise-settings) is not set, and a workflow registered with `WithAutoUpgrade(false)` is never auto-upgraded.
 Without this option, the workflow follows `Config.AutoUpgrade`.
 Enrolling a workflow requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key; see [DBOS Enterprise Extensions](./configuration.md#dbos-transact-enterprise).
@@ -18099,7 +18125,7 @@ For the full API reference, see [Workflow Schedules](../reference/methods.md#wor
 ## Sharding
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.
@@ -18687,7 +18713,7 @@ There are two ways to do this:
    })
    ```
 
-   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
+   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
 
 For example, let's say our original workflow is:
 
@@ -18821,7 +18847,7 @@ Once all workflows with patch markers are complete, the patch may be safely remo
 #### Auto-Upgrading Workflows
 
 :::info
-Auto-upgrade is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 It requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key; see [DBOS Enterprise Extensions](../reference/configuration.md#dbos-transact-enterprise).
 :::
 
@@ -19578,7 +19604,7 @@ func exampleWorkflow(ctx dbos.Context, input struct {
 #### Suspending Workflows
 
 :::info
-Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 Normally, a workflow stays in memory while it waits in `Sleep` or [`Recv`](./workflow-communication.md#recv).
@@ -19876,7 +19902,7 @@ This release adds system-database migrations (including a `suspend_key` column a
 
 New features:
 
-- **Suspending workflows.** Part of the [DBOS Enterprise Extensions](../explanations/transact-enterprise.md) package, this feature suspends a workflow during a long `Sleep` or `Recv`, so it uses no memory, goroutines, or queue capacity until it wakes. Set `Config.SuspendMode`, then pass [`WithSleepSuspend()`](./reference/methods.md#withsleepsuspend) to `Sleep` or [`WithRecvSuspend()`](./reference/methods.md#withrecvsuspend) to `Recv`; the workflow function must return the error they return, which matches the new `ErrWorkflowSuspended`. Suspended workflows have the new `SUSPENDED` status (`WorkflowStatusSuspended`). See [Suspending Workflows](./tutorials/workflow-tutorial.md#suspending-workflows).
+- **Suspending workflows.** Part of the [DBOS Enterprise Extensions](../enterprise-extensions.md) package, this feature suspends a workflow during a long `Sleep` or `Recv`, so it uses no memory, goroutines, or queue capacity until it wakes. Set `Config.SuspendMode`, then pass [`WithSleepSuspend()`](./reference/methods.md#withsleepsuspend) to `Sleep` or [`WithRecvSuspend()`](./reference/methods.md#withrecvsuspend) to `Recv`; the workflow function must return the error they return, which matches the new `ErrWorkflowSuspended`. Suspended workflows have the new `SUSPENDED` status (`WorkflowStatusSuspended`). See [Suspending Workflows](./tutorials/workflow-tutorial.md#suspending-workflows).
 - **Sharding.** Part of the DBOS Enterprise Extensions package, this feature spreads the system database across multiple Postgres servers behind a sharding layer such as Citus or PgDog. Set `Config.Sharding` (and `ClientConfig.Sharding` on clients), then assign every workflow a shard key with [`WithShardKey`](./reference/workflows-steps.md#withshardkey) or [`WithEnqueueShardKey`](./reference/methods.md#withenqueueshardkey), and address existing workflows with [`BindShardKey`](./reference/methods.md#bindshardkey). See [Sharding](./tutorials/sharding.md).
 
 Both features require importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key, `Config.TransactEnterpriseKey` or `ConductorAPIKey` standing in for it; see [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise).
@@ -19895,7 +19921,7 @@ go get go.dbos.dev/dbos-enterprise-go@v1.8.0
 
 v1.8.0 is additive: existing code keeps compiling. This release adds system-database migrations (indexes on `application_versions`), applied by the first `NewContext`. New APIs and behavioral changes:
 
-- **Auto-upgrade.** Part of the [DBOS Enterprise Extensions](../explanations/transact-enterprise.md) package, this feature moves workflows left on older application versions to the latest one, so each deployment can run under its own version without keeping old processes around to drain. Enable it for every workflow with `Config.AutoUpgrade`, or per workflow with the [`WithAutoUpgrade(bool)`](./reference/workflows-steps.md#withautoupgrade) registration option, and tune it with `Config.AutoUpgradeInterval` and `Config.AutoUpgradeGracePeriod`. It requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key, `Config.TransactEnterpriseKey` or `ConductorAPIKey` standing in for it; `NewContext` (or `Launch`) fails with an error saying what is missing otherwise. See [Auto-Upgrading Workflows](./tutorials/upgrading-workflows.md#auto-upgrading-workflows) and [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise).
+- **Auto-upgrade.** Part of the [DBOS Enterprise Extensions](../enterprise-extensions.md) package, this feature moves workflows left on older application versions to the latest one, so each deployment can run under its own version without keeping old processes around to drain. Enable it for every workflow with `Config.AutoUpgrade`, or per workflow with the [`WithAutoUpgrade(bool)`](./reference/workflows-steps.md#withautoupgrade) registration option, and tune it with `Config.AutoUpgradeInterval` and `Config.AutoUpgradeGracePeriod`. It requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key, `Config.TransactEnterpriseKey` or `ConductorAPIKey` standing in for it; `NewContext` (or `Launch`) fails with an error saying what is missing otherwise. See [Auto-Upgrading Workflows](./tutorials/upgrading-workflows.md#auto-upgrading-workflows) and [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise).
 - **`Config.EnablePatching` is deprecated.** `Patch` and `DeprecatePatch` no longer require it, and `ErrorCodePatchingNotEnabled` is no longer returned. The flag now only pins the application version to `PATCHING_ENABLED`, so every deployment shares one version, and `NewContext` logs a warning when it is set. To keep that behavior, set `Config.ApplicationVersion` explicitly; to give each deployment its own version instead, enable auto-upgrade.
 - **New [`WithMergeAttributes()`](./reference/methods.md#withmergeattributes)** option on `SetWorkflowAttributes`, shallow-merging the given top-level keys into a workflow's attributes in one update instead of replacing them. `SetWorkflowAttributes` is variadic now, so existing calls are unchanged.
 - **Portable workflow inputs.** New [`WithEnqueuePortableWorkflow()`](./reference/methods.md#withenqueueportableworkflow) option on `Enqueue`, storing the enqueued workflow's input in the portable JSON envelope so it runs as a portable workflow when dequeued; passing a `PortableWorkflowArgs` input still implies it. A child workflow started from a portable workflow, or a workflow enqueued or debounced from one, is now stored in its own format (portable only when it is itself started with `WithPortableWorkflow`, enqueued with `WithEnqueuePortableWorkflow`, or given a `PortableWorkflowArgs` input), where it used to be tagged as portable while its input was stored without the envelope, so that a struct input could decode to its zero value on dequeue or recovery.
@@ -20379,8 +20405,12 @@ import { BsDatabaseCheck } from "react-icons/bs";
 import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
 import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
 import { PiQueueBold } from "react-icons/pi";
+import { HiOutlineSparkles } from "react-icons/hi";
+import { MdOutlineDashboard } from "react-icons/md";
 
 <section className="row list">
+  
+  
   
   
   
@@ -25747,7 +25777,7 @@ An empty or whitespace-only key means no key, and surrounding whitespace, such a
 
 - **`withConductorDomain(String domain)`**: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor. Like the key, an empty value means unset.
 
-- **`withTransactEnterpriseKey(String key)`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with `withConductorKey`, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **`withTransactEnterpriseKey(String key)`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with `withConductorKey`, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 Before loading a DBOS Enterprise Extensions feature, such as suspend mode, `dbos.launch()` checks with Conductor that your organization is entitled to it, using this key or else the Conductor key, and throws `IllegalStateException` if it isn't. If DBOS's hosted Conductor can't be reached, DBOS logs a warning and launches; a self-hosted Conductor that can't be reached fails the launch.
 
 - **`withSuspendMode(boolean enable)`**: Whether workflows can [suspend](../tutorials/workflow-tutorial.md#suspending-workflows) while waiting in [`sleep`](./methods.md#sleep) or [`recv`](./methods.md#recv). Requires the `dev.dbos:transact-enterprise` artifact and a DBOS Enterprise Extensions entitlement, checked with the Transact Enterprise key or the Conductor key; with neither set, `dbos.launch()` throws `IllegalStateException`, unless the application runs on DBOS Cloud or connects to a self-hosted Conductor, set with `withConductorDomain`, that grants it without one. Turn it on in every process that may run a suspending workflow: a process without it throws `IllegalStateException` when it runs, recovers, or resumes a workflow that reaches a `sleep` or `recv` with `suspend` set to `true`. Processes with suspend mode on also wake their application's suspended workflows. Defaults to false.
@@ -27837,7 +27867,7 @@ This also applies to your application's own transactions on that pool.
 | `dbos.conductor.key` | `String` | — | DBOS Conductor API key. |
 | `dbos.conductor.domain` | `String` | — | DBOS Conductor domain. |
 | `dbos.conductor.metadata-only-mode` | `boolean` | `false` | Send Conductor only workflow metadata, never workflow data. See [`withConductorMetadataOnlyMode`](./lifecycle.md#dbosconfig). |
-| `dbos.transact-enterprise-key` | `String` | — | A [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) key, for development without Conductor. See [`withTransactEnterpriseKey`](./lifecycle.md#dbosconfig). |
+| `dbos.transact-enterprise-key` | `String` | — | A [DBOS Enterprise Extensions](../../enterprise-extensions.md) key, for development without Conductor. See [`withTransactEnterpriseKey`](./lifecycle.md#dbosconfig). |
 
 Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact, at the same version as `dev.dbos:transact-spring-boot-starter`. See [Connecting to Conductor](../../conductor/overview.md#connecting-to-conductor).
 
@@ -31281,7 +31311,7 @@ public String exampleWorkflow(Duration sleepTime, String task) {
 ### Suspending Workflows
 
 :::info
-Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) and requires DBOS Java 1.4 or later.
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) and requires DBOS Java 1.4 or later.
 :::
 
 Normally, a workflow that is waiting stays in memory, holding a thread and potentially queue capacity until the wait ends.
@@ -31442,7 +31472,7 @@ For new features, such as [rewinding workflows](./tutorials/workflow-management.
 #### Conductor Requires `dev.dbos:transact-enterprise`
 
 The DBOS Conductor client is no longer part of `dev.dbos:transact`.
-It ships in a separate artifact, `dev.dbos:transact-enterprise`, licensed under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license), which DBOS loads automatically when it is on the class path.
+It ships in a separate artifact, `dev.dbos:transact-enterprise`, licensed under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license), which DBOS loads automatically when it is on the class path.
 An application that connects to Conductor (by setting a Conductor key with `withConductorKey`, or `dbos.conductor.key` in Spring Boot) must add it at exactly the same version as `dev.dbos:transact`:
 
 **Gradle**
@@ -32249,7 +32279,7 @@ Note that there is nothing DBOS-specific about this&mdash;we recommend following
 If your Postgres database does become unavailable, all DBOS applications connected to it will pause workflow execution until they reconnect.
 When your database becomes available again, they will seamlessly resume.
 
-If you use [DBOS Conductor](../conductor/overview.md), note that it is out-of-band and off your application's workflow execution path, so its availability does not affect the availability of your applications.
+If you use [DBOS Conductor](../conductor/overview.md), note that it is off your application's workflow execution path, so its availability does not affect the availability of your applications.
 If your connection to Conductor is interrupted, your applications will continue operating normally.
 All Conductor features (recovery, observability, workflow management) will automatically resume once connectivity is restored.
 
@@ -40540,9 +40570,9 @@ A system database ahead of the required version is accepted, so a process with m
 
 #### DBOS Enterprise Extensions Settings {#dbos-transact-enterprise-settings}
 
-All of the following settings require the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+All of the following settings require the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 
-- **transact_enterprise_key**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `conductor_key`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **transact_enterprise_key**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `conductor_key`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 - **auto_upgrade**: If `True`, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) all workflows in this application, except those that set `auto_upgrade=False` in [`@DBOS.workflow`](./decorators.md#workflow). Defaults to `False`.
 - **auto_upgrade_interval_sec**: How often, in seconds, to check for workflows to auto-upgrade. Defaults to 30 seconds.
 - **auto_upgrade_grace_sec**: How long, in seconds, the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED`, `DELAYED`, and `SUSPENDED` workflows are moved without waiting. Defaults to 0.
@@ -43668,7 +43698,7 @@ A workflow in this state may be [resumed](../tutorials/workflow-management.md#re
 If this behavior is not desired, it may be disabled by setting `max_recovery_attempts=None`.
 - `serialization_type`: The default [serialization format](../../explanations/portable-workflows.md) to use for local invocations of this workflow. Set to `WorkflowSerializationFormat.PORTABLE` to test [cross-language interoperability](../../explanations/portable-workflows.md).
 - `validate_args`: An optional callable that validates and optionally coerces workflow arguments before execution. Pass the built-in `pydantic_args_validator` to automatically validate arguments against the function's type hints using [Pydantic](https://docs.pydantic.dev/). See [Input Validation and Coercion](#input-validation-and-coercion) below for details and examples.
-- `auto_upgrade`: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) this workflow, automatically moving instances of it left on older application versions to the latest version. If `True`, the workflow is auto-upgraded even if [`auto_upgrade`](./configuration.md#dbos-transact-enterprise-settings) isn't set in your configuration; if `False`, it is never auto-upgraded. If not set, follows `auto_upgrade` in your configuration. Requires the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md).
+- `auto_upgrade`: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) this workflow, automatically moving instances of it left on older application versions to the latest version. If `True`, the workflow is auto-upgraded even if [`auto_upgrade`](./configuration.md#dbos-transact-enterprise-settings) isn't set in your configuration; if `False`, it is never auto-upgraded. If not set, follows `auto_upgrade` in your configuration. Requires the [DBOS Enterprise Extensions](../../enterprise-extensions.md).
 
 #### step
 
@@ -44502,7 +44532,7 @@ class ExampleClass():
 ## External Storage
 
 :::info
-External storage is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 DBOS checkpoints workflow inputs, step outputs, and workflow outputs in your system database, which isn't a good fit for large objects such as files or datasets.
@@ -45685,7 +45715,7 @@ For the full API reference, see [Workflow Schedules](../reference/contexts.md#wo
 ## Sharding(Tutorials)
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.
@@ -46401,7 +46431,7 @@ There are two ways to do this:
    DBOS(config=config)
    ```
 
-   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
+   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
 
 For example, let's say our workflow is:
 
@@ -46471,7 +46501,7 @@ Once all workflows with patch markers are complete, you can safely remove the pa
 #### Auto-Upgrading Workflows
 
 :::info
-Auto-upgrade is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 With auto-upgrade, each deployment of your code has its own [application version](#versioning), and DBOS automatically moves workflows left on older versions to the latest version, where your patched code completes them.
@@ -46586,7 +46616,7 @@ DBOS.set_latest_application_version("1.0.0")
 ## Workflow Archiving
 
 :::info
-Workflow archiving is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package, available in Python and TypeScript.
+Workflow archiving is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package, available in Python and TypeScript.
 :::
 
 Workflow archiving lets you export a permanent copy of your workflow history to an archival format and data store, in particular [Parquet](https://parquet.apache.org/) files in object storage such as [S3](https://aws.amazon.com/s3/).
@@ -47472,7 +47502,7 @@ For long sleeps, you can [suspend the workflow](#suspending-workflows) so it use
 ### Suspending Workflows
 
 :::info
-Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 Normally, a workflow that is waiting stays in memory, holding a thread and potentially queue capacity until the wait ends.
@@ -48016,14 +48046,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-##### 4. Connect to DBOS Conductor
+##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -48066,7 +48094,7 @@ dbosctl api-key create dbos-app-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the `dbos-enterprise` package, which DBOS requires to connect to Conductor.
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -48100,6 +48128,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./python/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./python/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -48192,14 +48222,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-##### 4. Connect to DBOS Conductor
+##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -48242,7 +48270,7 @@ dbosctl api-key create dbos-node-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the `@dbos-inc/dbos-enterprise` package, which DBOS requires to connect to Conductor.
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -48276,6 +48304,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./typescript/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./typescript/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -48288,21 +48318,20 @@ Next:
 To teach your AI coding assistant to build with DBOS, try out [skills](./golang/prompting.md) and [MCP](./integrations/mcp.md).
 :::
 
-##### 1. Initialize an Application
+##### 1. Download an Application
 
 <section className="row list">
 <article className="col col--6">
 
-Install the DBOS Go CLI, then initialize a starter application and enter its directory.
+Download an example application and enter its directory.
 DBOS requires Go 1.26.0 or higher.
 </article>
 
 <article className="col col--6">
 
 ```shell
-go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
-dbos init
-cd dbos-go-starter
+git clone https://github.com/dbos-inc/dbos-demo-apps.git
+cd dbos-demo-apps/golang/dbos-go-starter
 ```
 </article>
 </section>
@@ -48314,12 +48343,13 @@ cd dbos-go-starter
 
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_DATABASE_URL` environment variable to your connection string.
-Otherwise, you can start Postgres in a Docker container with this command:
+Otherwise, you can install the DBOS Go CLI and use it to start Postgres in a Docker container:
 </article>
 
 <article className="col col--6">
 
 ```shell
+go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
 dbos postgres start
 export DBOS_SYSTEM_DATABASE_URL=postgres://postgres:dbos@localhost:5432/dbos_go_starter
 ```
@@ -48357,14 +48387,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 </article>
 </section>
 
-##### 4. Connect to DBOS Conductor
+##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -48407,6 +48435,13 @@ dbosctl api-key create dbos-go-starter-key
 </article>
 
 <article className="col col--6">
+The starter app already imports the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+</article>
+
+<article className="col col--6">
 Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
 </article>
 
@@ -48431,6 +48466,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./golang/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./golang/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -48516,14 +48553,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-##### 4. Connect to DBOS Conductor
+##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -48566,6 +48601,13 @@ dbosctl api-key create dbos-starter-java-key
 </article>
 
 <article className="col col--6">
+The starter app already depends on the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+</article>
+
+<article className="col col--6">
 Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
 </article>
 
@@ -48590,6 +48632,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./java/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./java/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -59048,9 +59092,9 @@ If you rename an application, transfer ownership of its data with [`npx dbos ren
 
 #### DBOS Enterprise Extensions Settings {#dbos-transact-enterprise-settings}
 
-All of the following settings require the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+All of the following settings require the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 
-- **transactEnterpriseKey**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by passing a [`conductorKey`](./dbos-class.md#dboslaunch) to `DBOS.launch`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **transactEnterpriseKey**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by passing a [`conductorKey`](./dbos-class.md#dboslaunch) to `DBOS.launch`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 - **autoUpgrade**: If `true`, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) all workflows in this application, except those that set `autoUpgrade: false` in their [`WorkflowConfig`](./workflows-steps.md#dbosworkflow). Defaults to `false`.
 - **autoUpgradeIntervalMs**: How often, in milliseconds, to check for workflows to auto-upgrade. Defaults to 30000 (30 seconds).
 - **autoUpgradeGraceMs**: How long, in milliseconds, the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED`, `DELAYED`, and `SUSPENDED` workflows are moved without waiting. Defaults to 0.
@@ -61538,7 +61582,7 @@ This acts as a [dead letter queue](https://en.wikipedia.org/wiki/Dead_letter_que
 If a workflow exceeds this limit, its status is set to `MAX_RECOVERY_ATTEMPTS_EXCEEDED` and it is no longer automatically recovered.
   - **serialization**: The default [serialization format](../../explanations/portable-workflows.md) to use for local invocations of this workflow. Set to `"portable"` to test [cross-language interoperability](../../explanations/portable-workflows.md).
   - **inputSchema**: A schema for validating and optionally transforming workflow input arguments. Must have a `.parse()` method, making it compatible with [Zod](https://zod.dev/) schemas, AJV wrappers, or any custom validator. The schema receives the arguments as an array (tuple) and should return the validated/transformed array. Runs before the workflow function on every invocation (direct call, queue dispatch, and recovery). See [Input Validation and Coercion](#input-validation-and-coercion) below for details and examples.
-  - **autoUpgrade**: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) this workflow, automatically moving instances of it left on older application versions to the latest version. If `true`, the workflow is auto-upgraded even if [`autoUpgrade`](./configuration.md#dbos-transact-enterprise-settings) isn't set in your configuration; if `false`, it is never auto-upgraded. If not set, follows `autoUpgrade` in your configuration. Requires the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md).
+  - **autoUpgrade**: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) this workflow, automatically moving instances of it left on older application versions to the latest version. If `true`, the workflow is auto-upgraded even if [`autoUpgrade`](./configuration.md#dbos-transact-enterprise-settings) isn't set in your configuration; if `false`, it is never auto-upgraded. If not set, follows `autoUpgrade` in your configuration. Requires the [DBOS Enterprise Extensions](../../enterprise-extensions.md).
 
 #### DBOS.registerWorkflow
 
@@ -61952,7 +61996,7 @@ Must be called from a workflow.
 ## External Storage(Tutorials)
 
 :::info
-External storage is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 DBOS checkpoints workflow inputs, step outputs, and workflow outputs in your system database, which isn't a good fit for large objects such as files or datasets.
@@ -63400,7 +63444,7 @@ For the full API reference, see [Workflow Schedules](../reference/methods.md#wor
 ## Sharding(3)
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.
@@ -64324,7 +64368,7 @@ There are two ways to do this:
    await DBOS.launch({ conductorKey: process.env.DBOS_CONDUCTOR_KEY });
    ```
 
-   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
+   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
 
 For example, let's say our original workflow is:
 
@@ -64402,7 +64446,7 @@ Once all workflows with patch markers are complete, the patch may be safely remo
 #### Auto-Upgrading Workflows
 
 :::info
-Auto-upgrade is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 With auto-upgrade, each deployment of your code has its own [application version](#versioning), and DBOS automatically moves workflows left on older versions to the latest version, where your patched code completes them.
@@ -64513,7 +64557,7 @@ await DBOS.setLatestApplicationVersion("1.0.0");
 ## Workflow Archiving(Tutorials)
 
 :::info
-Workflow archiving is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package, available in Python and TypeScript.
+Workflow archiving is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package, available in Python and TypeScript.
 :::
 
 Workflow archiving lets you export a permanent copy of your workflow history to an archival format and data store, in particular [Parquet](https://parquet.apache.org/) files in object storage such as [S3](https://aws.amazon.com/s3/).
@@ -65492,7 +65536,7 @@ For long sleeps, you can [suspend the workflow](#suspending-workflows) so it use
 ### Suspending Workflows
 
 :::info
-Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
 Normally, a workflow that is waiting stays in memory, potentially holding queue capacity until the wait ends.

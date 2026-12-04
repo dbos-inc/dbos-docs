@@ -27,7 +27,7 @@ Its `DBOS_CONDUCTOR_URL` is the in-cluster Conductor Service address, `conductor
 
 :::info Updating Conductor
 
-Conductor is architecturally **out-of-band** — it is not on the critical path of your application.
+Conductor is off your workflow execution path: it is not on the critical path of your application.
 To upgrade, update the container image tag in `conductor.yaml` and `console.yaml`, (`latest` by default) then `kubectl rollout restart`. Prefer updating both Conductor and the console together.
 Applications seamlessly reconnect to the new Conductor version with no impact on their availability.
 :::

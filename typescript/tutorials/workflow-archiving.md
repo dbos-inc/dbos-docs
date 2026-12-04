@@ -1,7 +1,7 @@
 # Workflow Archiving
 
 > :::info
-> Workflow archiving is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package, available in Python and TypeScript.
+> Workflow archiving is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package, available in Python and TypeScript.
 > :::
 
 Workflow archiving lets you export a permanent copy of your workflow history to an archival format and data store, in particular [Parquet](https://parquet.apache.org/) files in object storage such as [S3](https://aws.amazon.com/s3/).

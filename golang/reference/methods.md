@@ -1957,7 +1957,7 @@ A running application would race the rename, creating new work under its old nam
 ## Shard Keys
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 On a [sharded system database](../tutorials/sharding.md), bind workflow IDs to their shard keys on a context to address those workflows by ID.

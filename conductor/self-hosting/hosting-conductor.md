@@ -353,7 +353,7 @@ This will also enable user and organization management features.
 ## Upgrading
 
 You can upgrade Conductor and the DBOS Console by simply upgrading the container versions and restarting the service.
-Because Conductor is entirely out-of-band, this will have no impact on your DBOS applications' availability; your apps will seamlessly reconnect to your new Conductor version.
+Because Conductor is off your workflow execution path, this will have no impact on your DBOS applications' availability; your apps will seamlessly reconnect to your new Conductor version.
 
 We recommend regularly upgrading Conductor and the DBOS Console to the latest versions to take advantage of new features.
 We always guarantee it is safe to upgrade directly from any past version to any future version.

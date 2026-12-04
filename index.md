@@ -96,8 +96,12 @@ import { BsDatabaseCheck } from "react-icons/bs";
 import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
 import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
 import { PiQueueBold } from "react-icons/pi";
+import { HiOutlineSparkles } from "react-icons/hi";
+import { MdOutlineDashboard } from "react-icons/md";
 
 <section className="row list">
+  
+  
   
   
   

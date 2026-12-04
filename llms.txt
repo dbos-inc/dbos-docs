@@ -36,6 +36,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Self-Hosting Guide](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor.md): :::info
 - [Release Notes](https://docs.dbos.dev/conductor/self-hosting/release-notes.md): <head>
 - [Workflow Management](https://docs.dbos.dev/conductor/workflow-management.md): :::info
+- [DBOS Enterprise Extensions](https://docs.dbos.dev/enterprise-extensions.md): DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
 - [DBOS Examples](https://docs.dbos.dev/examples.md): Example applications built with DBOS
 - [Comparing DBOS and Temporal](https://docs.dbos.dev/explanations/comparing-temporal.md): DBOS and Temporal both provide durable workflows.
 - [Concurrent Executions](https://docs.dbos.dev/explanations/concurrent-executions.md): How DBOS detects concurrent executions of the same workflow and converges every observer on a single recorded outcome
@@ -44,7 +45,6 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Cross-Language Interaction](https://docs.dbos.dev/explanations/portable-workflows.md): DBOS applications and clients in different languages can interoperate using portable JSON serialization
 - [Sharing a System Database](https://docs.dbos.dev/explanations/sharing-a-system-database.md): Multiple DBOS applications, potentially in different languages, can share a single system database.
 - [DBOS System Database](https://docs.dbos.dev/explanations/system-tables.md): DBOS system database reference
-- [DBOS Enterprise Extensions](https://docs.dbos.dev/explanations/transact-enterprise.md): **The DBOS Enterprise Extensions** are a set of advanced features that enhance the open-source (MIT license) DBOS Transact library.
 - [Troubleshooting & FAQ](https://docs.dbos.dev/faq.md): DBOS checkpoints information about your workflows in an isolated _system database_ in your Postgres database server.
 - [Fault-Tolerant Checkout](https://docs.dbos.dev/golang/examples/widget-store.md): :::info
 - [Add DBOS To Your App](https://docs.dbos.dev/golang/integrating-dbos.md): This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-golang) library to your existing applicat...

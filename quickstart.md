@@ -101,14 +101,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -151,7 +149,7 @@ dbosctl api-key create dbos-app-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the `dbos-enterprise` package, which DBOS requires to connect to Conductor.
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -185,6 +183,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./python/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./python/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -277,14 +277,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -327,7 +325,7 @@ dbosctl api-key create dbos-node-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the `@dbos-inc/dbos-enterprise` package, which DBOS requires to connect to Conductor.
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -361,6 +359,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./typescript/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./typescript/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -373,21 +373,20 @@ Next:
 To teach your AI coding assistant to build with DBOS, try out [skills](./golang/prompting.md) and [MCP](./integrations/mcp.md).
 :::
 
-#### 1. Initialize an Application
+#### 1. Download an Application
 
 <section className="row list">
 <article className="col col--6">
 
-Install the DBOS Go CLI, then initialize a starter application and enter its directory.
+Download an example application and enter its directory.
 DBOS requires Go 1.26.0 or higher.
 </article>
 
 <article className="col col--6">
 
 ```shell
-go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
-dbos init
-cd dbos-go-starter
+git clone https://github.com/dbos-inc/dbos-demo-apps.git
+cd dbos-demo-apps/golang/dbos-go-starter
 ```
 </article>
 </section>
@@ -399,12 +398,13 @@ cd dbos-go-starter
 
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_DATABASE_URL` environment variable to your connection string.
-Otherwise, you can start Postgres in a Docker container with this command:
+Otherwise, you can install the DBOS Go CLI and use it to start Postgres in a Docker container:
 </article>
 
 <article className="col col--6">
 
 ```shell
+go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
 dbos postgres start
 export DBOS_SYSTEM_DATABASE_URL=postgres://postgres:dbos@localhost:5432/dbos_go_starter
 ```
@@ -442,14 +442,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 </article>
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -492,6 +490,13 @@ dbosctl api-key create dbos-go-starter-key
 </article>
 
 <article className="col col--6">
+The starter app already imports the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+</article>
+
+<article className="col col--6">
 Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
 </article>
 
@@ -516,6 +521,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./golang/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./golang/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
@@ -601,14 +608,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -651,6 +656,13 @@ dbosctl api-key create dbos-starter-java-key
 </article>
 
 <article className="col col--6">
+The starter app already depends on the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+</article>
+
+<article className="col col--6">
 Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
 </article>
 
@@ -675,6 +687,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./java/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./java/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>
