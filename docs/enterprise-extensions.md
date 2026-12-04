@@ -156,7 +156,7 @@ DBOS Java checks entitlements from version 1.4 on.
 </TabItem>
 </Tabs>
 
-:::note
+:::warning
 You can use DBOS Enterprise Extensions without DBOS Conductor for development and testing.
 For production use, the [Software License](https://www.dbos.dev/conductor-license) requires applications to [connect to DBOS Conductor](./conductor/overview.md#connecting-to-conductor).
 :::
