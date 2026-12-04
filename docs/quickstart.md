@@ -118,14 +118,7 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production deployments, DBOS offers two products alongside its open-source library:
-
-- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
-
-See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -168,7 +161,7 @@ dbosctl api-key create dbos-app-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the DBOS Enterprise Extensions package, `dbos-enterprise`. It provides the connection to Conductor along with the advanced features.
+Next, install the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -304,14 +297,7 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production deployments, DBOS offers two products alongside its open-source library:
-
-- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
-
-See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -354,7 +340,7 @@ dbosctl api-key create dbos-node-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the DBOS Enterprise Extensions package, `@dbos-inc/dbos-enterprise`. It provides the connection to Conductor along with the advanced features.
+Next, install the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -476,14 +462,7 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production deployments, DBOS offers two products alongside its open-source library:
-
-- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
-
-See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -526,7 +505,7 @@ dbosctl api-key create dbos-go-starter-key
 </article>
 
 <article className="col col--6">
-The starter app already imports `go.dbos.dev/dbos-enterprise-go`, the DBOS Enterprise Extensions package, which provides the connection to Conductor along with the advanced features.
+The starter app already imports the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -650,14 +629,7 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production deployments, DBOS offers two products alongside its open-source library:
-
-- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
-
-See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
-
-To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
+To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
 
 <article className="col col--6">
@@ -700,7 +672,7 @@ dbosctl api-key create dbos-starter-java-key
 </article>
 
 <article className="col col--6">
-The starter app already depends on `dev.dbos:transact-enterprise`, the DBOS Enterprise Extensions package, which provides the connection to Conductor along with the advanced features.
+The starter app already depends on the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
