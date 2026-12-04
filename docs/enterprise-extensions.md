@@ -10,15 +10,15 @@ Which features you can use depends on your [DBOS plan](https://www.dbos.dev/dbos
 The DBOS Enterprise Extensions provide the features below.
 See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for the full plan comparison.
 
-| Feature | Description | Plans |
-| --- | --- | --- |
-| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | DBOS Pro and up |
-| **Workflow retention** | Set a retention policy (configurable through the [DBOS Console](./conductor/retention.md)) for how long to retain workflow data. | DBOS Pro and up |
-| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | DBOS Pro and up |
-| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | DBOS Pro and up |
-| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | DBOS Pro and up |
-| **Workflow archiving** | Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3. | DBOS Pro and up |
-| **Sharding** | Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. | DBOS Enterprise |
+| Feature | Description | Available in | DBOS plans |
+| --- | --- | --- | --- |
+| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | [Python](/conductor/overview?language=python#connecting-to-conductor), [TypeScript](/conductor/overview?language=typescript#connecting-to-conductor), [Go](/conductor/overview?language=golang#connecting-to-conductor), [Java](/conductor/overview?language=java#connecting-to-conductor) | DBOS Pro and up |
+| **Workflow retention** | Set a retention policy for how long to retain workflow data. | Python, TypeScript, Go, Java (set in the [DBOS Console](./conductor/retention.md)) | DBOS Pro and up |
+| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | [Python](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [TypeScript](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Go](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows) | DBOS Pro and up |
+| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | [Python](./python/tutorials/workflow-tutorial.md#suspending-workflows), [TypeScript](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [Go](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [Java](./java/tutorials/workflow-tutorial.md#suspending-workflows) | DBOS Pro and up |
+| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | [Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md) | DBOS Pro and up |
+| **Workflow archiving** | Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3. | [Python](./python/tutorials/workflow-archiving.md), [TypeScript](./typescript/tutorials/workflow-archiving.md) | DBOS Pro and up |
+| **Sharding** | Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. | [Python](./python/tutorials/sharding.md), [TypeScript](./typescript/tutorials/sharding.md), [Go](./golang/tutorials/sharding.md) | DBOS Enterprise |
 
 ## Installation
 
