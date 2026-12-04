@@ -95,7 +95,7 @@ dependencies {
 </TabItem>
 </Tabs>
 
-## Testing Without DBOS Conductor
+## Testing Without a DBOS Conductor Connection
 
 Your [DBOS Conductor API key](./conductor/permissions.md#api-keys) also unlocks the features in DBOS Enterprise Extensions included in your plan.
 In production, no additional key configuration is needed.
