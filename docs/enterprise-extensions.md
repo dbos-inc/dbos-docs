@@ -1,9 +1,8 @@
 ---
 title: DBOS Enterprise Extensions
 ---
-**The DBOS Enterprise Extensions** are a set of advanced features that enhance the open-source (MIT license) DBOS Transact library.
-They are provided by a separate package licensed under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
-Which features you can use depends on your [DBOS plan](https://www.dbos.dev/dbos-pricing).
+DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
+They are distributed as a separate package under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
 
 :::info Enterprise Extensions Availability
 All features in DBOS Enterprise Extensions are included in every paid [DBOS plan](https://www.dbos.dev/dbos-pricing), except sharding, which requires the DBOS Enterprise plan.
