@@ -95,13 +95,15 @@ dependencies {
 </TabItem>
 </Tabs>
 
-## DBOS Enterprise Extensions Keys
+## Testing Without DBOS Conductor
 
-In production, applications using the DBOS Enterprise Extensions should [connect to Conductor](./conductor/overview.md#connecting-to-conductor).
-The Conductor key also serves as the DBOS Enterprise Extensions key, so you don't need to configure anything else.
-Either key unlocks only the features your organization's plan includes.
+Your DBOS Conductor API key unlocks the features in DBOS Enterprise Extensions included in your plan.
+In production, no additional key configuration is needed.
 
-During development, you can use the DBOS Enterprise Extensions without connecting to Conductor by setting a key in your DBOS configuration:
+For development and testing, you can use DBOS Enterprise Extensions without connecting to DBOS Conductor.
+This is useful when running local tests without external dependencies or in CI environments with restricted network access.
+
+Simply set your DBOS Conductor key directly in your DBOS configuration:
 
 <Tabs groupId="language" queryString="language">
 
@@ -155,8 +157,8 @@ DBOS Java checks entitlements from version 1.4 on.
 </Tabs>
 
 :::warning
-Use a DBOS Enterprise Extensions key without Conductor only for development.
-In production, connect applications using the DBOS Enterprise Extensions to Conductor.
+Using DBOS Enterprise Extensions without DBOS Conductor is permitted for development and testing only.
+To comply with the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license), production applications using DBOS Enterprise Extensions must [connect to DBOS Conductor](./conductor/overview.md#connecting-to-conductor) (DBOS-hosted or self-hosted).
 :::
 
 If you [self-host Conductor](./conductor/self-hosting/hosting-conductor.md), DBOS checks entitlements with the Conductor at your configured Conductor URL instead.
