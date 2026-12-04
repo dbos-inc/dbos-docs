@@ -195,6 +195,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./python/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./python/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
+- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
 </article>
 
 </section>
@@ -374,6 +376,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./typescript/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./typescript/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
+- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
 </article>
 
 </section>
@@ -536,6 +540,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./golang/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./golang/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
+- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
 </article>
 
 </section>
@@ -703,6 +709,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./java/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./java/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
+- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
 </article>
 
 </section>
