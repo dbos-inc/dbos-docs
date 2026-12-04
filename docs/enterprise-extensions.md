@@ -6,9 +6,8 @@ They are provided by a separate package licensed under the [DBOS Conductor Softw
 Which features you can use depends on your [DBOS plan](https://www.dbos.dev/dbos-pricing).
 
 :::info Enterprise Extensions vs. the DBOS Enterprise plan
-Despite the name, you don't need a DBOS Enterprise plan to use the DBOS Enterprise Extensions.
-"DBOS Enterprise Extensions" is the name of the package; "DBOS Enterprise" is one of the [DBOS plans](https://www.dbos.dev/dbos-pricing).
-We unlock most Enterprise Extensions features on the DBOS Pro and DBOS Teams plans; only sharding requires DBOS Enterprise.
+DBOS Enterprise Extensions are available on all paid [DBOS plans](https://www.dbos.dev/dbos-pricing).
+Only sharding requires the Enterprise plan.
 :::
 
 ## Features
