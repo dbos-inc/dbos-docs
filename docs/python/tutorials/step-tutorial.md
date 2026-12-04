@@ -57,6 +57,15 @@ def example_step():
 If a step fails on all `max_attempts` attempts, it throws an exception (`DBOSMaxStepRetriesExceeded`) to the calling workflow.
 If that exception is not caught, the workflow [terminates](./workflow-tutorial.md).
 
+#### Retrying an external write
+
+An external service can commit a write before the step receives a response or DBOS records its result.
+On retry, look up the receipt using the original operation ID. If you find it, return the receipt as the step result.
+This also applies to browser form submissions that time out. See the [Cloudbrowser workflow checkpoint example](https://cloudbrowser.tv/blog/pause-resume#checkpoint-before-pausing).
+
+If the outcome remains unconfirmed, retry the write only when the destination supports idempotency and you can reuse the original key.
+If you cannot safely confirm or repeat the write, stop and reconcile the destination state before taking another action.
+
 #### Filtering Retries With `should_retry`
 
 By default, every exception raised by the step is retried until `max_attempts` is reached.
