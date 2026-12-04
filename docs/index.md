@@ -314,7 +314,7 @@ import { MdOutlineDashboard } from "react-icons/md";
   />
   <IndexCardLink
     label="Advanced Durable Execution Features"
-    href="/explanations/transact-enterprise"
+    href="/enterprise-extensions"
     description="Extend open-source DBOS Transact with advanced features and optimizations."
     index="7"
     icon={<HiOutlineSparkles color="var(--ifm-color-primary-lightest)" size={30}/>}

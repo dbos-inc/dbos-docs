@@ -1,5 +1,4 @@
 ---
-sidebar_position: 16
 title: DBOS Enterprise Extensions
 ---
 **The DBOS Enterprise Extensions** are a set of advanced features that enhance the open-source (MIT license) DBOS Transact library.
@@ -10,9 +9,9 @@ All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include access to
 
 The DBOS Enterprise Extensions provide:
 
-- **Conductor access**: connect to the [DBOS Conductor](../conductor/overview.md), the control plane for your durable workflows.
+- **Conductor access**: connect to the [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows.
 - **Sharding**: Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database.
-- **Workflow Retention**: Set a retention policy (configurable through the [DBOS Console](../conductor/retention.md)) for how long to retain workflow data.
+- **Workflow Retention**: Set a retention policy (configurable through the [DBOS Console](./conductor/retention.md)) for how long to retain workflow data.
 - **Auto-upgrade**: Automatically move workflows from older application versions to the latest version.
 - **Suspending workflows**: Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
 - **External storage**: Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
@@ -93,7 +92,7 @@ dependencies {
 
 ## DBOS Enterprise Extensions Keys
 
-In production, applications using the DBOS Enterprise Extensions should [connect to Conductor](../conductor/overview.md#connecting-to-conductor).
+In production, applications using the DBOS Enterprise Extensions should [connect to Conductor](./conductor/overview.md#connecting-to-conductor).
 The Conductor key also serves as the DBOS Enterprise Extensions key, so you don't need to configure anything else.
 
 During development, you can use the DBOS Enterprise Extensions without connecting to Conductor by setting a key in your DBOS configuration:
@@ -154,4 +153,4 @@ Use a DBOS Enterprise Extensions key without Conductor only for development.
 In production, connect applications using the DBOS Enterprise Extensions to Conductor.
 :::
 
-If you [self-host Conductor](../conductor/self-hosting/hosting-conductor.md), DBOS checks entitlements with the Conductor at your configured Conductor URL instead.
+If you [self-host Conductor](./conductor/self-hosting/hosting-conductor.md), DBOS checks entitlements with the Conductor at your configured Conductor URL instead.

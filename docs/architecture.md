@@ -126,7 +126,7 @@ See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability b
 
 ### DBOS Enterprise Extensions
 
-The [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) are a package that adds advanced durable execution features to the open-source DBOS library:
+The [DBOS Enterprise Extensions](./enterprise-extensions.md) are a package that adds advanced durable execution features to the open-source DBOS library:
 
 - **Sharding** ([**Python**](./python/tutorials/sharding.md), [**TypeScript**](./typescript/tutorials/sharding.md), [**Go**](./golang/tutorials/sharding.md)): Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database.
 - **Auto-upgrade** ([**Python**](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**TypeScript**](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Go**](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows)): Automatically move workflows from older application versions to the latest version.
@@ -166,4 +166,4 @@ This architecture has two useful implications:
 2. Conductor is **off your workflows orchestration path**. Conductor drives observability, recovery, and retention policies, and is never involved in workflow execution (unlike the external orchestrators of other workflow systems).
 If your application's connection to Conductor is interrupted, it will continue to operate normally, and any failed workflows will automatically be recovered as soon as the connection is restored.
 
-For more information, see the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) and [Conductor](./conductor/overview.md) docs.
+For more information, see the [DBOS Enterprise Extensions](./enterprise-extensions.md) and [Conductor](./conductor/overview.md) docs.

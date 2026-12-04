@@ -54,7 +54,7 @@ This also applies to your application's own transactions on that pool.
 | `dbos.conductor.key` | `String` | — | DBOS Conductor API key. |
 | `dbos.conductor.domain` | `String` | — | DBOS Conductor domain. |
 | `dbos.conductor.metadata-only-mode` | `boolean` | `false` | Send Conductor only workflow metadata, never workflow data. See [`withConductorMetadataOnlyMode`](./lifecycle.md#dbosconfig). |
-| `dbos.transact-enterprise-key` | `String` | — | A [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) key, for development without Conductor. See [`withTransactEnterpriseKey`](./lifecycle.md#dbosconfig). |
+| `dbos.transact-enterprise-key` | `String` | — | A [DBOS Enterprise Extensions](../../enterprise-extensions.md) key, for development without Conductor. See [`withTransactEnterpriseKey`](./lifecycle.md#dbosconfig). |
 
 Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact, at the same version as `dev.dbos:transact-spring-boot-starter`. See [Connecting to Conductor](../../conductor/overview.md#connecting-to-conductor).
 

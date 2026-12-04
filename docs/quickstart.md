@@ -161,7 +161,7 @@ dbosctl api-key create dbos-app-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -195,7 +195,7 @@ Next:
 
 - Check out the [**DBOS programming guide**](./python/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./python/integrating-dbos.md) to make it reliable with just a few lines of code.
-- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
@@ -342,7 +342,7 @@ dbosctl api-key create dbos-node-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -376,7 +376,7 @@ Next:
 
 - Check out the [**DBOS programming guide**](./typescript/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./typescript/integrating-dbos.md) to make it reliable with just a few lines of code.
-- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
@@ -509,7 +509,7 @@ dbosctl api-key create dbos-go-starter-key
 </article>
 
 <article className="col col--6">
-The starter app already imports the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
+The starter app already imports the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -540,7 +540,7 @@ Next:
 
 - Check out the [**DBOS programming guide**](./golang/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./golang/integrating-dbos.md) to make it reliable with just a few lines of code.
-- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
@@ -678,7 +678,7 @@ dbosctl api-key create dbos-starter-java-key
 </article>
 
 <article className="col col--6">
-The starter app already depends on the [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
+The starter app already depends on the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
 </article>
 
 <article className="col col--6">
@@ -709,7 +709,7 @@ Next:
 
 - Check out the [**DBOS programming guide**](./java/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./java/integrating-dbos.md) to make it reliable with just a few lines of code.
-- Explore [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md) for advanced durable execution features.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 

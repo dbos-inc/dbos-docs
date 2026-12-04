@@ -144,6 +144,10 @@ const config = {
       {
         redirects: [
           {
+            from: '/explanations/transact-enterprise',
+            to: '/enterprise-extensions',
+          },
+          {
             from: '/getting-started/quickstart',
             to: '/quickstart',
           },
