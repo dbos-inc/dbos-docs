@@ -118,9 +118,6 @@ You can customize the rate and concurrency at which workflows are dequeued and e
 For example, you can set a **worker concurrency** for each of your queues on each of your servers, limiting how many workflows from that queue may execute concurrently on that server.
 For more information on queues, see the docs ([Python](./python/tutorials/queue-tutorial.md), [TypeScript](./typescript/tutorials/queue-tutorial.md), [Go](./golang/tutorials/queue-tutorial.md), [Java](./java/tutorials/queue-tutorial.md)).
 
-{/* Old anchor, kept so existing links to #operating-dbos-in-production-with-conductor still land here. */}
-<a id="operating-dbos-in-production-with-conductor"></a>
-
 ## Operational Tooling and Advanced Features
 
 The open-source DBOS library is production-ready: it executes and recovers durable workflows on its own, with no other infrastructure besides Postgres.
@@ -155,7 +152,7 @@ Applications using the DBOS Enterprise Extensions in production connect to Condu
 Architecturally, a DBOS deployment with the Enterprise Extensions and Conductor looks like this.
 The DBOS Enterprise Extensions run inside your application processes, alongside the open-source DBOS library.
 Workflow state stays in your Postgres database, and large objects and workflow archives can optionally go to your own external storage, such as Amazon S3.
-Each application process connects to Conductor out-of-band:
+Each application process also connects to Conductor:
 
 <img src={require('@site/static/img/architecture/dbos-conductor-architecture.png').default} alt="DBOS production architecture: application processes running the DBOS library and Enterprise Extensions, connected to Postgres, optional external storage, and DBOS Conductor" width="750" className="custom-img"/>
 
