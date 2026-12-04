@@ -113,12 +113,17 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+For production, DBOS offers two additions to the open-source library:
+
+- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+
+All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -163,7 +168,7 @@ dbosctl api-key create dbos-app-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the `dbos-enterprise` package, which DBOS requires to connect to Conductor.
+Next, install the DBOS Enterprise Extensions package, `dbos-enterprise`. It provides the connection to Conductor along with the advanced features.
 </article>
 
 <article className="col col--6">
@@ -294,12 +299,17 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+For production, DBOS offers two additions to the open-source library:
+
+- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+
+All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -344,7 +354,7 @@ dbosctl api-key create dbos-node-starter-key
 </article>
 
 <article className="col col--6">
-Next, install the `@dbos-inc/dbos-enterprise` package, which DBOS requires to connect to Conductor.
+Next, install the DBOS Enterprise Extensions package, `@dbos-inc/dbos-enterprise`. It provides the connection to Conductor along with the advanced features.
 </article>
 
 <article className="col col--6">
@@ -390,21 +400,20 @@ Next:
 To teach your AI coding assistant to build with DBOS, try out [skills](./golang/prompting.md) and [MCP](./integrations/mcp.md).
 :::
 
-#### 1. Initialize an Application
+#### 1. Download an Application
 
 <section className="row list">
 <article className="col col--6">
 
-Install the DBOS Go CLI, then initialize a starter application and enter its directory.
+Download an example application and enter its directory.
 DBOS requires Go 1.26.0 or higher.
 </article>
 
 <article className="col col--6">
 
 ```shell
-go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
-dbos init
-cd dbos-go-starter
+git clone https://github.com/dbos-inc/dbos-demo-apps.git
+cd dbos-demo-apps/golang/dbos-go-starter
 ```
 </article>
 </section>
@@ -416,12 +425,13 @@ cd dbos-go-starter
 
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_DATABASE_URL` environment variable to your connection string.
-Otherwise, you can start Postgres in a Docker container with this command:
+Otherwise, you can install the DBOS Go CLI and use it to start Postgres in a Docker container:
 </article>
 
 <article className="col col--6">
 
 ```shell
+go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
 dbos postgres start
 export DBOS_SYSTEM_DATABASE_URL=postgres://postgres:dbos@localhost:5432/dbos_go_starter
 ```
@@ -461,12 +471,17 @@ Congratulations, you've run your first durable workflow with DBOS!
 </article>
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+For production, DBOS offers two additions to the open-source library:
+
+- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+
+All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -508,6 +523,13 @@ The key's secret is printed once and cannot be retrieved afterwards, so copy it 
 dbosctl app register dbos-go-starter
 dbosctl api-key create dbos-go-starter-key
 ```
+</article>
+
+<article className="col col--6">
+The starter app already imports `go.dbos.dev/dbos-enterprise-go`, the DBOS Enterprise Extensions package, which provides the connection to Conductor along with the advanced features.
+</article>
+
+<article className="col col--6">
 </article>
 
 <article className="col col--6">
@@ -623,12 +645,17 @@ Congratulations, you've run your first durable workflow with DBOS!
 
 </section>
 
-#### 4. Connect to DBOS Conductor
+#### 4. Connect to DBOS Conductor and Enterprise Extensions
 
 <section className="row list">
 
 <article className="col col--6">
-[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+For production, DBOS offers two additions to the open-source library:
+
+- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+
+All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -670,6 +697,13 @@ The key's secret is printed once and cannot be retrieved afterwards, so copy it 
 dbosctl app register dbos-starter-java
 dbosctl api-key create dbos-starter-java-key
 ```
+</article>
+
+<article className="col col--6">
+The starter app already depends on `dev.dbos:transact-enterprise`, the DBOS Enterprise Extensions package, which provides the connection to Conductor along with the advanced features.
+</article>
+
+<article className="col col--6">
 </article>
 
 <article className="col col--6">

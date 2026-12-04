@@ -38,9 +38,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
+    label="Operate with DBOS Conductor & Extensions"
     href="/conductor/overview"
-    description="Run your durable application anywhere"
+    description="Advanced features and a control plane to run durable workflows in production at scale"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -70,9 +70,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
+    label="Operate with DBOS Conductor & Extensions"
     href="/conductor/overview"
-    description="Run your durable application anywhere"
+    description="Advanced features and a control plane to run durable workflows in production at scale"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -102,9 +102,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
+    label="Operate with DBOS Conductor & Extensions"
     href="/conductor/overview"
-    description="Run your durable application anywhere"
+    description="Advanced features and a control plane to run durable workflows in production at scale"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -134,9 +134,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
+    label="Operate with DBOS Conductor & Extensions"
     href="/conductor/overview"
-    description="Run your durable application anywhere"
+    description="Advanced features and a control plane to run durable workflows in production at scale"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -266,6 +266,7 @@ import { BsDatabaseCheck } from "react-icons/bs";
 import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
 import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
 import { PiQueueBold } from "react-icons/pi";
+import { HiOutlineSparkles } from "react-icons/hi";
 
 <section className="row list">
   <IndexCardLink
@@ -309,6 +310,13 @@ import { PiQueueBold } from "react-icons/pi";
     description="Run your workflows exactly-once per time interval"
     index="6"
     icon={<RiCalendarScheduleLine color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="DBOS Enterprise Extensions"
+    href="/explanations/transact-enterprise"
+    description="Sharding to 1M+ workflows per second, suspending workflows, auto-upgrade, external storage, and archiving"
+    index="7"
+    icon={<HiOutlineSparkles color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
 </section>
 
