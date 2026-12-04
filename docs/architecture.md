@@ -13,7 +13,9 @@ When failures occur, whether from crashes, interruptions, or restarts, DBOS uses
 Architecturally, an application built with DBOS looks like the below diagram.
 The open-source DBOS library uses Postgres to orchestrate durable workflows and queues.
 There's no separate orchestration server and no infrastructure required besides Postgres.
-For production, DBOS also offers the [DBOS Enterprise Extensions](#operating-dbos-in-production-with-conductor), advanced durable execution features for scalability and resource efficiency, and [DBOS Conductor](#operating-dbos-in-production-with-conductor), a "control plane" for your durable workflows that coordinates workflow recovery to guarantee high availability and provides operational tooling such as an admin UI and dashboard, observability integrations, and managed workflow retention policies.
+The open-source library is production-ready on its own.
+DBOS also offers [operational tooling and advanced features](#operating-dbos-in-production-with-conductor):
+the DBOS Enterprise Extensions add advanced durable execution features for scalability and resource efficiency, and DBOS Conductor, a "control plane" for your durable workflows, coordinates workflow recovery to guarantee high availability and provides operational tooling such as an admin UI and dashboard, observability integrations, and managed workflow retention policies.
 
 <img src={require('@site/static/img/architecture/dbos-architecture.png').default} alt="DBOS Architecture" width="750" className="custom-img"/>
 
@@ -116,9 +118,10 @@ You can customize the rate and concurrency at which workflows are dequeued and e
 For example, you can set a **worker concurrency** for each of your queues on each of your servers, limiting how many workflows from that queue may execute concurrently on that server.
 For more information on queues, see the docs ([Python](./python/tutorials/queue-tutorial.md), [TypeScript](./typescript/tutorials/queue-tutorial.md), [Go](./golang/tutorials/queue-tutorial.md), [Java](./java/tutorials/queue-tutorial.md)).
 
-## Running in Production with the DBOS Enterprise Extensions and Conductor {#operating-dbos-in-production-with-conductor}
+## Operational Tooling and Advanced Features {#operating-dbos-in-production-with-conductor}
 
-For production deployments, DBOS offers two products alongside the open-source library: the DBOS Enterprise Extensions and DBOS Conductor.
+The open-source DBOS library is production-ready: it executes and recovers durable workflows on its own, with no other infrastructure besides Postgres.
+Alongside it, DBOS offers two products for operating durable workflows at scale: the DBOS Enterprise Extensions and DBOS Conductor.
 See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
 
 ### DBOS Enterprise Extensions
@@ -131,12 +134,11 @@ The [DBOS Enterprise Extensions](./explanations/transact-enterprise.md) are a pa
 - **External storage** ([**Python**](./python/tutorials/external-storage.md), [**TypeScript**](./typescript/tutorials/external-storage.md)): Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
 - **Workflow archiving** ([**Python**](./python/tutorials/workflow-archiving.md), [**TypeScript**](./typescript/tutorials/workflow-archiving.md)): Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3.
 
-In production, applications using the DBOS Enterprise Extensions connect to Conductor, whose API key also entitles them to the extensions.
+Applications using the DBOS Enterprise Extensions in production connect to Conductor, whose API key also entitles them to the extensions.
 
 ### DBOS Conductor
 
-When operating DBOS durable workflows in production, we strongly recommend connecting your application to [Conductor](./conductor/overview.md).
-Conductor is the control plane for your durable workflows, providing:
+[Conductor](./conductor/overview.md) is the control plane for your durable workflows, providing:
 
 - [**High availability**](./production/workflow-recovery.md): In a distributed environment with many executors running durable workflows, Conductor automatically detects when the execution of a durable workflow is interrupted (for example, if its executor is restarted, interrupted, or crashes) and recovers the workflow to another healthy executor.
 - [**Workflow and queue observability**](./conductor/workflow-management.md): Conductor provides dashboards of all active and past workflows and all queued tasks as well as real-time workflow visualization, scaling to billions of workflows.
@@ -147,7 +149,7 @@ Conductor is the control plane for your durable workflows, providing:
 
 ### Architecture
 
-Architecturally, a production DBOS deployment looks like this.
+Architecturally, a DBOS deployment with the Enterprise Extensions and Conductor looks like this.
 The DBOS Enterprise Extensions run inside your application processes, alongside the open-source DBOS library.
 Workflow state stays in your Postgres database, and large objects and workflow archives can optionally go to your own external storage, such as Amazon S3.
 Each application process connects to Conductor out-of-band:
