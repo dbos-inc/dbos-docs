@@ -267,6 +267,7 @@ import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
 import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
 import { PiQueueBold } from "react-icons/pi";
 import { HiOutlineSparkles } from "react-icons/hi";
+import { MdOutlineDashboard } from "react-icons/md";
 
 <section className="row list">
   <IndexCardLink
@@ -312,11 +313,18 @@ import { HiOutlineSparkles } from "react-icons/hi";
     icon={<RiCalendarScheduleLine color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="DBOS Enterprise Extensions"
+    label="Advanced Durable Execution Features"
     href="/explanations/transact-enterprise"
-    description="Sharding to 1M+ workflows per second, suspending workflows, auto-upgrade, external storage, and archiving"
+    description="DBOS Enterprise Extensions: sharding to 1M+ workflows per second, suspending workflows, auto-upgrade, external storage, and archiving"
     index="7"
     icon={<HiOutlineSparkles color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Workflow Control Plane"
+    href="/conductor/overview"
+    description="DBOS Conductor: distributed recovery, observability, workflow management, and alerting for your workflows in production"
+    index="8"
+    icon={<MdOutlineDashboard color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
 </section>
 
