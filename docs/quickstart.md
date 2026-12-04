@@ -118,12 +118,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production, DBOS offers two additions to the open-source library:
+For production deployments, DBOS offers two products alongside its open-source library:
 
-- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
 
-All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
+See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -304,12 +304,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production, DBOS offers two additions to the open-source library:
+For production deployments, DBOS offers two products alongside its open-source library:
 
-- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
 
-All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
+See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -476,12 +476,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production, DBOS offers two additions to the open-source library:
+For production deployments, DBOS offers two products alongside its open-source library:
 
-- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
 
-All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
+See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
@@ -650,12 +650,12 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-For production, DBOS offers two additions to the open-source library:
+For production deployments, DBOS offers two products alongside its open-source library:
 
-- [**DBOS Conductor**](./conductor/overview.md), the control plane for your durable workflows, providing distributed workflow recovery, observability, and management.
-- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md), advanced durable execution features such as sharding, suspending workflows, auto-upgrade, external storage, and workflow archiving.
+- [**DBOS Conductor**](./conductor/overview.md): Distributed workflow recovery, observability, and management.
+- [**DBOS Enterprise Extensions**](./explanations/transact-enterprise.md): Advanced durable execution features for scalability and resource efficiency.
 
-All [commercial DBOS plans](https://www.dbos.dev/dbos-pricing) include both.
+See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability by plan.
 
 To connect your app to Conductor, first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
 </article>
