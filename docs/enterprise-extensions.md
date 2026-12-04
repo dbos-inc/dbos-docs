@@ -5,7 +5,7 @@ title: DBOS Enterprise Extensions
 They are provided by a separate package licensed under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
 Which features you can use depends on your [DBOS plan](https://www.dbos.dev/dbos-pricing).
 
-:::info Enterprise Extensions vs. the DBOS Enterprise plan
+:::info Enterprise Extensions Availability
 DBOS Enterprise Extensions are available on all paid [DBOS plans](https://www.dbos.dev/dbos-pricing).
 Only sharding requires the Enterprise plan.
 :::
