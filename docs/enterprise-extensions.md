@@ -2,7 +2,7 @@
 title: DBOS Enterprise Extensions
 ---
 DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
-They are distributed as a separate package under the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license).
+They are distributed as a separate package under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
 
 :::info Enterprise Extensions Availability
 All features in DBOS Enterprise Extensions are included in every paid [DBOS plan](https://www.dbos.dev/dbos-pricing), except sharding, which requires the DBOS Enterprise plan.
@@ -156,9 +156,9 @@ DBOS Java checks entitlements from version 1.4 on.
 </TabItem>
 </Tabs>
 
-:::warning
-Using DBOS Enterprise Extensions without DBOS Conductor is permitted for development and testing only.
-To comply with the [DBOS Conductor Software License](https://www.dbos.dev/conductor-license), production applications using DBOS Enterprise Extensions must [connect to DBOS Conductor](./conductor/overview.md#connecting-to-conductor) (DBOS-hosted or self-hosted).
+:::note
+You can use DBOS Enterprise Extensions without DBOS Conductor for development and testing.
+For production use, the [Software License](https://www.dbos.dev/conductor-license) requires applications to [connect to DBOS Conductor](./conductor/overview.md#connecting-to-conductor).
 :::
 
 If you [self-host Conductor](./conductor/self-hosting/hosting-conductor.md), DBOS checks entitlements with the Conductor at your configured Conductor URL instead.
