@@ -461,7 +461,7 @@ To learn more, check out the [Vercel AI SDK integration guide](../integrations/v
 
 ## Using Coding Agents
 
-DBOS provides skills and prompts to help you use coding agents to add DBOS to your AI applications.
+DBOS provides agent skills to help you use coding agents to add DBOS to your AI applications.
 Learn more about them here:
 
 - [AI-assisted development in Python](../python/prompting.md)

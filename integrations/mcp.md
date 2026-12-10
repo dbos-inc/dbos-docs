@@ -4,7 +4,7 @@
 > This enables your LLM or agent to retrieve information on your applications' workflows and steps, for example to help you debug issues in development or production.
 > To use the server, your application should be connected to [Conductor](../conductor/overview.md).
 
-You may want to use the MCP server alongside a DBOS prompt or skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
+You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
 
 ## Setup
 
@@ -60,6 +60,9 @@ The DBOS MCP server provides the following tools:
 - `pause_schedule` - Pause a schedule, stopping it from triggering new workflows
 - `resume_schedule` - Resume a paused schedule
 - `trigger_schedule` - Manually trigger a schedule to run its workflow immediately
+
+#### Self-Hosted Conductor
+- `create_license_key` - Create a limited-time trial license key for a [self-hosted Conductor](../conductor/self-hosting/hosting-conductor.md), which you pass to Conductor as `DBOS_CONDUCTOR_LICENSE_KEY`. It needs only a login to your DBOS account, not a connected application.
 
 #### Authentication
 - `login` - Start login flow (returns URL to login page)

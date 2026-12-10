@@ -14,8 +14,8 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.4ce2962e.css">
-<script src="/assets/js/runtime~main.cdb62782.js" defer="defer"></script>
-<script src="/assets/js/main.9193519c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.9aafe268.js" defer="defer"></script>
+<script src="/assets/js/main.6125c3fa.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -81,7 +81,7 @@ Connecting to Conductor requires the <code>dev.dbos:transact-enterprise</code> a
 <p>An empty or whitespace-only key means no key, and surrounding whitespace, such as a trailing newline read from a secret file, is ignored.</p>
 <ul>
 <li class="">
-<p><strong><code>withConductorDomain(String domain)</code></strong>: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor. Like the key, an empty value means unset.</p>
+<p><strong><code>withConductorDomain(String domain)</code></strong>: The URL of a <a class="" href="/conductor/self-hosting/hosting-conductor">self-hosted Conductor</a> to connect to, such as <code>ws://localhost:8090/</code> locally or a <code>wss://</code> URL in production. Leave it unset to connect to DBOS-hosted Conductor. Like the key, an empty value means unset.</p>
 </li>
 <li class="">
 <p><strong><code>withTransactEnterpriseKey(String key)</code></strong>: A key that entitles this application to the <a class="" href="/enterprise-extensions">DBOS Enterprise Extensions</a> without connecting to Conductor. <strong>For development only</strong>: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with <code>withConductorKey</code>, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the <a href="https://console.dbos.dev" target="_blank" rel="noopener noreferrer" class="">DBOS Console</a>.

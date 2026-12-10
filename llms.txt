@@ -32,9 +32,9 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Workflow Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/workflow-management.md): Navigate to the workflows tab of your application's page on the DBOS Console to see a list of its workflows:
 - [dbosctl CLI Reference](https://docs.dbos.dev/conductor/reference/dbosctl.md): `dbosctl` is a command-line client for the [Conductor API](./conductor-api.md). It manages workflows, queues, schedules, applications, workspaces, ...
 - [Workflow Retention Policies](https://docs.dbos.dev/conductor/retention.md): If you are using [Conductor](./overview.md), you can configure workflow history retention policies for your application from the Retention Policy p...
-- [Deploying Conductor on Kubernetes](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor-with-kubernetes.md): :::info
-- [Self-Hosting Guide](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor.md): :::info
-- [Release Notes](https://docs.dbos.dev/conductor/self-hosting/release-notes.md): <head>
+- [Deploying Conductor on Kubernetes](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor-with-kubernetes.md): Deploy self-hosted DBOS Conductor and the DBOS Console on Kubernetes, covering the resources they need, authentication, the Ingress, and secrets su...
+- [Self-Hosting Guide](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor.md): Self-host DBOS Conductor and the DBOS Console. Try it locally with Docker Compose and a trial license key from dbosctl license-key create, connect ...
+- [Release Notes](https://docs.dbos.dev/conductor/self-hosting/release-notes.md): Release notes for the self-hosted DBOS Conductor image (dbosdev/conductor). Upgrading directly from any past version to any later version is always...
 - [Workflow Management](https://docs.dbos.dev/conductor/workflow-management.md): :::info
 - [DBOS Enterprise Extensions](https://docs.dbos.dev/enterprise-extensions.md): DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
 - [DBOS Examples](https://docs.dbos.dev/examples.md): Example applications built with DBOS
@@ -49,7 +49,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Fault-Tolerant Checkout](https://docs.dbos.dev/golang/examples/widget-store.md): :::info
 - [Add DBOS To Your App](https://docs.dbos.dev/golang/integrating-dbos.md): This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-golang) library to your existing applicat...
 - [Learn DBOS Go](https://docs.dbos.dev/golang/programming-guide.md): This guide shows you how to use DBOS to build Go apps that are **resilient to any failure**.
-- [AI Model Prompting](https://docs.dbos.dev/golang/prompting.md): You may want assistance from an AI model in building a DBOS application.
+- [AI-Assisted Development](https://docs.dbos.dev/golang/prompting.md): If you're using an AI coding agent to build a DBOS application, install the DBOS agent skills so it has the latest information on DBOS.
 - [DBOS CLI](https://docs.dbos.dev/golang/reference/cli.md): <RedirectToGitHub url="https://pkg.go.dev/github.com/dbos-inc/dbos-transact-golang/cmd/dbos" />
 - [Configuration](https://docs.dbos.dev/golang/reference/configuration.md): To configure DBOS, pass a `Config` object to [`NewContext`](./dbos-context.md#newcontext).
 - [Datasources](https://docs.dbos.dev/golang/reference/datasources.md): A datasource is a handle to a database **you** own, over which DBOS can run durable transactions.
@@ -91,7 +91,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Fault-Tolerant Checkout](https://docs.dbos.dev/java/examples/widget-store.md): :::info
 - [Add DBOS To Your App](https://docs.dbos.dev/java/integrating-dbos.md): This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-java) library to your existing applicatio...
 - [Learn DBOS Java](https://docs.dbos.dev/java/programming-guide.md): This guide shows you how to use DBOS to build Java apps that are **resilient to any failure**.
-- [AI-Assisted Development](https://docs.dbos.dev/java/prompting.md): If you're using an AI coding agent to build a DBOS application, make sure it has the latest information on DBOS by either:
+- [AI-Assisted Development](https://docs.dbos.dev/java/prompting.md): If you're using an AI coding agent to build a DBOS application, install the DBOS agent skills so it has the latest information on DBOS.
 - [DBOS Client](https://docs.dbos.dev/java/reference/client.md): `DBOSClient` provides a programmatic way to interact with your DBOS application from external code.
 - [Kotlin Extensions](https://docs.dbos.dev/java/reference/kotlin.md): DBOS ships Kotlin extension functions on the `DBOS` class in the `dev.dbos.transact` package.
 - [DBOS Lifecycle](https://docs.dbos.dev/java/reference/lifecycle.md): You create a `DBOS` instance exactly once in a program's lifetime, register your workflows, then launch it.
@@ -129,7 +129,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Fault-Tolerant Checkout](https://docs.dbos.dev/python/examples/widget-store.md): :::info
 - [Add DBOS To Your App](https://docs.dbos.dev/python/integrating-dbos.md): This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-py) library to your existing application ...
 - [Learn DBOS Python](https://docs.dbos.dev/python/programming-guide.md): This guide shows you how to use DBOS to build Python apps that are **resilient to any failure**.
-- [AI-Assisted Development](https://docs.dbos.dev/python/prompting.md): If you're using an AI coding agent to build a DBOS application, make sure it has the latest information on DBOS by either:
+- [AI-Assisted Development](https://docs.dbos.dev/python/prompting.md): If you're using an AI coding agent to build a DBOS application, install the DBOS agent skills so it has the latest information on DBOS.
 - [DBOS CLI](https://docs.dbos.dev/python/reference/cli.md): These commands all require the URL of your DBOS system database.
 - [DBOS Client](https://docs.dbos.dev/python/reference/client.md): `DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
 - [Configuration](https://docs.dbos.dev/python/reference/configuration.md): To configure DBOS, pass a `DBOSConfig` object to its constructor.
@@ -159,7 +159,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Get Started with DBOS](https://docs.dbos.dev/quickstart.md): DBOS is a library for building reliable programs.
 - [Add DBOS To Your App](https://docs.dbos.dev/rust/integrating-dbos.md): :::caution Pre-production release
 - [Learn DBOS Rust](https://docs.dbos.dev/rust/programming-guide.md): :::caution Pre-production release
-- [AI-Assisted Development](https://docs.dbos.dev/rust/prompting.md): If you're using an AI coding agent to build a DBOS application, make sure it has the latest information on DBOS for Rust by either:
+- [AI-Assisted Development](https://docs.dbos.dev/rust/prompting.md): If you're using an AI coding agent to build a DBOS application, install the DBOS agent skills so it has the latest information on DBOS for Rust.
 - [DBOS Client](https://docs.dbos.dev/rust/reference/client.md): A [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) connects to a DBOS application's system database from outside the application: an...
 - [Configuration](https://docs.dbos.dev/rust/reference/configuration.md): A DBOS application is configured with a [`Config`](https://docs.rs/dbos/latest/dbos/struct.Config.html), and a client with a [`ClientConfig`](https...
 - [Cargo Features](https://docs.dbos.dev/rust/reference/features.md): The [`dbos`](https://crates.io/crates/dbos) crate's Cargo features:
@@ -183,7 +183,7 @@ This file contains links to documentation sections following the llmstxt.org sta
 - [Queue Worker](https://docs.dbos.dev/typescript/examples/queue-worker.md): :::info
 - [Add DBOS To Your App](https://docs.dbos.dev/typescript/integrating-dbos.md): This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-ts) library to your existing application ...
 - [Learn DBOS TypeScript](https://docs.dbos.dev/typescript/programming-guide.md): This guide shows you how to use DBOS to build TypeScript apps that are **resilient to any failure**.
-- [AI-Assisted Development](https://docs.dbos.dev/typescript/prompting.md): If you're using an AI coding agent to build a DBOS application, make sure it has the latest information on DBOS by either:
+- [AI-Assisted Development](https://docs.dbos.dev/typescript/prompting.md): If you're using an AI coding agent to build a DBOS application, install the DBOS agent skills so it has the latest information on DBOS.
 - [DBOS CLI](https://docs.dbos.dev/typescript/reference/cli.md): These commands all require the URL of your DBOS system database.
 - [DBOS Client](https://docs.dbos.dev/typescript/reference/client.md): `DBOSClient` provides a programmatic way to interact with your DBOS application from external code.
 - [Configuration](https://docs.dbos.dev/typescript/reference/configuration.md): To configure DBOS, pass in a configuration with `DBOS.setConfig` before you call `DBOS.launch`.

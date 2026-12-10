@@ -1136,7 +1136,7 @@ Temporal does not have comparable queueing or flow control abstractions, making 
 ## Automating Temporal -> DBOS Migration
 
 With coding agents, you can largely automate a migration from Temporal to DBOS.
-To do this, we recommend using DBOS skills and prompts to give your coding agent access to the latest information on DBOS:
+To do this, we recommend using the DBOS agent skills to give your coding agent access to the latest information on DBOS:
 
 - [AI-assisted development in Python](../python/prompting.md)
 - [AI-assisted development in TypeScript](../typescript/prompting.md)

@@ -1,8 +1,10 @@
 # Self-Hosting Guide
 
-> :::info
-> Self-hosted Conductor is released under a [proprietary license](https://www.dbos.dev/conductor-license) and requires a [license key](#licensing).
-> :::
+> Self-host DBOS Conductor and the DBOS Console. Try it locally with Docker Compose and a trial license key from dbosctl license-key create, connect your applications, and deploy to production with a production license key from DBOS.
+
+:::info
+Self-hosted Conductor is released under a [proprietary license](https://www.dbos.dev/conductor-license) and requires a [license key](#licensing).
+:::
 
 You can self-host Conductor and the DBOS Console on any infrastructure that runs containers.
 This guide covers what a self-hosted deployment consists of and what it needs in production, independent of where you run it.
@@ -25,30 +27,50 @@ In addition to the Console, you can use [Conductor's API](../reference/conductor
 ## Trying It Locally with Docker Compose
 
 For development and trial purposes, you can self-host Conductor and the DBOS Console on your development machine using Docker Compose.
-To do this, you need a development license key, which can be obtained from the DBOS Console [here](https://console.dbos.dev/settings/license-key).
-See [licensing](#licensing) for more information.
-You should export this license key as an environment variable:
+
+First, get a trial license key.
+With [`dbosctl`](../reference/dbosctl.md), log in to your DBOS account and create a key, exporting it as an environment variable:
 
 ```shell
-export DBOS_CONDUCTOR_LICENSE_KEY=<my-key>
+dbosctl config set dbos --managed
+dbosctl login --profile dbos
+export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
 ```
 
-You can trial self-hosted Conductor with this `docker-compose.yml`:
+You can also create a key from the [DBOS Console](https://console.dbos.dev/settings/license-key) and export it yourself.
+See [licensing](#licensing) for more information.
 
+Then, download our Docker Compose file and start Conductor, the DBOS Console, and a Postgres database for Conductor:
+
+```shell
+curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
+docker compose up -d --wait
+```
+
+{/* Keep this copy identical to static/conductor/docker-compose.yml, which the command above downloads. */}
 <details>
 <summary>docker-compose.yml</summary>
 
 ```yml title="docker-compose.yml"
-# Docker Compose configuration for self-hosting DBOS Conductor and the DBOS Console.
-# This configuration is for development purposes only.
-# Commercial or production use of DBOS Conductor or the DBOS Console requires a paid license key.
+# Self-hosted DBOS Conductor and DBOS Console, for development and trials.
+# Commercial or production use requires a paid license key; see
+# https://docs.dbos.dev/conductor/self-hosting/hosting-conductor
+#
+# Start it with a license key in the environment:
+#   export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
+#   docker compose up -d --wait
+#
+# DBOS Console: http://localhost
+# Conductor:    ws://localhost:8090/ (for your apps), http://localhost:8090 (for dbosctl)
+name: dbos-conductor
+
 services:
   # ============================================
   # Postgres
   # ============================================
   postgres:
     image: postgres:16
-    container_name: dbos-postgres
+    container_name: dbos-conductor-postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${PGPASSWORD:-dbos}
@@ -70,11 +92,9 @@ services:
     container_name: dbos-conductor
     environment:
       DBOS__CONDUCTOR_DB_URL: postgresql://postgres:${PGPASSWORD:-dbos}@postgres:5432/dbos_conductor?sslmode=disable
+      DBOS_CONDUCTOR_LICENSE_KEY: ${DBOS_CONDUCTOR_LICENSE_KEY:?set DBOS_CONDUCTOR_LICENSE_KEY to your license key, for example with dbosctl license-key create --profile dbos}
 
-      # License Key (required)
-      DBOS_CONDUCTOR_LICENSE_KEY:  ${DBOS_CONDUCTOR_LICENSE_KEY}
-
-      # OAuth configuration
+      # OAuth configuration (uncomment and configure to enable authentication)
       # DBOS_OAUTH_ENABLED: "true"
       # DBOS_OAUTH_ISSUER: "https://your-oauth-provider.com/"
       # DBOS_OAUTH_AUDIENCE: "your-api-audience"
@@ -144,8 +164,7 @@ volumes:
 
 </details>
 
-Start Conductor and the DBOS Console with `docker compose up`.
-After all containers have launched, navigate to http://localhost to view the self-hosted console.
+Once all containers are healthy, navigate to http://localhost to view the self-hosted console.
 
 ## Connecting Applications
 
@@ -220,7 +239,7 @@ DBOSConfig config = DBOSConfig.defaults("dbos-java-starter")
 
 ## Licensing
 
-For development, testing, or evaluation purposes, you can obtain a trial Conductor key from the [DBOS Console](https://console.dbos.dev/settings/license-key). A license agreement is required for production use. To obtain a production license, please [contact sales](https://www.dbos.dev/contact).
+For development, testing, or evaluation purposes, you can obtain a trial Conductor key with [`dbosctl license-key create`](../reference/dbosctl.md#dbosctl-license-key-create) or from the [DBOS Console](https://console.dbos.dev/settings/license-key). A license agreement is required for production use. To obtain a production license, please [contact sales](https://www.dbos.dev/contact).
 
 You can provide your key to Conductor using the `DBOS_CONDUCTOR_LICENSE_KEY` environment variable.
 

@@ -1,9 +1,11 @@
 # Deploying Conductor on Kubernetes
 
-> :::info
-> Self-hosted Conductor is released under a [proprietary license](https://www.dbos.dev/conductor-license).
-> Self-hosting Conductor for commercial or production use requires a [license key](./hosting-conductor.md#licensing).
-> :::
+> Deploy self-hosted DBOS Conductor and the DBOS Console on Kubernetes, covering the resources they need, authentication, the Ingress, and secrets such as the license key, with a full walkthrough on AWS EKS.
+
+:::info
+Self-hosted Conductor is released under a [proprietary license](https://www.dbos.dev/conductor-license).
+Self-hosting Conductor for commercial or production use requires a [license key](./hosting-conductor.md#licensing).
+:::
 
 ## Overview
 
