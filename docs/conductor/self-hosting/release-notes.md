@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: Release Notes
+description: Release notes for the self-hosted DBOS Conductor image (dbosdev/conductor). Upgrading directly from any past version to any later version is always safe.
 ---
 
 <head>
