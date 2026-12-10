@@ -4,6 +4,7 @@ hide_table_of_contents: true
 ---
 
 import InstallNode from '@site/docs/partials/_install_node.mdx';
+import ConductorSelfHostSetup from '@site/docs/partials/_conductor_self_host_setup.mdx';
 
 # Get Started with DBOS
 
@@ -118,14 +119,9 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
-</article>
+You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
-Then, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
+First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
 </article>
 
@@ -135,28 +131,36 @@ curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh |
 ```
 </article>
 
+</section>
+
+<Tabs groupId="conductor-hosting" queryString="conductor">
+<TabItem value="dbos-hosted" label="DBOS-hosted">
+
+<section className="row list">
+
 <article className="col col--6">
-Next, configure a `dbosctl` profile and log in.
+Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
+dbosctl config use dbos
 dbosctl login
 ```
 </article>
 
 <article className="col col--6">
-Then, register your application with Conductor and create an API key.
+Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
-The key's secret is printed once and cannot be retrieved afterwards, so copy it now.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl app register dbos-app-starter
-dbosctl api-key create dbos-app-starter-key
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-app-starter-key)
 ```
 </article>
 
@@ -171,12 +175,11 @@ pip install "dbos[enterprise]"
 </article>
 
 <article className="col col--6">
-Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
+Finally, restart your app from this terminal to connect it to Conductor.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_KEY=<your-api-key>
 python3 main.py
 ```
 </article>
@@ -189,6 +192,85 @@ You can view and manage its workflows from the [DBOS Console](https://console.db
 <article className="col col--6">
 <img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
 </article>
+
+</section>
+
+</TabItem>
+<TabItem value="self-hosted" label="Self-hosted">
+
+<section className="row list">
+
+<ConductorSelfHostSetup />
+
+<article className="col col--6">
+Register your app with Conductor and create an API key for it.
+The name you register must match your app's name in its DBOS configuration.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
+</article>
+
+<article className="col col--6">
+```bash
+dbosctl app register dbos-app-starter
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-app-starter-key)
+```
+</article>
+
+<article className="col col--6">
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+```bash
+pip install "dbos[enterprise]"
+```
+</article>
+
+<article className="col col--6">
+Then, point your app at your Conductor: add a `conductor_url` setting to its DBOS configuration in `main.py`.
+</article>
+
+<article className="col col--6">
+```python title="main.py"
+config: DBOSConfig = {
+    "name": "dbos-app-starter",
+    "system_database_url": os.environ.get("DBOS_SYSTEM_DATABASE_URL"),
+    "application_version": "0.1.0",
+    "conductor_key": os.environ.get("DBOS_CONDUCTOR_KEY"),
+    # highlight-next-line
+    "conductor_url": os.environ.get("DBOS_CONDUCTOR_URL"),
+}
+```
+</article>
+
+<article className="col col--6">
+Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+</article>
+
+<article className="col col--6">
+```bash
+export DBOS_CONDUCTOR_URL=ws://localhost:8090/
+python3 main.py
+```
+</article>
+
+<article className="col col--6">
+Your app is now connected to your self-hosted Conductor!
+You can view and manage its workflows from your DBOS Console at http://localhost.
+
+This setup is for development and trials.
+To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
+</article>
+
+<article className="col col--6">
+<img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
+</article>
+
+</section>
+
+</TabItem>
+</Tabs>
+
+<section className="row list">
 
 <article className="col col--6">
 Next:
@@ -299,14 +381,9 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
-</article>
+You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
-Then, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
+First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
 </article>
 
@@ -316,28 +393,36 @@ curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh |
 ```
 </article>
 
+</section>
+
+<Tabs groupId="conductor-hosting" queryString="conductor">
+<TabItem value="dbos-hosted" label="DBOS-hosted">
+
+<section className="row list">
+
 <article className="col col--6">
-Next, configure a `dbosctl` profile and log in.
+Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
+dbosctl config use dbos
 dbosctl login
 ```
 </article>
 
 <article className="col col--6">
-Then, register your application with Conductor and create an API key.
+Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
-The key's secret is printed once and cannot be retrieved afterwards, so copy it now.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl app register dbos-node-starter
-dbosctl api-key create dbos-node-starter-key
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-node-starter-key)
 ```
 </article>
 
@@ -352,12 +437,11 @@ npm install @dbos-inc/dbos-enterprise
 </article>
 
 <article className="col col--6">
-Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
+Finally, restart your app from this terminal to connect it to Conductor.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_KEY=<your-api-key>
 npm run start
 ```
 </article>
@@ -370,6 +454,83 @@ You can view and manage its workflows from the [DBOS Console](https://console.db
 <article className="col col--6">
 <img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
 </article>
+
+</section>
+
+</TabItem>
+<TabItem value="self-hosted" label="Self-hosted">
+
+<section className="row list">
+
+<ConductorSelfHostSetup />
+
+<article className="col col--6">
+Register your app with Conductor and create an API key for it.
+The name you register must match your app's name in its DBOS configuration.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
+</article>
+
+<article className="col col--6">
+```bash
+dbosctl app register dbos-node-starter
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-node-starter-key)
+```
+</article>
+
+<article className="col col--6">
+Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+```bash
+npm install @dbos-inc/dbos-enterprise
+```
+</article>
+
+<article className="col col--6">
+Then, point your app at your Conductor: add a `conductorURL` option to its `DBOS.launch` call in `src/main.ts`.
+</article>
+
+<article className="col col--6">
+```typescript title="src/main.ts"
+await DBOS.launch({
+  conductorKey: process.env.DBOS_CONDUCTOR_KEY,
+  // highlight-next-line
+  conductorURL: process.env.DBOS_CONDUCTOR_URL,
+});
+```
+</article>
+
+<article className="col col--6">
+Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+</article>
+
+<article className="col col--6">
+```bash
+export DBOS_CONDUCTOR_URL=ws://localhost:8090/
+npm run build
+npm run start
+```
+</article>
+
+<article className="col col--6">
+Your app is now connected to your self-hosted Conductor!
+You can view and manage its workflows from your DBOS Console at http://localhost.
+
+This setup is for development and trials.
+To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
+</article>
+
+<article className="col col--6">
+<img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
+</article>
+
+</section>
+
+</TabItem>
+</Tabs>
+
+<section className="row list">
 
 <article className="col col--6">
 Next:
@@ -466,14 +627,9 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
-</article>
+You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
-Then, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
+First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
 </article>
 
@@ -483,28 +639,36 @@ curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh |
 ```
 </article>
 
+</section>
+
+<Tabs groupId="conductor-hosting" queryString="conductor">
+<TabItem value="dbos-hosted" label="DBOS-hosted">
+
+<section className="row list">
+
 <article className="col col--6">
-Next, configure a `dbosctl` profile and log in.
+Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
+dbosctl config use dbos
 dbosctl login
 ```
 </article>
 
 <article className="col col--6">
-Then, register your application with Conductor and create an API key.
+Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
-The key's secret is printed once and cannot be retrieved afterwards, so copy it now.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl app register dbos-go-starter
-dbosctl api-key create dbos-go-starter-key
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-go-starter-key)
 ```
 </article>
 
@@ -516,12 +680,11 @@ The starter app already imports the [DBOS Enterprise Extensions](./enterprise-ex
 </article>
 
 <article className="col col--6">
-Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
+Finally, restart your app from this terminal to connect it to Conductor.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_KEY=<your-api-key>
 go run main.go
 ```
 </article>
@@ -534,6 +697,82 @@ You can view and manage its workflows from the [DBOS Console](https://console.db
 <article className="col col--6">
 <img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
 </article>
+
+</section>
+
+</TabItem>
+<TabItem value="self-hosted" label="Self-hosted">
+
+<section className="row list">
+
+<ConductorSelfHostSetup />
+
+<article className="col col--6">
+Register your app with Conductor and create an API key for it.
+The name you register must match your app's name in its DBOS configuration.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
+</article>
+
+<article className="col col--6">
+```bash
+dbosctl app register dbos-go-starter
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-go-starter-key)
+```
+</article>
+
+<article className="col col--6">
+The starter app already imports the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+</article>
+
+<article className="col col--6">
+Then, point your app at your Conductor: add a `ConductorURL` field to its DBOS configuration in `main.go`.
+</article>
+
+<article className="col col--6">
+```go title="main.go"
+dbosCtx, err = dbos.NewContext(context.Background(), dbos.Config{
+    DatabaseURL:        os.Getenv("DBOS_SYSTEM_DATABASE_URL"),
+    AppName:            "dbos-go-starter",
+    ApplicationVersion: "0.1.0",
+    ConductorAPIKey:    os.Getenv("DBOS_CONDUCTOR_KEY"),
+    // highlight-next-line
+    ConductorURL:       os.Getenv("DBOS_CONDUCTOR_URL"),
+})
+```
+</article>
+
+<article className="col col--6">
+Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+</article>
+
+<article className="col col--6">
+```bash
+export DBOS_CONDUCTOR_URL=ws://localhost:8090/
+go run main.go
+```
+</article>
+
+<article className="col col--6">
+Your app is now connected to your self-hosted Conductor!
+You can view and manage its workflows from your DBOS Console at http://localhost.
+
+This setup is for development and trials.
+To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
+</article>
+
+<article className="col col--6">
+<img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
+</article>
+
+</section>
+
+</TabItem>
+</Tabs>
+
+<section className="row list">
 
 <article className="col col--6">
 Next:
@@ -635,14 +874,9 @@ Congratulations, you've run your first durable workflow with DBOS!
 <section className="row list">
 
 <article className="col col--6">
-To connect your app to [DBOS Conductor](./conductor/overview.md), first sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect).
-</article>
+You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
-Then, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
+First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
 </article>
 
@@ -652,28 +886,36 @@ curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh |
 ```
 </article>
 
+</section>
+
+<Tabs groupId="conductor-hosting" queryString="conductor">
+<TabItem value="dbos-hosted" label="DBOS-hosted">
+
+<section className="row list">
+
 <article className="col col--6">
-Next, configure a `dbosctl` profile and log in.
+Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
+dbosctl config use dbos
 dbosctl login
 ```
 </article>
 
 <article className="col col--6">
-Then, register your application with Conductor and create an API key.
+Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
-The key's secret is printed once and cannot be retrieved afterwards, so copy it now.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
 </article>
 
 <article className="col col--6">
 ```bash
 dbosctl app register dbos-starter-java
-dbosctl api-key create dbos-starter-java-key
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-starter-java-key)
 ```
 </article>
 
@@ -685,12 +927,11 @@ The starter app already depends on the [DBOS Enterprise Extensions](./enterprise
 </article>
 
 <article className="col col--6">
-Finally, provide your API key to your app through the `DBOS_CONDUCTOR_KEY` environment variable, then restart it to connect it to Conductor.
+Finally, restart your app from this terminal to connect it to Conductor.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_KEY=<your-api-key>
 ./gradlew run
 ```
 </article>
@@ -703,6 +944,82 @@ You can view and manage its workflows from the [DBOS Console](https://console.db
 <article className="col col--6">
 <img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
 </article>
+
+</section>
+
+</TabItem>
+<TabItem value="self-hosted" label="Self-hosted">
+
+<section className="row list">
+
+<ConductorSelfHostSetup />
+
+<article className="col col--6">
+Register your app with Conductor and create an API key for it.
+The name you register must match your app's name in its DBOS configuration.
+The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
+</article>
+
+<article className="col col--6">
+```bash
+dbosctl app register dbos-starter-java
+export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-starter-java-key)
+```
+</article>
+
+<article className="col col--6">
+The starter app already depends on the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
+</article>
+
+<article className="col col--6">
+</article>
+
+<article className="col col--6">
+Then, point your app at your Conductor: add `withConductorDomain` to its DBOS configuration in `app/src/main/java/org/example/App.java`.
+</article>
+
+<article className="col col--6">
+```java title="app/src/main/java/org/example/App.java"
+DBOSConfig.defaults("dbos-starter-java")
+    .withDatabaseUrl(dbUrl)
+    .withDbUser(dbUser)
+    .withDbPassword(dbPassword)
+    .withConductorKey(System.getenv("DBOS_CONDUCTOR_KEY"))
+    // highlight-next-line
+    .withConductorDomain(System.getenv("DBOS_CONDUCTOR_URL"))
+    .withAppVersion("0.2.0");
+```
+</article>
+
+<article className="col col--6">
+Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+</article>
+
+<article className="col col--6">
+```bash
+export DBOS_CONDUCTOR_URL=ws://localhost:8090/
+./gradlew run
+```
+</article>
+
+<article className="col col--6">
+Your app is now connected to your self-hosted Conductor!
+You can view and manage its workflows from your DBOS Console at http://localhost.
+
+This setup is for development and trials.
+To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
+</article>
+
+<article className="col col--6">
+<img src={require('@site/static/img/workflow-management/workflow-steps.png').default} alt="Conductor Workflow Steps" width="800" className="custom-img"/>
+</article>
+
+</section>
+
+</TabItem>
+</Tabs>
+
+<section className="row list">
 
 <article className="col col--6">
 Next:

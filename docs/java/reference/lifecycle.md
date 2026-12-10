@@ -67,7 +67,7 @@ Connecting to Conductor requires the `dev.dbos:transact-enterprise` artifact on 
 
 An empty or whitespace-only key means no key, and surrounding whitespace, such as a trailing newline read from a secret file, is ignored.
 
-- **`withConductorDomain(String domain)`**: The domain of the DBOS Conductor instance to connect to. Only needed when using a self-hosted Conductor. Like the key, an empty value means unset.
+- **`withConductorDomain(String domain)`**: The URL of a [self-hosted Conductor](../../conductor/self-hosting/hosting-conductor.md) to connect to, such as `ws://localhost:8090/` locally or a `wss://` URL in production. Leave it unset to connect to DBOS-hosted Conductor. Like the key, an empty value means unset.
 
 - **`withTransactEnterpriseKey(String key)`**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor with `withConductorKey`, whose key also serves as the DBOS Enterprise Extensions key. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 Before loading a DBOS Enterprise Extensions feature, such as suspend mode, `dbos.launch()` checks with Conductor that your organization is entitled to it, using this key or else the Conductor key, and throws `IllegalStateException` if it isn't. If DBOS's hosted Conductor can't be reached, DBOS logs a warning and launches; a self-hosted Conductor that can't be reached fails the launch.

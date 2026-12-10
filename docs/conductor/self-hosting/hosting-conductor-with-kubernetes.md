@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: Deploying Conductor on Kubernetes
+description: Deploy self-hosted DBOS Conductor and the DBOS Console on Kubernetes, covering the resources they need, authentication, the Ingress, and secrets such as the license key, with a full walkthrough on AWS EKS.
 ---
 
 :::info

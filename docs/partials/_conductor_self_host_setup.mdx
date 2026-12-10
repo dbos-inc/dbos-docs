@@ -1,0 +1,36 @@
+<article className="col col--6">
+Self-hosted Conductor needs a license key.
+To get a trial key, sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then log in with `dbosctl` and create the key.
+`dbosctl login` prints a URL and a code for you to approve in your browser.
+</article>
+
+<article className="col col--6">
+```bash
+dbosctl config set dbos --managed
+dbosctl login --profile dbos
+export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
+```
+</article>
+
+<article className="col col--6">
+Next, start Conductor and the DBOS Console with Docker.
+This downloads a Docker Compose file that runs Conductor, the Console, and a Postgres database for Conductor's own data, and waits until they are ready.
+</article>
+
+<article className="col col--6">
+```bash
+curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
+docker compose up -d --wait
+```
+</article>
+
+<article className="col col--6">
+Then, point `dbosctl` at your Conductor.
+</article>
+
+<article className="col col--6">
+```bash
+dbosctl config set local --url http://localhost:8090
+dbosctl config use local
+```
+</article>
