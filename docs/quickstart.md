@@ -237,18 +237,17 @@ config: DBOSConfig = {
     "application_version": "0.1.0",
     "conductor_key": os.environ.get("DBOS_CONDUCTOR_KEY"),
     # highlight-next-line
-    "conductor_url": os.environ.get("DBOS_CONDUCTOR_URL"),
+    "conductor_url": "ws://localhost:8090/",
 }
 ```
 </article>
 
 <article className="col col--6">
-Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+Finally, restart your app from this terminal, so it picks up the key you exported.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_URL=ws://localhost:8090/
 python3 main.py
 ```
 </article>
@@ -496,18 +495,17 @@ Then, point your app at your Conductor: add a `conductorURL` option to its `DBOS
 await DBOS.launch({
   conductorKey: process.env.DBOS_CONDUCTOR_KEY,
   // highlight-next-line
-  conductorURL: process.env.DBOS_CONDUCTOR_URL,
+  conductorURL: "ws://localhost:8090/",
 });
 ```
 </article>
 
 <article className="col col--6">
-Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+Finally, restart your app from this terminal, so it picks up the key you exported.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_URL=ws://localhost:8090/
 npm run build
 npm run start
 ```
@@ -739,18 +737,17 @@ dbosCtx, err = dbos.NewContext(context.Background(), dbos.Config{
     ApplicationVersion: "0.1.0",
     ConductorAPIKey:    os.Getenv("DBOS_CONDUCTOR_KEY"),
     // highlight-next-line
-    ConductorURL:       os.Getenv("DBOS_CONDUCTOR_URL"),
+    ConductorURL:       "ws://localhost:8090/",
 })
 ```
 </article>
 
 <article className="col col--6">
-Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+Finally, restart your app from this terminal, so it picks up the key you exported.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_URL=ws://localhost:8090/
 go run main.go
 ```
 </article>
@@ -986,18 +983,17 @@ DBOSConfig.defaults("dbos-starter-java")
     .withDbPassword(dbPassword)
     .withConductorKey(System.getenv("DBOS_CONDUCTOR_KEY"))
     // highlight-next-line
-    .withConductorDomain(System.getenv("DBOS_CONDUCTOR_URL"))
+    .withConductorDomain("ws://localhost:8090/")
     .withAppVersion("0.2.0");
 ```
 </article>
 
 <article className="col col--6">
-Finally, set the Conductor URL and restart your app from this terminal, so it picks up the key and URL you exported.
+Finally, restart your app from this terminal, so it picks up the key you exported.
 </article>
 
 <article className="col col--6">
 ```bash
-export DBOS_CONDUCTOR_URL=ws://localhost:8090/
 ./gradlew run
 ```
 </article>
