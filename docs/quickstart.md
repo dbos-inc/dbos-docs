@@ -15,7 +15,7 @@ This guide shows you how to install and run it on your computer.
 <LargeTabItem value="python" label="Python">
 
 :::tip
-To teach your AI coding assistant to build with DBOS, try out [skills](./python/prompting.md) and [MCP](./integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./python/prompting.md) and [MCP server](./integrations/mcp.md).
 :::
 
 <section className="row list">
@@ -287,7 +287,7 @@ Next:
 <LargeTabItem value="typescript" label="TypeScript">
 
 :::tip
-To teach your AI coding assistant to build with DBOS, try out [skills](./typescript/prompting.md) and [MCP](./integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./typescript/prompting.md) and [MCP server](./integrations/mcp.md).
 :::
 
 <section className="row list">
@@ -546,7 +546,7 @@ Next:
 <LargeTabItem value="golang" label="Go">
 
 :::tip
-To teach your AI coding assistant to build with DBOS, try out [skills](./golang/prompting.md) and [MCP](./integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./golang/prompting.md) and [MCP server](./integrations/mcp.md).
 :::
 
 #### 1. Download an Application
@@ -787,7 +787,7 @@ Next:
 <LargeTabItem value="java" label="Java">
 
 :::tip
-To teach your AI coding assistant to build with DBOS, try out [skills](./java/prompting.md) and [MCP](./integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./java/prompting.md) and [MCP server](./integrations/mcp.md).
 :::
 
 #### 1. Download an Application
@@ -1036,7 +1036,7 @@ Its API may still change in breaking ways between releases.
 :::
 
 :::tip
-To teach your AI coding assistant to build with DBOS, try out [skills](./rust/prompting.md).
+Connect your AI agent to DBOS [skills](./rust/prompting.md).
 :::
 
 #### 1. Download an Application
