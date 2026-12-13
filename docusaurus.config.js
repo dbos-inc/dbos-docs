@@ -77,6 +77,8 @@ const config = {
         pathTransformation: { ignorePaths: ['docs'] },
         // Drop MDX import lines (code samples are left alone).
         excludeImports: true,
+        // Point images at their URLs in the built site, not at source paths.
+        rewriteImageUrls: true,
         // Keep these tags so scripts/postprocess-markdown.mjs can turn them into Markdown;
         // otherwise the plugin drops them along with their props (labels, links).
         preserveComponents: ['LargeTabItem', 'IndexCardLink', 'NarrowCardLink', 'CardLink', 'IndexCardLarge'],

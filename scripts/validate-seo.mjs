@@ -123,6 +123,9 @@ for (const p of contentPages) {
     /^import\s.+\sfrom\s['"].+$|<\/?(?:IndexCardLink|NarrowCardLink|CardLink|IndexCardLarge|LargeTabItem|LargeTabs)\b|<\/?(?:section|article)\b/m,
   );
   if (leaked) fail('markdown', `${md} contains unconverted MDX: ${leaked[0].slice(0, 60)}`);
+  for (const m of prose.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
+    if (!/^https?:\/\//.test(m[1])) warn('markdown-image', `${md} has an image without a URL: ${m[1]}`);
+  }
   const head = mdText.slice(0, 200).trimStart().toLowerCase();
   if (head.startsWith('<!doctype') || head.startsWith('<html')) {
     fail('markdown', `${md} contains HTML, not Markdown`);
