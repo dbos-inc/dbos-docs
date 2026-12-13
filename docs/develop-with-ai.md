@@ -13,7 +13,7 @@ This page shows you how to give your coding agent up-to-date knowledge of DBOS, 
 
 :::info
 This page is about using AI coding agents to **develop** DBOS applications.
-If you want to make your own AI agents reliable with DBOS, see [Build Durable AI Agents](#build-durable-ai-agents).
+If you want to make your own AI agents reliable with DBOS, see the [AI Quickstart](./ai/ai-quickstart.md).
 :::
 
 ## Install DBOS Agent Skills
@@ -104,9 +104,4 @@ To give your agent DBOS context without installing skills, paste the `llms.txt` 
 ## Build Durable AI Agents
 
 If you're building your own AI agents, DBOS makes them reliable, observable, and resilient to failures.
-Durable workflows let agents resume after crashes from the last completed step, run many tasks in parallel, wait for human input, and stream results to clients.
-
-To learn more, see:
-
-- [AI Quickstart](./ai/ai-quickstart.md)
-- [Integrations](./integrations/openai-agents.md) with agent frameworks such as the OpenAI Agents SDK, Pydantic AI, LlamaIndex, Google ADK, and the Vercel AI SDK
+To learn more, see the [AI Quickstart](./ai/ai-quickstart.md).
