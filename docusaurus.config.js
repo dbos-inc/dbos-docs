@@ -75,7 +75,11 @@ const config = {
         generateMarkdownFiles: true,
         includeBlog: false,
         pathTransformation: { ignorePaths: ['docs'] },
-        preserveComponents: ['LargeTabItem'],
+        // Drop MDX import lines (code samples are left alone).
+        excludeImports: true,
+        // Keep these tags so scripts/postprocess-markdown.mjs can turn them into Markdown;
+        // otherwise the plugin drops them along with their props (labels, links).
+        preserveComponents: ['LargeTabItem', 'IndexCardLink', 'NarrowCardLink', 'CardLink', 'IndexCardLarge'],
       },
     ],
     require.resolve('./src/plugins/llms-index'),

@@ -115,8 +115,14 @@ for (const p of contentPages) {
   }
   const mdText = fs.readFileSync(path.join(buildDir, md), 'utf8');
   if (mdText.includes('pathname:///')) {
-    fail('markdown', `${md} contains a pathname:/// link (run scripts/fix-markdown-links.mjs)`);
+    fail('markdown', `${md} contains a pathname:/// link (run scripts/postprocess-markdown.mjs)`);
   }
+  // MDX that should have been converted to Markdown (outside fenced code blocks).
+  const prose = mdText.replace(/^(?:```|~~~)[^\n]*\n[\s\S]*?^(?:```|~~~)[ \t]*$/gm, '');
+  const leaked = prose.match(
+    /^import\s.+\sfrom\s['"].+$|<\/?(?:IndexCardLink|NarrowCardLink|CardLink|IndexCardLarge|LargeTabItem|LargeTabs)\b|<\/?(?:section|article)\b/m,
+  );
+  if (leaked) fail('markdown', `${md} contains unconverted MDX: ${leaked[0].slice(0, 60)}`);
   const head = mdText.slice(0, 200).trimStart().toLowerCase();
   if (head.startsWith('<!doctype') || head.startsWith('<html')) {
     fail('markdown', `${md} contains HTML, not Markdown`);
