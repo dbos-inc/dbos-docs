@@ -297,6 +297,10 @@ const config = {
                 label: 'Twitter/X',
                 href: 'https://x.com/DBOS_Inc',
               },
+              {
+                label: 'GitHub',
+                href: 'https://github.com/dbos-inc',
+              },
             ],
           },
           {
