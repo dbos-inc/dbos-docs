@@ -311,6 +311,14 @@ const config = {
                 href: 'https://www.dbos.dev/blog',
               },
               {
+                label: 'Videos',
+                href: 'https://www.dbos.dev/videos',
+              },
+              {
+                label: 'Videos',
+                href: 'https://www.dbos.dev/videos',
+              },
+              {
                 label: 'About',
                 href: 'https://www.dbos.dev/about'
               }
