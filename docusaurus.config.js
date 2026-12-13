@@ -345,8 +345,8 @@ const config = {
                 href: 'https://discord.gg/fMwQjeW5zg',
               },
               {
-                label: 'Write to us at contact@dbos.dev',
-                href: 'mailto:contact@dbos.dev',
+                label: 'Contact Us',
+                href: 'https://www.dbos.dev/contact',
               },
             ],
           },
