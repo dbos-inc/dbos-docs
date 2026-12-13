@@ -46,7 +46,7 @@ When a user creates an account, they are automatically added to an organization 
 
 You can manage your organization from the [cloud console organizations page](https://console.dbos.dev/settings/organization):
 
-![Organizations](./assets/cc-orgs.png)
+![Organizations](https://docs.dbos.dev/assets/images/cc-orgs-0bf97f941857bb4eb9754fc55a56f477.png)
 
 #### Organization Admins
 

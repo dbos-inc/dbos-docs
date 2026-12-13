@@ -16,8 +16,6 @@ Click on a workflow to see details, including its input and output:
 Click "Show Workflow Steps" to view the workflow's execution as a trace timeline (showing the workflow, its steps, and its child workflows and their steps).
 For example, here is the trace of a workflow that processes multiple tasks concurrently by enqueueing child workflows:
 
-
-
 You can manage individual workflows directly from the DBOS Console.
 
 #### Cancelling Workflows

@@ -34,7 +34,7 @@ If you're deploying your app on DBOS Cloud, make sure to set `OTEL_EXPORTER_OTLP
 
 Then, configure your DBOS application to enable OpenTelemetry traces and export them to Logfire:
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 ```python
 dbos_config: DBOSConfig = {
@@ -49,9 +49,7 @@ dbos_config: DBOSConfig = {
 DBOS(config=dbos_config)
 ```
 
-</LargeTabItem>
-
-<LargeTabItem value="typescript" label="Typescript">
+**Typescript**
 
 ```typescript
 DBOS.setConfig({
@@ -66,8 +64,6 @@ DBOS.setConfig({
 await DBOS.launch();
 ```
 
-</LargeTabItem>
-
 :::tip
 
 This page shows https://logfire-us.pydantic.dev as the base URL which is for the US region. If you are using the EU region, use https://logfire-eu.pydantic.dev instead.
@@ -76,7 +72,7 @@ This page shows https://logfire-us.pydantic.dev as the base URL which is for the
 
 Now start your DBOS application. You should see your logs and traces appear on the Logfire dashboard!
 
-![DBOS Logs and Traces on Logfire](./assets/logfire-screenshot.png)
+![DBOS Logs and Traces on Logfire](https://docs.dbos.dev/assets/images/logfire-screenshot-857106b7e89ac6a5a554f4fa6741aebf.png)
 
 ## Configure DBOS with Logfire SDK
 
@@ -111,6 +107,6 @@ DBOS(config=dbos_config)
 
 Now start your DBOS application. You should see your logs and traces appear on the Logfire dashboard! The following screenshot shows how in a durable Pydantic AI agent built with DBOS, you can correlate Pydantic AI agent traces (e.g., token usage) and DBOS workflow execution in the same view.
 
-![DBOS Agent Logs and Traces on Logfire](./assets/logfire-agent-screenshot.png)
+![DBOS Agent Logs and Traces on Logfire](https://docs.dbos.dev/assets/images/logfire-agent-screenshot-eec04fd9be54fdf1ddd571637b35b6c3.png)
 
 For more details on using Logfire instrumentation with your application, see the [Pydantic Logfire documentation](https://logfire.pydantic.dev/docs/).

@@ -12,7 +12,7 @@ Within a few seconds, the app will recover and resume as if nothing happened.
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/typescript/widget-store).
 
-![Widget store UI](../../python/examples/assets/widget_store_ui.png)
+![Widget store UI](https://docs.dbos.dev/assets/images/widget_store_ui-a4c2b42a8c4b98b711e3a2aa714511c9.png)
 
 ## Building the Checkout Workflow
 

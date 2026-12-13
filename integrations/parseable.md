@@ -4,6 +4,6 @@
 
 # Use DBOS With Parseable
 
-![DBOS Logs and Traces on Parseable](./assets/parseable-screenshot.png)
+![DBOS Logs and Traces on Parseable](https://docs.dbos.dev/assets/images/parseable-screenshot-335ad77a08c17409ea5f7fb0e180b9e4.png)
 
 For details, see the [Parseable DBOS Guide](https://www.parseable.com/docs/ingest-data/ai-agents/dbos).

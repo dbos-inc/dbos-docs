@@ -7,6 +7,10 @@
 
 This guide shows you how to use DBOS to build Rust apps that are **resilient to any failure**.
 
+:::tip
+Connect your AI agent to DBOS [skills](./prompting.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
+:::
+
 ## 1. Setting Up Your Environment
 
 Create a new Rust project and add DBOS and [Tokio](https://tokio.rs) to it:

@@ -19,7 +19,7 @@ In particular, integrating DBOS to your agents gives you:
 
 You can integrate DBOS into an agent built in regular Python or TypeScript, or use native integrations with popular agentic frameworks like [Pydantic AI](https://ai.pydantic.dev/durable_execution/dbos), [LlamaIndex](https://developers.llamaindex.ai/python/llamaagents/workflows/dbos/), [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/#dbos), [Google ADK](https://adk.dev/integrations/dbos/), and the [Vercel AI SDK](https://ai-sdk.dev/).
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 #### 1. Install DBOS
 `pip install` DBOS into your application.
@@ -89,8 +89,7 @@ def evaluate_results_step(
 
 To learn more about how to build with DBOS Python, check out the [Python docs](../python/programming-guide.md).
 
-</LargeTabItem>
-<LargeTabItem value="typescript" label="TypeScript">
+**TypeScript**
 
 #### 1. Install DBOS
 `npm install` DBOS into your application.
@@ -151,8 +150,7 @@ const evaluation = await DBOS.runStep(
 
 To learn more about how to build with DBOS TypeScript, check out the [TypeScript docs](../typescript/programming-guide.md).
 
-</LargeTabItem>
-<LargeTabItem value="pydantic" label="Pydantic AI">
+**Pydantic AI**
 
 #### 1. Install Pydantic AI with DBOS
 
@@ -208,8 +206,7 @@ Custom tool functions can optionally be decorated with `@DBOS.step` if they invo
 
 To learn more, check out the [Pydantic AI integration guide](../integrations/pydantic-ai.md) and the [Pydantic AI docs](https://ai.pydantic.dev/durable_execution/dbos).
 
-</LargeTabItem>
-<LargeTabItem value="llamaindex" label="LlamaIndex">
+**LlamaIndex**
 
 #### 1. Install LlamaIndex with DBOS
 
@@ -267,8 +264,7 @@ asyncio.run(main())
 
 To learn more, check out the [LlamaIndex integration guide](../integrations/llamaindex.md) and the [LlamaIndex docs](https://developers.llamaindex.ai/python/llamaagents/workflows/dbos/).
 
-</LargeTabItem>
-<LargeTabItem value="openai" label="OpenAI Agents SDK">
+**OpenAI Agents SDK**
 
 #### 1. Install DBOS and the OpenAI Agents Integration
 
@@ -325,8 +321,7 @@ if __name__ == "__main__":
 
 To learn more, check out the [OpenAI Agents SDK integration guide](../integrations/openai-agents.md) and the [OpenAI Agents SDK documentation](https://openai.github.io/openai-agents-python/running_agents/#dbos).
 
-</LargeTabItem>
-<LargeTabItem value="google-adk" label="Google ADK">
+**Google ADK**
 
 #### 1. Install DBOS and the Google ADK Integration
 
@@ -400,8 +395,7 @@ if __name__ == "__main__":
 
 To learn more, check out the [Google ADK integration guide](../integrations/google-adk.md) and the [Google ADK documentation](https://adk.dev/integrations/dbos).
 
-</LargeTabItem>
-<LargeTabItem value="vercel-ai" label="Vercel AI SDK">
+**Vercel AI SDK**
 
 #### 1. Install DBOS and the Vercel AI Integration
 
@@ -461,20 +455,10 @@ Wrap your tools with [`durableTools`](../integrations/vercel-ai.md#durable-tools
 
 To learn more, check out the [Vercel AI SDK integration guide](../integrations/vercel-ai.md) and the [Vercel AI SDK documentation](https://ai-sdk.dev/).
 
-</LargeTabItem>
-
 ### Using Coding Agents
 
-DBOS provides agent skills to help you use coding agents to add DBOS to your AI applications.
-Learn more about them here:
-
-- [AI-assisted development in Python](../python/prompting.md)
-- [AI-assisted development in TypeScript](../typescript/prompting.md)
-- [AI-assisted development in Go](../golang/prompting.md)
-- [AI-assisted development in Java](../java/prompting.md)
-
-Additionally, DBOS provides an MCP server so your agents can observe and monitor your workflows and help you find and catch issues.
-Learn more about it [here](../integrations/mcp.md).
+To use coding agents such as Claude Code, Cursor, or Codex to add DBOS to your AI applications, see [Develop with AI](../develop-with-ai.md).
+It covers installing the DBOS agent skills, debugging workflows with the DBOS MCP server, and AI-readable DBOS documentation.
 
 ---
 
@@ -2562,7 +2546,7 @@ When a user creates an account, they are automatically added to an organization 
 
 You can manage your organization from the [cloud console organizations page](https://console.dbos.dev/settings/organization):
 
-![Organizations](./assets/cc-orgs.png)
+![Organizations](https://docs.dbos.dev/assets/images/cc-orgs-0bf97f941857bb4eb9754fc55a56f477.png)
 
 ##### Organization Admins
 
@@ -2720,7 +2704,7 @@ DBOS Cloud may, from time to time, stop your microVMs due to a variety of reason
  1. Stops routing new HTTP traffic to the VM.
  2. Sends SIGTERM to the `dbos` process (launched by your start command) and waits up to 10 seconds for it to exit.
  3. If the process is still running, terminates it forcefully.
- 
+
 Any `PENDING` workflows run by the microVM are then recovered on another VM. See below.
 
 #### Workflow Recovery
@@ -3412,16 +3396,11 @@ It provides:
 
 ### Deploying Your App to DBOS Cloud
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 ##### 1. Install the DBOS Cloud CLI
-<section className="row list">
-<article className="col col--6">
 
 The Cloud CLI requires Node.js 20 or later.
-</article>
-
-<article className="col col--6">
 
 <details>
 <summary>Instructions to install Node.js</summary>
@@ -3447,49 +3426,32 @@ After installing Node.js, create the following folder: `C:\Users\%user%\AppData\
 (`%user%` is the Windows user on which you are logged in).
 
 </details>
-</article>
 
-<article className="col col--6">
 Run this command to install it.
-</article>
 
-<article className="col col--6">
 ```shell
 npm i -g @dbos-inc/dbos-cloud@latest
 ```
-</article>
-</section>
 
 ##### 2. Create a requirements.txt File
-<section className="row list">
-<article className="col col--6">
+
 Create a `requirements.txt` file listing your application's dependencies.
 
 DBOS Cloud connects your application to [Conductor](../../overview.md) and uses OpenTelemetry to export its logs and traces.
 Before generating `requirements.txt`, install the DBOS enterprise and OpenTelemetry dependencies through `pip install "dbos[enterprise,otel]"`.
 The enterprise dependencies are required: without them, your application fails to launch on DBOS Cloud.
-</article>
-
-<article className="col col--6">
 
 ```shell
 pip freeze > requirements.txt
 ```
 
-</article>
-</section>
-
 ##### 3. Define a Start Command
-<section className="row list">
-<article className="col col--6">
+
 Set the `start` command in the `runtimeConfig` section of your [`dbos-config.yaml`](../../../python/reference/configuration.md) to your application's launch command.
 
 If your application includes an HTTP server, configure it to listen on port 8000.
 
 To test that it works, try launching your application with `dbos start`.
-</article>
-
-<article className="col col--6">
 
 ```yaml
 runtimeConfig:
@@ -3497,74 +3459,44 @@ runtimeConfig:
     - "fastapi run"
 ```
 
-</article>
-</section>
-
 ##### 4. Deploy to DBOS Cloud
-<section className="row list">
-<article className="col col--6">
-Run this single command to deploy your application to DBOS Cloud!
-</article>
 
-<article className="col col--6">
+Run this single command to deploy your application to DBOS Cloud!
 
 ```shell
 dbos-cloud app deploy
 ```
 
-</article>
-</section>
-
-</LargeTabItem>
-<LargeTabItem value="typescript" label="TypeScript">
+**TypeScript**
 
 ##### 1. Install the DBOS Cloud CLI
-<section className="row list">
 
-<article className="col col--6">
 Run this command to install the Cloud CLI globally.
-</article>
 
-<article className="col col--6">
 ```shell
 npm i -g @dbos-inc/dbos-cloud@latest
 ```
-</article>
 
-<article className="col col--6">
 As DBOS Cloud uses OpenTelemetry to export your application's logs and traces, you must install the DBOS OpenTelemetry dependencies into your application:
-</article>
 
-<article className="col col--6">
 ```shell
 npm i @dbos-inc/otel@latest
 ```
-</article>
 
-<article className="col col--6">
 DBOS Cloud also connects your application to [Conductor](../../overview.md), which requires the DBOS enterprise package.
 Install it at the same minor version as `@dbos-inc/dbos-sdk`; without it, your application fails to launch on DBOS Cloud:
-</article>
 
-<article className="col col--6">
 ```shell
 npm i @dbos-inc/dbos-enterprise
 ```
-</article>
-</section>
 
 ##### 2. Define a Start Command
-<section className="row list">
-<article className="col col--6">
 
 Set the `start` command in the `runtimeConfig` section of your [`dbos-config.yaml`](../../../typescript/reference/configuration.md) to your application's launch command.
 
 If your application includes an HTTP server, configure it to listen on port 3000.
 
 To test that it works, try launching your application with `npx dbos start`.
-</article>
-
-<article className="col col--6">
 
 ```yaml
 runtimeConfig:
@@ -3572,36 +3504,19 @@ runtimeConfig:
     - "npm start"
 ```
 
-</article>
-</section>
-
 ##### 3. Deploy to DBOS Cloud
-<section className="row list">
-<article className="col col--6">
-Run this single command to deploy your application to DBOS Cloud!
-</article>
 
-<article className="col col--6">
+Run this single command to deploy your application to DBOS Cloud!
 
 ```shell
 dbos-cloud app deploy
 ```
 
-</article>
-</section>
-
-</LargeTabItem>
-
-<LargeTabItem value="golang" label="Go">
+**Go**
 
 ##### 1. Install the DBOS Cloud CLI
-<section className="row list">
-<article className="col col--6">
 
 The Cloud CLI requires Node.js 20 or later.
-</article>
-
-<article className="col col--6">
 
 <details>
 <summary>Instructions to install Node.js</summary>
@@ -3627,29 +3542,18 @@ After installing Node.js, create the following folder: `C:\Users\%user%\AppData\
 (`%user%` is the Windows user on which you are logged in).
 
 </details>
-</article>
 
-<article className="col col--6">
 Run this command to install it.
-</article>
 
-<article className="col col--6">
 ```shell
 npm i -g @dbos-inc/dbos-cloud@latest
 ```
-</article>
-</section>
 
 ##### 2. Configure DBOS
-<section className="row list">
-<article className="col col--6">
 
 Your DBOSContext [Config](../../../golang/reference/dbos-context.md) must be set with:
 - `DatabaseURL` (or your custom `pgxpool`) must point to an environment variable named `DBOS_SYSTEM_DATABASE_URL`
 
-</article>
-
-<article className="col col--6">
 ```go
 dbos.Config{
     AppName:            "dbos-starter",
@@ -3657,35 +3561,19 @@ dbos.Config{
     DatabaseURL:        os.Getenv("DBOS_SYSTEM_DATABASE_URL"),
 }
 ```
-</article>
-
-</section>
 
 ##### 3. Provide a configuration file
-
-<section className="row list">
-<article className="col col--6">
 
 In a file named `dbos-config.yaml`, set these fields:
 - `name`: your application name. Must match `AppName` in your `dbos.Config`
 - `language`: must be `go`
-
-</article>
-
-<article className="col col--6">
 
 ```yaml
 name: your-app-name
 language: go
 ```
 
-</article>
-
-</section>
-
 ##### 4. Deploy to DBOS Cloud
-<section className="row list">
-<article className="col col--6">
 
 Finally, build your application under the name `main`, against linux/amd64, then run this command to deploy your application to DBOS Cloud!
 
@@ -3693,19 +3581,10 @@ Finally, build your application under the name `main`, against linux/amd64, then
 DBOS Cloud will serve HTTP traffic on port 8080. Make sure to use that port when configuring web servers.
 :::
 
-</article>
-
-<article className="col col--6">
-
 ```shell
 GOOS=linux GOARCH=amd64 go build -o main .
 dbos-cloud app deploy
 ```
-
-</article>
-</section>
-
-</LargeTabItem>
 
 ### DBOS Cloud How-Tos
 
@@ -3753,7 +3632,7 @@ The [DBOS Cloud Console](https://console.dbos.dev) provides several tools to mon
 You can view your application's logs from your application's cloud console page.
 Logs are paginated and ordered chronologically.
 
-![Logs](./assets/cc-logs.png)
+![Logs](https://docs.dbos.dev/assets/images/cc-logs-a51803362401366d069275e438ab4edf.png)
 
 #### Traces
 
@@ -3762,7 +3641,7 @@ You can filter traces by application, time, operation, type, and status.
 Traces are sorted chronologically and displayed hierarchically.
 You can click on a trace or span to see detailed information about it.
 
-![Logs](./assets/cc-traces.png)
+![Logs](https://docs.dbos.dev/assets/images/cc-traces-e7e3312b794a268590d9f26950e2f4f0.png)
 
 ---
 
@@ -4001,8 +3880,6 @@ Click on a workflow to see details, including its input and output:
 
 Click "Show Workflow Steps" to view the workflow's execution as a trace timeline (showing the workflow, its steps, and its child workflows and their steps).
 For example, here is the trace of a workflow that processes multiple tasks concurrently by enqueueing child workflows:
-
-
 
 You can manage individual workflows directly from the DBOS Console.
 
@@ -6172,8 +6049,6 @@ Click on a workflow to see details, including its input and output:
 Click "Show Workflow Steps" to view the workflow's execution as a trace timeline (showing the workflow, its steps, and its child workflows and their steps).
 For example, here is the trace of a workflow that processes multiple tasks concurrently by enqueueing child workflows:
 
-
-
 You can manage individual workflows directly from the DBOS Console.
 
 ##### Cancelling Workflows
@@ -6218,6 +6093,108 @@ For more on rewinding, see Workflow Management for [Python](../python/tutorials/
 You can export a workflow from one application to another by clicking the "Export" button in the workflow details panel.
 This copies all information on that workflow (and optionally its children) to the other application's system database.
 This is most useful for copying workflows from a production to development environment, for example to examine and (using fork) reproduce a bug that originally occurred in production.
+
+---
+
+## Develop with AI Coding Agents
+
+You can use AI coding agents such as Claude Code, Cursor, Codex, and Antigravity to build DBOS applications, or to add DBOS durable workflows to applications you already have.
+This page shows you how to give your coding agent up-to-date knowledge of DBOS, how to point it at AI-readable documentation, and how to connect it to your running workflows for debugging.
+
+:::info
+This page is about using AI coding agents to **develop** DBOS applications.
+If you want to make your own AI agents reliable with DBOS, see the [AI Quickstart](./ai/ai-quickstart.md).
+:::
+
+### Install DBOS Agent Skills
+
+[Agent Skills](https://agentskills.io/home) are packages of instructions and reference material that coding agents load when they work on a matching task.
+DBOS provides [open-source agent skills](https://github.com/dbos-inc/agent-skills) that teach your coding agent how to write DBOS workflows, steps, and queues correctly, using the latest DBOS APIs.
+
+To install them into your coding agent, run:
+
+```shell
+npx skills add dbos-inc/agent-skills
+```
+
+The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
+
+The repository includes these skills:
+
+| Skill | Use it for |
+| --- | --- |
+| `dbos-python` | Building with [DBOS Python](./python/programming-guide.md) |
+| `dbos-typescript` | Building with [DBOS TypeScript](./typescript/programming-guide.md) |
+| `dbos-golang` | Building with [DBOS Go](./golang/programming-guide.md) |
+| `dbos-java` | Building with [DBOS Java](./java/programming-guide.md) |
+| `dbos-rust` | Building with [DBOS Rust](./rust/programming-guide.md) |
+| `dbos-conductor-self-hosting` | [Self-hosting DBOS Conductor](./conductor/self-hosting/hosting-conductor.md) |
+
+### Start Building
+
+Once the skills are installed, describe what you want to build and ask your coding agent to use DBOS.
+Here are some example prompts:
+
+**Build a new durable application:**
+
+```text
+Use DBOS to build a Python FastAPI app that processes uploaded documents
+in a durable workflow. Each document should be parsed, embedded, and
+stored in Postgres as separate steps, so that if the app crashes,
+processing resumes from the last completed step.
+```
+
+**Add DBOS to an existing application:**
+
+```text
+Add DBOS durable workflows to this application. Turn the checkout flow
+into a DBOS workflow, make each external API call (payment, inventory,
+email) a step, and make sure the app recovers interrupted checkouts
+on restart.
+```
+
+**Replace a fragile background job system:**
+
+```text
+Replace our Redis-based background job queue with a DBOS queue backed by
+our existing Postgres database. Limit the queue to 10 concurrent jobs and
+add a scheduled workflow that cleans up expired records every night.
+```
+
+### Language-Specific Guides
+
+Each DBOS SDK has its own AI-assisted development page with language-specific setup notes and example prompts:
+
+- [AI-Assisted Python Development](./python/prompting.md)
+- [AI-Assisted TypeScript Development](./typescript/prompting.md)
+- [AI-Assisted Go Development](./golang/prompting.md)
+- [AI-Assisted Java Development](./java/prompting.md)
+- [AI-Assisted Rust Development](./rust/prompting.md)
+
+### Debug Applications with MCP
+
+The [DBOS MCP server](./integrations/mcp.md) gives your coding agent tools to inspect and manage the workflows of applications connected to [DBOS Conductor](./conductor/overview.md).
+With it, your agent can list workflows, look at the steps of a failed workflow and their outputs, and cancel, resume, or fork workflows.
+This helps your agent debug issues in development and production directly from real workflow data.
+
+For setup instructions and the full list of tools, see [DBOS MCP Server](./integrations/mcp.md).
+
+### Documentation for AI Agents
+
+The DBOS documentation is available in formats designed for AI agents and LLMs, following the [llms.txt](https://llmstxt.org/) convention:
+
+| Resource | Description |
+| --- | --- |
+| [`llms.txt`](https://docs.dbos.dev/llms.txt) | A structured index of the documentation, organized by topic and programming language, with links to Markdown versions of each page. |
+| [`llms-full.txt`](https://docs.dbos.dev/llms-full.txt) | The full text of the documentation in a single file. |
+| Markdown pages | Every documentation page is available as Markdown by adding `.md` to its URL, for example [`/python/tutorials/workflow-tutorial.md`](https://docs.dbos.dev/python/tutorials/workflow-tutorial.md). You can also open the Markdown version of any page with the **View as Markdown** link at the top of the page. |
+
+To give your agent DBOS context without installing skills, paste the `llms.txt` URL into your prompt and ask the agent to read the pages it needs.
+
+### Build Durable AI Agents
+
+If you're building your own AI agents, DBOS makes them reliable, observable, and resilient to failures.
+To learn more, see the [AI Quickstart](./ai/ai-quickstart.md).
 
 ---
 
@@ -6374,34 +6351,17 @@ For production use, the [Software License](https://www.dbos.dev/conductor-licens
 
 ## Featured Examples
 
-import { FaHackerNews, FaSlack, FaForwardFast, FaPerson } from "react-icons/fa6";
-import { HiMiniQueueList } from "react-icons/hi2";
-import { BiAddToQueue } from "react-icons/bi";
-import { MdOutlineShoppingCart } from "react-icons/md";
-import { SiApachekafka } from "react-icons/si";
-import { IoEarth } from "react-icons/io5";
-import { RiCalendarScheduleLine } from "react-icons/ri";
-import { IoIosChatboxes } from "react-icons/io";
-import { PiFileMagnifyingGlassBold } from "react-icons/pi";
-import { RiCustomerService2Line } from "react-icons/ri";
-import { TbClock2 } from "react-icons/tb";
-import { VscGraphLine } from "react-icons/vsc";
-import { FiInbox } from "react-icons/fi";
-import { GiHoneypot } from "react-icons/gi";
-
-  <section className="row list">
-  
-  
-  
-  
-  
-  
-  
-  
-  
-    
-  
-  </section>
+- [Hacker News Research Agent](https://docs.dbos.dev/python/examples/hacker-news-agent.md): Use DBOS to build an AI deep research agent searching Hacker News.
+- [Document Ingestion Pipeline](https://docs.dbos.dev/python/examples/document-detective.md): Use DBOS to build a reliable and scalable document ingestion pipeline.
+- [Queue Worker](https://docs.dbos.dev/python/examples/queue-worker.md): Learn how to run DBOS workflows in their own service and enqueue and manage them from other services
+- [Human-in-the-Loop](https://docs.dbos.dev/python/examples/agent-inbox.md): Use DBOS to build reliable human-in-the-loop for AI agents.
+- [Transactional Outbox](https://docs.dbos.dev/python/examples/outbox.md): Use workflows to atomically update multiple systems.
+- [Advanced Queue Patterns](https://docs.dbos.dev/python/examples/queue-patterns.md): Learn how to implement advanced queue patterns like fair queueing, rate limiting, and debouncing with DBOS.
+- [Fault-Tolerant Checkout](https://docs.dbos.dev/python/examples/widget-store.md): Use DBOS to build an online store that's resilient to any failure.
+- [Durable Honey Badger](https://docs.dbos.dev/typescript/examples/durable-honey-badger.md): Play a pixel-art maze game built on durable workflows, and rewind the workflow when a cobra gets you.
+- [Reliable Customer Service Agent](https://docs.dbos.dev/python/examples/customer-service.md): Use DBOS and LangGraph to build a reliable AI-powered customer service agent.
+- [CI/CD Slackbot](https://docs.dbos.dev/python/examples/deploy-tracker-slackbot.md): Use DBOS to build a reliable Slackbot that manages CI/CD pipelines and tracks their progress.
+- [S3Mirror](https://docs.dbos.dev/python/examples/s3mirror.md): Use DBOS to quickly and reliably transfer data between S3 Buckets.
 
 ---
 
@@ -8937,7 +8897,7 @@ Within a few seconds, the app will recover and resume as if nothing happened.
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/golang/widget-store).
 
-![Widget store UI](./assets/widget_store_ui.png)
+![Widget store UI](https://docs.dbos.dev/assets/images/widget_store_ui-a4c2b42a8c4b98b711e3a2aa714511c9.png)
 
 ### Building the Checkout Workflow
 
@@ -9427,7 +9387,7 @@ func stepTwo(ctx context.Context) (string, error) {
 This guide shows you how to use DBOS to build Go apps that are **resilient to any failure**.
 
 :::tip
-Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 :::
 
 ### 1. Setting Up Your Environment
@@ -9855,7 +9815,7 @@ You may also want to use the [DBOS MCP server](../integrations/mcp.md) so your m
 ### DBOS Agent Skills
 
 [Agent Skills](https://agentskills.io/home) help developers use AI agents to add DBOS durable workflows to their applications.
-DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills).
+DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills), including `dbos-golang` for the Go SDK.
 
 To install them into your coding agent, run:
 
@@ -9865,11 +9825,35 @@ npx skills add dbos-inc/agent-skills
 
 The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
 
+### Example Prompts
+
+After installing the skills, ask your coding agent to use DBOS. For example:
+
+**Build a new durable app:**
+
+```text
+Use DBOS to build a Go HTTP service that processes payment refunds in a
+durable workflow. Check the order, call the payment provider, and update
+the order status as separate DBOS steps, and make sure interrupted
+refunds resume automatically when the service restarts.
+```
+
+**Add DBOS to an existing app:**
+
+```text
+Add DBOS to this Go application. Wrap the image-processing pipeline in a
+DBOS workflow, run each image through a DBOS queue with a worker
+concurrency of 4, and make the call to the thumbnail service a step
+with retries.
+```
+
+### Learn More
+
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
+
 ---
 
 ## DBOS CLI
-
-import {RedirectToGitHub} from '@site/src/components/RedirectToGitHub';
 
 [Click here to view the DBOS CLI documentation →](https://pkg.go.dev/github.com/dbos-inc/dbos-transact-golang/cmd/dbos)
 
@@ -17029,118 +17013,89 @@ Add a few annotations to your application to **durably execute** it and make it 
 
 #### Get Started
 
-import { TbHexagonNumber1, TbHexagonNumber2, TbHexagonNumber3, TbHexagonNumber4 } from "react-icons/tb";
-import { FaHackerNews } from "react-icons/fa6";
+**Python**
 
-<LargeTabItem value="python" label="Python">
-<section className="row list">
-  
-  
-  
-  
-</section>
-</LargeTabItem>
-<LargeTabItem value="typescript" label="TypeScript">
-<section className="row list">
-  
-  
-  
-  
-</section>
-</LargeTabItem>
-<LargeTabItem value="golang" label="Go">
-<section className="row list">
-  
-  
-  
-  
-</section>
-</LargeTabItem>
-<LargeTabItem value="java" label="Java">
-<section className="row list">
-  
-  
-  
-  
-</section>
-</LargeTabItem>
-<LargeTabItem value="rust" label="Rust">
+- [Run Your First Durable App](https://docs.dbos.dev/quickstart.md): Install DBOS on your computer and run your first durable app
+- [Learn DBOS Python](https://docs.dbos.dev/python/programming-guide.md): Learn how to build reliable applications with DBOS
+- [Add DBOS To Your App](https://docs.dbos.dev/python/integrating-dbos.md): Add a few lines of code to your app to make it resilient to any failure
+- [Explore Advanced Features](https://docs.dbos.dev/enterprise-extensions.md): Extend open-source DBOS Transact with advanced features and optimizations
 
-<section className="row list">
-  
-  
-  
-  
-</section>
+**TypeScript**
 
-</LargeTabItem>
+- [Run Your First Durable App](https://docs.dbos.dev/quickstart.md): Install DBOS on your computer and run your first durable app
+- [Learn DBOS TypeScript](https://docs.dbos.dev/typescript/programming-guide.md): Learn how to build reliable applications with DBOS
+- [Add DBOS To Your App](https://docs.dbos.dev/typescript/integrating-dbos.md): Add a few lines of code to your app to make it resilient to any failure
+- [Explore Advanced Features](https://docs.dbos.dev/enterprise-extensions.md): Extend open-source DBOS Transact with advanced features and optimizations
+
+**Go**
+
+- [Run Your First Durable App](https://docs.dbos.dev/quickstart.md): Install DBOS on your computer and run your first durable app
+- [Learn DBOS Go](https://docs.dbos.dev/golang/programming-guide.md): Learn how to build reliable applications with DBOS
+- [Add DBOS To Your App](https://docs.dbos.dev/golang/integrating-dbos.md): Add a few lines of code to your app to make it resilient to any failure
+- [Explore Advanced Features](https://docs.dbos.dev/enterprise-extensions.md): Extend open-source DBOS Transact with advanced features and optimizations
+
+**Java**
+
+- [Run Your First Durable App](https://docs.dbos.dev/quickstart.md): Install DBOS on your computer and run your first durable app
+- [Learn DBOS Java](https://docs.dbos.dev/java/programming-guide.md): Learn how to build reliable applications with DBOS
+- [Add DBOS To Your App](https://docs.dbos.dev/java/integrating-dbos.md): Add a few lines of code to your app to make it resilient to any failure
+- [Explore Advanced Features](https://docs.dbos.dev/enterprise-extensions.md): Extend open-source DBOS Transact with advanced features and optimizations
+
+**Rust**
+
+- [Run Your First Durable App](https://docs.dbos.dev/quickstart.md): Install DBOS on your computer and run your first durable app
+- [Learn DBOS Rust](https://docs.dbos.dev/rust/programming-guide.md): Learn how to build reliable applications with DBOS
+- [Add DBOS To Your App](https://docs.dbos.dev/rust/integrating-dbos.md): Add a few lines of code to your app to make it resilient to any failure
+- [Write Deterministic Workflows](https://docs.dbos.dev/rust/tutorials/workflow-tutorial.md#determinism): What a Rust workflow body can and can't do with async concurrency
+
+#### Develop with AI
+
+- [Build with AI Coding Agents](https://docs.dbos.dev/develop-with-ai.md): Install DBOS agent skills so Claude Code, Cursor, or Codex can build durable apps for you
+- [Debug Workflows with MCP](https://docs.dbos.dev/integrations/mcp.md): Let your coding agent inspect, debug, and manage your workflows
+- [AI-Readable Docs](https://docs.dbos.dev/develop-with-ai.md#documentation-for-ai-agents): Point your agent at llms.txt and Markdown versions of every page
+- [Build Durable AI Agents](https://docs.dbos.dev/ai/ai-quickstart.md): Make your own AI agents reliable and resilient to failures with durable workflows
 
 #### Example Applications
-import { MdOutlineShoppingCart } from "react-icons/md";
-import { PiFileMagnifyingGlassBold } from "react-icons/pi";
-import { VscGraphLine } from "react-icons/vsc";
 
-<LargeTabItem value="python" label="Python">
-<section className="row list">
-  
-  
-  
-</section>
-</LargeTabItem>
-<LargeTabItem value="typescript" label="Typescript">
-<section className="row list">
-  
-  
-</section>
-</LargeTabItem>
+**Python**
 
-<LargeTabItem value="golang" label="Go">
-<section className="row list">
-  
-</section>
-</LargeTabItem>
+- [Hacker News Research Agent](https://docs.dbos.dev/python/examples/hacker-news-agent.md): Use DBOS to build an AI deep research agent searching Hacker News.
+- [Document Pipeline](https://docs.dbos.dev/python/examples/document-detective.md): Use DBOS to build a reliable and scalable document ingestion pipeline for a chat agent.
+- [Fault-Tolerant Checkout](https://docs.dbos.dev/python/examples/widget-store.md): Use DBOS durable workflows to build an online storefront that's resilient to any failure.
 
-<LargeTabItem value="java" label="Java">
-<section className="row list">
-  
-</section>
-</LargeTabItem>
-<LargeTabItem value="rust" label="Rust">
+**Typescript**
 
-<section className="row list">
-  
-</section>
+- [Hacker News Research Agent](https://docs.dbos.dev/typescript/examples/hacker-news-agent.md): Use DBOS to build an AI deep research agent searching Hacker News.
+- [Fault-Tolerant Checkout](https://docs.dbos.dev/typescript/examples/checkout-tutorial.md): Use DBOS durable workflows to build an online storefront that's resilient to any failure.
 
-</LargeTabItem>
+**Go**
+
+- [Fault-Tolerant Checkout](https://docs.dbos.dev/golang/examples/widget-store.md): Use DBOS durable workflows to build an online storefront that's resilient to any failure.
+
+**Java**
+
+- [Fault-Tolerant Checkout](https://docs.dbos.dev/java/examples/widget-store.md): Use DBOS durable workflows to build an online storefront that's resilient to any failure.
+
+**Rust**
+
+- [Fault-Tolerant Checkout](https://github.com/dbos-inc/dbos-demo-apps/tree/main/rust/widget-store): Use DBOS durable workflows to build an online storefront that's resilient to any failure.
 
 #### Features
 
-import { IoIosRocket } from "react-icons/io";
-import { BsDatabaseCheck } from "react-icons/bs";
-import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
-import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
-import { PiQueueBold } from "react-icons/pi";
-import { HiOutlineSparkles } from "react-icons/hi";
-import { MdOutlineDashboard } from "react-icons/md";
-
-<section className="row list">
-  
-  
-  
-  
-  
-  
-  
-  
-</section>
+- [Lightweight Durable Execution](https://docs.dbos.dev/why-dbos.md): Annotate your code to make it resilient to any failure
+- [Run Anywhere](https://docs.dbos.dev/production/checklist.md): Run DBOS workflows in any environment
+- [Reliable Queues](https://docs.dbos.dev/python/tutorials/queue-tutorial.md): Lightweight, durable, distributed queues backed by Postgres
+- [Built-in Observability](https://docs.dbos.dev/conductor/workflow-management.md): Interactively view, search, and manage your workflows from a graphical UI.
+- [Exactly-Once Event Processing](https://docs.dbos.dev/python/tutorials/kafka-integration.md): Use durable workflows to process incoming events exactly-once
+- [Scheduled Jobs](https://docs.dbos.dev/python/tutorials/scheduled-workflows.md): Run your workflows exactly-once per time interval
+- [Advanced Durable Execution Features](https://docs.dbos.dev/enterprise-extensions.md): Extend open-source DBOS Transact with advanced features and optimizations.
+- [Workflow Control Plane](https://docs.dbos.dev/conductor/overview.md): Observe, manage, and recover durable workflows across distributed applications.
 
 #### Join the Community
 
 If you have any questions or feedback about DBOS, you can reach out to DBOS community members and developers on our [Discord server](https://discord.gg/fMwQjeW5zg).
 
-<section className="row list">
-  
-</section>
+- [Welcome to the DBOS Discord!](https://discord.gg/fMwQjeW5zg)
 
 ---
 
@@ -17148,7 +17103,7 @@ If you have any questions or feedback about DBOS, you can reach out to DBOS comm
 
 Here's how to connect your DBOS application running on your computer or cloud environment to your CockroachDB database.
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 #### 1. Set up a Local Application
 
@@ -17207,8 +17162,7 @@ DBOS.launch()
 
 When you launch your application, it should connect to your CockroachDB database!
 
-</LargeTabItem>
-<LargeTabItem value="typescript" label="TypeScript">
+**TypeScript**
 
 #### 1. Set up a Local Application
 
@@ -17248,8 +17202,7 @@ await DBOS.launch();
 
 When you launch your application, it should connect to your CockroachDB database!
 
-</LargeTabItem>
-<LargeTabItem value="golang" label="Go">
+**Go**
 
 #### 1. Set up a Local Application
 
@@ -17290,8 +17243,6 @@ if err != nil {
 When you launch your application, DBOS will detect CockroachDB and automatically adjust its behavior:
 - LISTEN/NOTIFY (not supported by CockroachDB) is replaced with polling-based notifications.
 - Schema migrations are adapted for CockroachDB compatibility.
-
-</LargeTabItem>
 
 ---
 
@@ -17477,7 +17428,7 @@ The rest of this guide will assume you have a local application.
 
 #### 2. Connect to Lakebase
 
-<LargeTabItem value="password" label="Native Postgres Password Authentication">
+**Native Postgres Password Authentication**
 
 From the "Roles & Databases" tab of your Lakebase console, create a Postgres role that you will use to access your Lakebase database from your DBOS application.
 
@@ -17497,8 +17448,7 @@ When you are ready, copy the connection string (including the password) from the
 export DBOS_SYSTEM_DATABASE_URL="<your connection string>"
 ```
 
-</LargeTabItem>
-<LargeTabItem value="oauth" label="OAuth Token Authentication">
+**OAuth Token Authentication**
 
 :::info
 Programmatic OAuth token generation through the Databricks SDK is only available in Python.
@@ -17601,8 +17551,6 @@ DBOS creates its system tables when it launches, so your Postgres role needs `CR
 To run your application with fewer privileges, create the tables ahead of time as described in [Managing Postgres](../production/checklist.md#managing-postgres).
 For an OAuth role, use a freshly generated token as the password in the connection string you pass to the migration command.
 :::
-
-</LargeTabItem>
 
 #### 3. Launch Your Application
 
@@ -17834,7 +17782,7 @@ If you're deploying your app on DBOS Cloud, make sure to set `OTEL_EXPORTER_OTLP
 
 Then, configure your DBOS application to enable OpenTelemetry traces and export them to Logfire:
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 ```python
 dbos_config: DBOSConfig = {
@@ -17849,9 +17797,7 @@ dbos_config: DBOSConfig = {
 DBOS(config=dbos_config)
 ```
 
-</LargeTabItem>
-
-<LargeTabItem value="typescript" label="Typescript">
+**Typescript**
 
 ```typescript
 DBOS.setConfig({
@@ -17866,8 +17812,6 @@ DBOS.setConfig({
 await DBOS.launch();
 ```
 
-</LargeTabItem>
-
 :::tip
 
 This page shows https://logfire-us.pydantic.dev as the base URL which is for the US region. If you are using the EU region, use https://logfire-eu.pydantic.dev instead.
@@ -17876,7 +17820,7 @@ This page shows https://logfire-us.pydantic.dev as the base URL which is for the
 
 Now start your DBOS application. You should see your logs and traces appear on the Logfire dashboard!
 
-![DBOS Logs and Traces on Logfire](./assets/logfire-screenshot.png)
+![DBOS Logs and Traces on Logfire](https://docs.dbos.dev/assets/images/logfire-screenshot-857106b7e89ac6a5a554f4fa6741aebf.png)
 
 ### Configure DBOS with Logfire SDK
 
@@ -17911,7 +17855,7 @@ DBOS(config=dbos_config)
 
 Now start your DBOS application. You should see your logs and traces appear on the Logfire dashboard! The following screenshot shows how in a durable Pydantic AI agent built with DBOS, you can correlate Pydantic AI agent traces (e.g., token usage) and DBOS workflow execution in the same view.
 
-![DBOS Agent Logs and Traces on Logfire](./assets/logfire-agent-screenshot.png)
+![DBOS Agent Logs and Traces on Logfire](https://docs.dbos.dev/assets/images/logfire-agent-screenshot-eec04fd9be54fdf1ddd571637b35b6c3.png)
 
 For more details on using Logfire instrumentation with your application, see the [Pydantic Logfire documentation](https://logfire.pydantic.dev/docs/).
 
@@ -17924,6 +17868,7 @@ This enables your LLM or agent to retrieve information on your applications' wor
 To use the server, your application should be connected to [Conductor](../conductor/overview.md).
 
 You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
+For an overview of developing DBOS applications with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 
 ### Setup
 
@@ -18376,7 +18321,7 @@ For more details on building agents, see the [OpenAI Agents SDK documentation](h
 
 [Parseable](https://www.parseable.com/) can ingest OpenTelemetry logs and traces from DBOS application processes as well as [Conductor Metrics](../conductor/metrics.md). 
 
-![DBOS Logs and Traces on Parseable](./assets/parseable-screenshot.png)
+![DBOS Logs and Traces on Parseable](https://docs.dbos.dev/assets/images/parseable-screenshot-335ad77a08c17409ea5f7fb0e180b9e4.png)
 
 For details, see the [Parseable DBOS Guide](https://www.parseable.com/docs/ingest-data/ai-agents/dbos).
 
@@ -19265,7 +19210,7 @@ Within a few seconds, the app will recover and resume as if nothing happened.
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/java/widget-store).
 
-![Widget store UI](./assets/widget_store_ui.png)
+![Widget store UI](https://docs.dbos.dev/assets/images/widget_store_ui-a4c2b42a8c4b98b711e3a2aa714511c9.png)
 
 ### Building the Checkout Workflow
 
@@ -19613,7 +19558,7 @@ To learn more about programming with DBOS, check out [the programming guide](./p
 This guide shows you how to use DBOS to build Java apps that are **resilient to any failure**.
 
 :::tip
-Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 :::
 
 ### 1. Setting Up Your Environment
@@ -20028,7 +19973,7 @@ You may also want to use the [DBOS MCP server](../integrations/mcp.md) so your m
 ### DBOS Agent Skills
 
 [Agent Skills](https://agentskills.io/home) help developers use AI agents to add DBOS durable workflows to their applications.
-DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills).
+DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills), including `dbos-java` for the Java SDK.
 
 To install them into your coding agent, run:
 
@@ -20037,6 +19982,31 @@ npx skills add dbos-inc/agent-skills
 ```
 
 The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
+
+### Example Prompts
+
+After installing the skills, ask your coding agent to use DBOS. For example:
+
+**Build a new durable app:**
+
+```text
+Use DBOS to build a Spring Boot service that onboards new customers in a
+durable workflow. Create the account, provision resources, and send a
+confirmation email as separate DBOS steps, and make sure onboarding
+resumes from the last completed step if the service crashes.
+```
+
+**Add DBOS to an existing app:**
+
+```text
+Add DBOS to this Java application. Convert the nightly report job into a
+DBOS scheduled workflow, generate each report section in its own step,
+and fan out section generation on a DBOS queue.
+```
+
+### Learn More
+
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
 
 ---
 
@@ -22333,7 +22303,7 @@ Examples include:
  - Kafka message consumers
  - SQS/JMS message receivers
  - Clock-based schedulers
- 
+
 What event receivers have in common is that they run in the background and execute DBOS functions in response to externally-triggered circumstances.
 
 #### Lifecycle Listener Architecture
@@ -27108,7 +27078,7 @@ No configuration changes are required; DBOS auto-detects CockroachDB and adjusts
 ##### Admin server
 
 The built-in admin server is deprecated. It still ships, and will be removed in a future release.
-Use [DBOS Conductor](https://docs.dbos.dev/conductor) instead.
+Use [DBOS Conductor](../conductor/overview.md) instead.
 
 The related configuration APIs — `withAdminServer()`, `disableAdminServer()`, `enableAdminServer()`, and `withAdminServerPort()` on `DBOSConfig`, and the `dbos.admin-server.*` properties in Spring Boot — are deprecated alongside it.
 
@@ -29222,7 +29192,7 @@ This app demonstrates how DBOS enables:
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/python/deploy-tracker-slackbot).
 
-![Deploy Tracker Slackbot](./assets/deploy-bot.png)
+![Deploy Tracker Slackbot](https://docs.dbos.dev/assets/images/deploy-bot-dc491a02f7d0e8c992e02d1b43423c23.png)
 
 ### Main Deployment Workflow
 
@@ -29363,7 +29333,7 @@ Specifically, we'll build a pipeline that indexes PDF documents for RAG, though 
 To show the pipeline works, we'll also build a simple chat agent that can accurately answer questions about the indexed documents.
 For example, after ingesting the last few years of Apple 10-K filings, the chat agent can accurately answer questions about Apple's financials:
 
-![Document Detective UI](./assets/document_detective.png)
+![Document Detective UI](https://docs.dbos.dev/assets/images/document_detective-d5318965aecd181334392e0ea0e9d772.png)
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/python/document-detective).
 
@@ -30682,7 +30652,7 @@ Within a few seconds, the app will recover and resume as if nothing happened.
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/python/widget-store).
 
-![Widget store UI](./assets/widget_store_ui.png)
+![Widget store UI](https://docs.dbos.dev/assets/images/widget_store_ui-a4c2b42a8c4b98b711e3a2aa714511c9.png)
 
 ### Import and Set Up the App
 
@@ -31049,7 +31019,7 @@ def workflow():
 This guide shows you how to use DBOS to build Python apps that are **resilient to any failure**.
 
 :::tip
-Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 :::
 
 ### 1. Setting Up Your Environment
@@ -31360,7 +31330,7 @@ You may also want to use the [DBOS MCP server](../integrations/mcp.md) so your m
 ### DBOS Agent Skills
 
 [Agent Skills](https://agentskills.io/home) help developers use AI agents to add DBOS durable workflows to their applications.
-DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills).
+DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills), including `dbos-python` for the Python SDK.
 
 To install them into your coding agent, run:
 
@@ -31369,6 +31339,32 @@ npx skills add dbos-inc/agent-skills
 ```
 
 The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
+
+### Example Prompts
+
+After installing the skills, ask your coding agent to use DBOS. For example:
+
+**Build a new durable app:**
+
+```text
+Use DBOS to build a Python FastAPI app with an endpoint that starts a
+durable workflow to process an uploaded CSV file. Validate, transform,
+and load each batch of rows into Postgres as separate DBOS steps, so
+processing resumes from the last completed batch after a crash.
+```
+
+**Add DBOS to an existing app:**
+
+```text
+Add DBOS to this Python application. Turn the order-fulfillment function
+into a @DBOS.workflow(), make each call to the payment and shipping APIs
+a @DBOS.step() with retries, and enqueue fulfillment on a DBOS queue
+with a concurrency limit of 5.
+```
+
+### Learn More
+
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
 
 ---
 
@@ -40920,22 +40916,16 @@ DBOS workflow spans automatically join your request spans, as described in the [
 DBOS is a library for building reliable programs.
 This guide shows you how to install and run it on your computer.
 
-<LargeTabItem value="python" label="Python">
-
-:::tip
-Connect your AI agent to DBOS [skills](./python/prompting.md) and [MCP server](./integrations/mcp.md).
+:::tip Using an AI coding agent?
+Install DBOS Agent Skills for your coding agent: `npx skills add dbos-inc/agent-skills`.
+See [Develop with AI](./develop-with-ai.md) for more.
 :::
 
-<section className="row list">
-<article className="col col--6">
+**Python**
 
 ##### 1. Create a Virtual Environment
 Create and activate a Python virtual environment in a directory.
 DBOS requires Python 3.10 or later.
-
-</article>
-
-<article className="col col--6">
 
 **macOS or Linux**
 
@@ -40961,43 +40951,23 @@ cd dbos-app-starter
 .venv\Scripts\activate.bat
 ```
 
-</article>
-</section>
-
-<section className="row list">
-<article className="col col--6">
-
 ##### 2. Install and Initialize DBOS
 Install DBOS and FastAPI (used by the example application).
 Then initialize an example application.
-
-</article>
-
-<article className="col col--6">
 
 ```shell
 pip install dbos 'fastapi[standard]'
 dbos init --template dbos-app-starter
 ```
 
-</article>
-</section>
-
 ##### 3. Start Your App
 
-<section className="row list">
-
-<article className="col col--6">
 Now, start your app!
-</article>
 
-<article className="col col--6">
 ```bash
 python3 main.py
 ```
-</article>
 
-<article className="col col--6">
 To see that your app is working, visit this URL in your browser: http://localhost:8000/
 
 This app lets you test the reliability of DBOS for yourself.
@@ -41007,166 +40977,96 @@ Then, restart it with `python3 main.py` and watch it seamlessly recover from whe
 
 Congratulations, you've run your first durable workflow with DBOS!
 
-</article>
-
-<article className="col col--6">
-
-</article>
-
-<article className="col col--6">
-</article>
-
-</section>
-
 ##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
-<section className="row list">
-
-<article className="col col--6">
 You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
 First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh | sh
 ```
-</article>
-
-</section>
 
 **DBOS-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl config use dbos
 dbosctl login
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-app-starter
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-app-starter-key)
 ```
-</article>
 
-<article className="col col--6">
 Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 pip install "dbos[enterprise]"
 ```
-</article>
 
-<article className="col col--6">
 Finally, restart your app from this terminal to connect it to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 python3 main.py
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to Conductor!
 You can view and manage its workflows from the [DBOS Console](https://console.dbos.dev).
-</article>
-
-<article className="col col--6">
-
-</article>
-
-</section>
 
 **Self-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Self-hosted Conductor needs a license key.
 To get a trial key, sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then log in with `dbosctl` and create the key.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl login --profile dbos
 export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
 ```
-</article>
 
-<article className="col col--6">
 Next, start Conductor and the DBOS Console with Docker.
 This downloads a Docker Compose file that runs Conductor, the Console, and a Postgres database for Conductor's own data, and waits until they are ready.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose up -d --wait
 ```
-</article>
 
-<article className="col col--6">
 Then, point `dbosctl` at your Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set local --url http://localhost:8090
 dbosctl config use local
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-app-starter
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-app-starter-key)
 ```
-</article>
 
-<article className="col col--6">
 Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dbos-enterprise`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 pip install "dbos[enterprise]"
 ```
-</article>
 
-<article className="col col--6">
 Then, point your app at your Conductor: add a `conductor_url` setting to its DBOS configuration in `main.py`.
-</article>
 
-<article className="col col--6">
 ```python title="main.py"
 config: DBOSConfig = {
     "name": "dbos-app-starter",
@@ -41177,117 +41077,61 @@ config: DBOSConfig = {
     "conductor_url": "ws://localhost:8090/",
 }
 ```
-</article>
 
-<article className="col col--6">
 Finally, restart your app from this terminal, so it picks up the key you exported.
-</article>
 
-<article className="col col--6">
 ```bash
 python3 main.py
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to your self-hosted Conductor!
 You can view and manage its workflows from your DBOS Console at http://localhost.
 
 This setup is for development and trials.
 To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
-</article>
 
-<article className="col col--6">
-
-</article>
-
-</section>
-
-<section className="row list">
-
-<article className="col col--6">
 Next:
 
 - Check out the [**DBOS programming guide**](./python/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./python/integrating-dbos.md) to make it reliable with just a few lines of code.
 - Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
-</article>
 
-</section>
-
-</LargeTabItem>
-
-<LargeTabItem value="typescript" label="TypeScript">
-
-:::tip
-Connect your AI agent to DBOS [skills](./typescript/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
-
-<section className="row list">
-<article className="col col--6">
+**TypeScript**
 
 ##### 1. Initialize an Application
 Initialize a starter application and enter its directory.
 DBOS requires Node v20 or later.
-</article>
-
-<article className="col col--6">
 
 ```shell
 npx @dbos-inc/create@latest --template dbos-node-starter
 cd dbos-node-starter
 ```
 
-</article>
-</section>
-
-<section className="row list">
-<article className="col col--6">
-
 ##### 2. Build Your Application
 Install dependencies, then build your application.
-
-</article>
-
-<article className="col col--6">
 
 ```shell
 npm install
 npm run build
 ```
 
-</article>
-</section>
-
 ##### 3. Start Your App
 
-<section className="row list">
-
-<article className="col col--6">
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_DATABASE_URL` environment variable to your connection string.
 Otherwise, you can start Postgres in a Docker container with this command:
-</article>
 
-<article className="col col--6">
 ```bash
 npx dbos postgres start
 ```
-</article>
 
-<article className="col col--6">
 Now, start your app!
 
-</article>
-
-<article className="col col--6">
 ```bash
 npm run start
 ```
-</article>
 
-<article className="col col--6">
 To see that your app is working, visit this URL in your browser: http://localhost:3000/
 
 This app lets you test the reliability of DBOS for yourself.
@@ -41296,163 +41140,97 @@ At any point, crash the app.
 Then, restart it with `npm run start` and watch it seamlessly recover from where it left off.
 
 Congratulations, you've run your first durable workflow with DBOS!
-</article>
-
-<article className="col col--6">
-
-</article>
-
-</section>
 
 ##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
-<section className="row list">
-
-<article className="col col--6">
 You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
 First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh | sh
 ```
-</article>
-
-</section>
 
 **DBOS-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl config use dbos
 dbosctl login
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-node-starter
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-node-starter-key)
 ```
-</article>
 
-<article className="col col--6">
 Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 npm install @dbos-inc/dbos-enterprise
 ```
-</article>
 
-<article className="col col--6">
 Finally, restart your app from this terminal to connect it to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 npm run start
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to Conductor!
 You can view and manage its workflows from the [DBOS Console](https://console.dbos.dev).
-</article>
-
-<article className="col col--6">
-
-</article>
-
-</section>
 
 **Self-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Self-hosted Conductor needs a license key.
 To get a trial key, sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then log in with `dbosctl` and create the key.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl login --profile dbos
 export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
 ```
-</article>
 
-<article className="col col--6">
 Next, start Conductor and the DBOS Console with Docker.
 This downloads a Docker Compose file that runs Conductor, the Console, and a Postgres database for Conductor's own data, and waits until they are ready.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose up -d --wait
 ```
-</article>
 
-<article className="col col--6">
 Then, point `dbosctl` at your Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set local --url http://localhost:8090
 dbosctl config use local
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-node-starter
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-node-starter-key)
 ```
-</article>
 
-<article className="col col--6">
 Next, install the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `@dbos-inc/dbos-enterprise`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 npm install @dbos-inc/dbos-enterprise
 ```
-</article>
 
-<article className="col col--6">
 Then, point your app at your Conductor: add a `conductorURL` option to its `DBOS.launch` call in `src/main.ts`.
-</article>
 
-<article className="col col--6">
 ```typescript title="src/main.ts"
 await DBOS.launch({
   conductorKey: process.env.DBOS_CONDUCTOR_KEY,
@@ -41460,266 +41238,148 @@ await DBOS.launch({
   conductorURL: "ws://localhost:8090/",
 });
 ```
-</article>
 
-<article className="col col--6">
 Finally, restart your app from this terminal, so it picks up the key you exported.
-</article>
 
-<article className="col col--6">
 ```bash
 npm run build
 npm run start
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to your self-hosted Conductor!
 You can view and manage its workflows from your DBOS Console at http://localhost.
 
 This setup is for development and trials.
 To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
-</article>
 
-<article className="col col--6">
-
-</article>
-
-</section>
-
-<section className="row list">
-
-<article className="col col--6">
 Next:
 
 - Check out the [**DBOS programming guide**](./typescript/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./typescript/integrating-dbos.md) to make it reliable with just a few lines of code.
 - Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
-</article>
 
-</section>
-
-</LargeTabItem>
-
-<LargeTabItem value="golang" label="Go">
-
-:::tip
-Connect your AI agent to DBOS [skills](./golang/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
+**Go**
 
 ##### 1. Download an Application
 
-<section className="row list">
-<article className="col col--6">
-
 Download an example application and enter its directory.
 DBOS requires Go 1.26.0 or higher.
-</article>
-
-<article className="col col--6">
 
 ```shell
 git clone https://github.com/dbos-inc/dbos-demo-apps.git
 cd dbos-demo-apps/golang/dbos-go-starter
 ```
-</article>
-</section>
 
 ##### 2. Launch Postgres
-
-<section className="row list">
-<article className="col col--6">
 
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_DATABASE_URL` environment variable to your connection string.
 Otherwise, you can install the DBOS Go CLI and use it to start Postgres in a Docker container:
-</article>
-
-<article className="col col--6">
 
 ```shell
 go install github.com/dbos-inc/dbos-transact-golang/cmd/dbos@latest
 dbos postgres start
 export DBOS_SYSTEM_DATABASE_URL=postgres://postgres:dbos@localhost:5432/dbos_go_starter
 ```
-</article>
-</section>
 
 ##### 3. Start Your App
 
-<section className="row list">
-
-<article className="col col--6">
 Now, download dependencies and start your app!
-</article>
-
-<article className="col col--6">
 
 ```bash
 go mod tidy
 go run main.go
 ```
-</article>
-</section>
 
-<section className="row list">
-<article className="col col--6">
 To see that your app is working, visit this URL in your browser: http://localhost:8080/
 
 This app lets you test the reliability of DBOS for yourself. Launch a durable workflow and watch it execute its three steps. At any point, crash the app. Then, restart it with `go run main.go` and watch it seamlessly recover from where it left off.
 
 Congratulations, you've run your first durable workflow with DBOS!
-</article>
-
-<article className="col col--6">
-
-</article>
-</section>
 
 ##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
-<section className="row list">
-
-<article className="col col--6">
 You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
 First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh | sh
 ```
-</article>
-
-</section>
 
 **DBOS-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl config use dbos
 dbosctl login
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-go-starter
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-go-starter-key)
 ```
-</article>
 
-<article className="col col--6">
 The starter app already imports the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
 Finally, restart your app from this terminal to connect it to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 go run main.go
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to Conductor!
 You can view and manage its workflows from the [DBOS Console](https://console.dbos.dev).
-</article>
-
-<article className="col col--6">
-
-</article>
-
-</section>
 
 **Self-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Self-hosted Conductor needs a license key.
 To get a trial key, sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then log in with `dbosctl` and create the key.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl login --profile dbos
 export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
 ```
-</article>
 
-<article className="col col--6">
 Next, start Conductor and the DBOS Console with Docker.
 This downloads a Docker Compose file that runs Conductor, the Console, and a Postgres database for Conductor's own data, and waits until they are ready.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose up -d --wait
 ```
-</article>
 
-<article className="col col--6">
 Then, point `dbosctl` at your Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set local --url http://localhost:8090
 dbosctl config use local
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-go-starter
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-go-starter-key)
 ```
-</article>
 
-<article className="col col--6">
 The starter app already imports the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `go.dbos.dev/dbos-enterprise-go`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
 Then, point your app at your Conductor: add a `ConductorURL` field to its DBOS configuration in `main.go`.
-</article>
 
-<article className="col col--6">
 ```go title="main.go"
 dbosCtx, err = dbos.NewContext(context.Background(), dbos.Config{
     DatabaseURL:        os.Getenv("DBOS_SYSTEM_DATABASE_URL"),
@@ -41730,82 +41390,43 @@ dbosCtx, err = dbos.NewContext(context.Background(), dbos.Config{
     ConductorURL:       "ws://localhost:8090/",
 })
 ```
-</article>
 
-<article className="col col--6">
 Finally, restart your app from this terminal, so it picks up the key you exported.
-</article>
 
-<article className="col col--6">
 ```bash
 go run main.go
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to your self-hosted Conductor!
 You can view and manage its workflows from your DBOS Console at http://localhost.
 
 This setup is for development and trials.
 To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
-</article>
 
-<article className="col col--6">
-
-</article>
-
-</section>
-
-<section className="row list">
-
-<article className="col col--6">
 Next:
 
 - Check out the [**DBOS programming guide**](./golang/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./golang/integrating-dbos.md) to make it reliable with just a few lines of code.
 - Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
-</article>
 
-</section>
-
-</LargeTabItem>
-
-<LargeTabItem value="java" label="Java">
-
-:::tip
-Connect your AI agent to DBOS [skills](./java/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
+**Java**
 
 ##### 1. Download an Application
 
-<section className="row list">
-<article className="col col--6">
-
 Download an example application and enter its directory.
 DBOS requires Java 17 or higher.
-</article>
-
-<article className="col col--6">
 
 ```shell
 git clone https://github.com/dbos-inc/dbos-demo-apps.git
 cd dbos-demo-apps/java/dbos-starter
 ```
-</article>
-</section>
 
 ##### 2. Launch Postgres
-
-<section className="row list">
-<article className="col col--6">
 
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_JDBC_URL` environment variable to your connection string.
 Otherwise, you can start Postgres in a Docker container and set environment variables with these commands:
-</article>
-
-<article className="col col--6">
 
 ```shell
 docker run -d --name dbos-postgres -e POSTGRES_PASSWORD=dbos -p 5432:5432 postgres:17
@@ -41813,24 +41434,15 @@ export PGUSER=postgres
 export PGPASSWORD=dbos
 export DBOS_SYSTEM_JDBC_URL=jdbc:postgresql://localhost:5432/dbos_java_starter
 ```
-</article>
-</section>
 
 ##### 3. Start Your App
 
-<section className="row list">
-
-<article className="col col--6">
 Now, start your app!
-</article>
 
-<article className="col col--6">
 ```bash
 ./gradlew run
 ```
-</article>
 
-<article className="col col--6">
 To see that your app is working, visit this URL in your browser: http://localhost:7070/
 
 This app lets you test the reliability of DBOS for yourself.
@@ -41839,160 +41451,89 @@ At any point, crash the app.
 Then, restart it with `./gradlew run` and watch it seamlessly recover from where it left off.
 
 Congratulations, you've run your first durable workflow with DBOS!
-</article>
-
-<article className="col col--6">
-
-</article>
-
-<article className="col col--6">
-</article>
-
-</section>
 
 ##### 4. Connect to DBOS Conductor and Enterprise Extensions
 
-<section className="row list">
-
-<article className="col col--6">
 You can connect your app to [DBOS Conductor](./conductor/overview.md) hosted by DBOS, or self-host Conductor on your own infrastructure.
 
 First, install [`dbosctl`](./conductor/reference/dbosctl.md), the Conductor command-line client.
 On Windows, [download a release binary](https://github.com/dbos-inc/dbos-ctl/releases) instead.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfL https://raw.githubusercontent.com/dbos-inc/dbos-ctl/main/install.sh | sh
 ```
-</article>
-
-</section>
 
 **DBOS-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then configure a `dbosctl` profile and log in.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl config use dbos
 dbosctl login
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-starter-java
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-starter-java-key)
 ```
-</article>
 
-<article className="col col--6">
 The starter app already depends on the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
 Finally, restart your app from this terminal to connect it to Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 ./gradlew run
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to Conductor!
 You can view and manage its workflows from the [DBOS Console](https://console.dbos.dev).
-</article>
-
-<article className="col col--6">
-
-</article>
-
-</section>
 
 **Self-hosted**
 
-<section className="row list">
-
-<article className="col col--6">
 Self-hosted Conductor needs a license key.
 To get a trial key, sign up for an account on the [DBOS Console](https://console.dbos.dev/login-redirect), then log in with `dbosctl` and create the key.
 `dbosctl login` prints a URL and a code for you to approve in your browser.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set dbos --managed
 dbosctl login --profile dbos
 export DBOS_CONDUCTOR_LICENSE_KEY=$(dbosctl license-key create --profile dbos)
 ```
-</article>
 
-<article className="col col--6">
 Next, start Conductor and the DBOS Console with Docker.
 This downloads a Docker Compose file that runs Conductor, the Console, and a Postgres database for Conductor's own data, and waits until they are ready.
-</article>
 
-<article className="col col--6">
 ```bash
 curl -sSfLO https://docs.dbos.dev/conductor/docker-compose.yml
 docker compose up -d --wait
 ```
-</article>
 
-<article className="col col--6">
 Then, point `dbosctl` at your Conductor.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl config set local --url http://localhost:8090
 dbosctl config use local
 ```
-</article>
 
-<article className="col col--6">
 Register your app with Conductor and create an API key for it.
 The name you register must match your app's name in its DBOS configuration.
 The key is shown only once, so this saves it in `DBOS_CONDUCTOR_KEY` for your app.
-</article>
 
-<article className="col col--6">
 ```bash
 dbosctl app register dbos-starter-java
 export DBOS_CONDUCTOR_KEY=$(dbosctl api-key create dbos-starter-java-key)
 ```
-</article>
 
-<article className="col col--6">
 The starter app already depends on the [DBOS Enterprise Extensions](./enterprise-extensions.md) package, `dev.dbos:transact-enterprise`, which DBOS requires to connect to Conductor.
-</article>
 
-<article className="col col--6">
-</article>
-
-<article className="col col--6">
 Then, point your app at your Conductor: add `withConductorDomain` to its DBOS configuration in `app/src/main/java/org/example/App.java`.
-</article>
 
-<article className="col col--6">
 ```java title="app/src/main/java/org/example/App.java"
 DBOSConfig.defaults("dbos-starter-java")
     .withDatabaseUrl(dbUrl)
@@ -42003,109 +41544,63 @@ DBOSConfig.defaults("dbos-starter-java")
     .withConductorDomain("ws://localhost:8090/")
     .withAppVersion("0.2.0");
 ```
-</article>
 
-<article className="col col--6">
 Finally, restart your app from this terminal, so it picks up the key you exported.
-</article>
 
-<article className="col col--6">
 ```bash
 ./gradlew run
 ```
-</article>
 
-<article className="col col--6">
 Your app is now connected to your self-hosted Conductor!
 You can view and manage its workflows from your DBOS Console at http://localhost.
 
 This setup is for development and trials.
 To run Conductor in production, see the [self-hosting guide](./conductor/self-hosting/hosting-conductor.md).
-</article>
 
-<article className="col col--6">
-
-</article>
-
-</section>
-
-<section className="row list">
-
-<article className="col col--6">
 Next:
 
 - Check out the [**DBOS programming guide**](./java/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./java/integrating-dbos.md) to make it reliable with just a few lines of code.
 - Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
 - Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
-</article>
 
-</section>
-</LargeTabItem>
-<LargeTabItem value="rust" label="Rust">
+**Rust**
 
 :::caution Pre-production release
 DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
 Its API may still change in breaking ways between releases.
 :::
 
-:::tip
-Connect your AI agent to DBOS [skills](./rust/prompting.md).
-:::
-
 ##### 1. Download an Application
-
-<section className="row list">
-<article className="col col--6">
 
 Download an example application and enter its directory.
 DBOS requires Rust 1.97 or later.
-</article>
-
-<article className="col col--6">
 
 ```shell
 git clone https://github.com/dbos-inc/dbos-demo-apps.git
 cd dbos-demo-apps/rust/dbos-starter
 ```
-</article>
-</section>
 
 ##### 2. Launch Postgres
-
-<section className="row list">
-<article className="col col--6">
 
 DBOS requires a Postgres database.
 If you already have Postgres, you can set the `DBOS_SYSTEM_DATABASE_URL` environment variable to your connection string.
 Otherwise, you can start Postgres in a Docker container and set environment variables with these commands:
-</article>
-
-<article className="col col--6">
 
 ```shell
 docker run -d --name dbos-postgres -e POSTGRES_PASSWORD=dbos -p 5432:5432 postgres:17
 export PGUSER=postgres
 export PGPASSWORD=dbos
 ```
-</article>
-</section>
 
 ##### 3. Start Your App
 
-<section className="row list">
-
-<article className="col col--6">
 Now, start your app!
-</article>
 
-<article className="col col--6">
 ```bash
 cargo run
 ```
-</article>
 
-<article className="col col--6">
 To see that your app is working, visit this URL in your browser: http://localhost:8080/
 
 This app lets you test the reliability of DBOS for yourself.
@@ -42114,18 +41609,11 @@ At any point, crash the app.
 Then, restart it with `cargo run` and watch it seamlessly recover from where it left off.
 
 Congratulations, you've run your first durable workflow with DBOS!
-</article>
 
-<article className="col col--6">
 Next:
 
 - Check out the [**DBOS programming guide**](./rust/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./rust/integrating-dbos.md) to make it reliable with just a few lines of code.
-</article>
-
-</section>
-
-</LargeTabItem>
 
 ---
 
@@ -42241,6 +41729,10 @@ Its API may still change in breaking ways between releases.
 :::
 
 This guide shows you how to use DBOS to build Rust apps that are **resilient to any failure**.
+
+:::tip
+Connect your AI agent to DBOS [skills](./prompting.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
+:::
 
 ### 1. Setting Up Your Environment
 
@@ -42587,6 +42079,31 @@ npx skills add dbos-inc/agent-skills
 ```
 
 The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
+
+### Example Prompts
+
+After installing the skills, ask your coding agent to use DBOS. For example:
+
+**Build a new durable app:**
+
+```text
+Use DBOS to build a Rust service with Tokio that ingests webhook events
+and processes each one in a durable workflow. Validate the event,
+call the downstream API, and record the result as separate DBOS steps,
+so events are processed exactly once even if the service crashes.
+```
+
+**Add DBOS to an existing app:**
+
+```text
+Add DBOS to this Rust application. Turn the batch export function into a
+DBOS workflow that exports each table in its own step, and enqueue
+exports on a DBOS queue so no more than 3 run at once.
+```
+
+### Learn More
+
+For general coding agent setup and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
 
 ---
 
@@ -46389,7 +45906,7 @@ Within a few seconds, the app will recover and resume as if nothing happened.
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/typescript/widget-store).
 
-![Widget store UI](../../python/examples/assets/widget_store_ui.png)
+![Widget store UI](https://docs.dbos.dev/assets/images/widget_store_ui-a4c2b42a8c4b98b711e3a2aa714511c9.png)
 
 ### Building the Checkout Workflow
 
@@ -47915,7 +47432,7 @@ To learn more about programming with DBOS, check out [the programming guide](./p
 This guide shows you how to use DBOS to build TypeScript apps that are **resilient to any failure**.
 
 :::tip
-Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md).
+Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 :::
 
 ### 1. Setting Up Your App
@@ -48234,7 +47751,7 @@ You may also want to use the [DBOS MCP server](../integrations/mcp.md) so your m
 ### DBOS Agent Skills
 
 [Agent Skills](https://agentskills.io/home) help developers use AI agents to add DBOS durable workflows to their applications.
-DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills).
+DBOS provides open-source skills you can check out [here](https://github.com/dbos-inc/agent-skills), including `dbos-typescript` for the TypeScript SDK.
 
 To install them into your coding agent, run:
 
@@ -48243,6 +47760,31 @@ npx skills add dbos-inc/agent-skills
 ```
 
 The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
+
+### Example Prompts
+
+After installing the skills, ask your coding agent to use DBOS. For example:
+
+**Build a new durable app:**
+
+```text
+Use DBOS to build a TypeScript Express app that sends a welcome email
+sequence to new users. Register a durable workflow that sends one email
+per step and sleeps durably for a day between emails, so the sequence
+continues correctly across restarts and deployments.
+```
+
+**Add DBOS to an existing app:**
+
+```text
+Add DBOS to this Node.js application. Convert the background job that
+syncs data from our CRM into a DBOS workflow with each API page fetched
+in a separate step, and run it every hour as a DBOS scheduled workflow.
+```
+
+### Learn More
+
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
 
 ---
 
@@ -56381,9 +55923,6 @@ DBOS helps you write complex distributed programs in remarkably few lines of cod
 
 **AI Agents**
 
-<section className="row list">
-<article className="col col--5">
-
 Use durable workflows to build fault-tolerant and observable AI agents:
 
 - If a failure occurs after many iterations of a multi-turn agent, workflows help you recover from the last completed step instead of restarting from the beginning.
@@ -56393,9 +55932,6 @@ Use durable workflows to build fault-tolerant and observable AI agents:
 - Natively integrate with popular frameworks like [Pydantic AI](https://ai.pydantic.dev/durable_execution/dbos/), [LlamaIndex](https://developers.llamaindex.ai/python/llamaagents/workflows/dbos/), [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/#dbos) and [Google ADK](https://adk.dev/integrations/dbos/).
 
 [Learn More↗️](./ai/ai-quickstart.md)
-
-</article>
-<article className="col col--7">
 
 ```python
 @DBOS.workflow()
@@ -56414,13 +55950,7 @@ def research_query(topic):
   ...
 ```
 
-</article>
-</section>
-
 **Data Pipelines**
-
-<section className="row list">
-<article className="col col--5">
 
 Use durable workflows and queues to build fault-tolerant and observable data pipelines:
 
@@ -56429,9 +55959,6 @@ Use durable workflows and queues to build fault-tolerant and observable data pip
 - Queue flow control helps you manage the resource consumption of your pipelines by controlling how many tasks can run concurrently or how often tasks can start.
 
 [See an example ↗️](./python/examples/document-detective.md)
-
-</article>
-<article className="col col--7">
 
 ```python
 DBOS.register_queue("indexing_queue")
@@ -56444,13 +55971,7 @@ def indexing_workflow(urls):
     return [h.get_result() for h in handles]
 ```
 
-</article>
-</section>
-
 **Background Tasks**
-
-<section className="row list">
-<article className="col col--5">
 
 Launch durable background tasks using workflows and queues.
 
@@ -56460,9 +55981,6 @@ Launch durable background tasks using workflows and queues.
 
 [See an example ↗️](./python/examples/queue-worker.md)
 
-</article>
-<article className="col col--7">
-
 ```python
 @DBOS.workflow()
 def schedule_task(task, time_to_wait):
@@ -56470,13 +55988,7 @@ def schedule_task(task, time_to_wait):
     run_task(task)
 ```
 
-</article>
-</section>
-
 **Business Workflows**
-
-<section className="row list">
-<article className="col col--5">
 
 Add workflows to your business logic to make it resilient to any failure.
 
@@ -56484,9 +55996,6 @@ Add workflows to your business logic to make it resilient to any failure.
 - Workflows guarantee your critical business processes eventually complete, despite crashes, restarts, and failures.
 
 [See an example ↗️](./python/examples/widget-store.md)
-
-</article>
-<article className="col col--7">
 
 ```python
 @DBOS.step()
@@ -56500,9 +56009,6 @@ def checkout_workflow()
     ship_order()
     notify_customer()
 ```
-
-</article>
-</section>
 
 ### DBOS vs. Other Systems
 

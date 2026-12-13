@@ -1,6 +1,8 @@
 # Why DBOS?
 
-> :::info
+> Learn how DBOS provides durable execution, workflow orchestration, and automatic recovery using your existing database.
+
+:::info
 
 If you're building AI agents, also check out the [AI Quickstart](./ai/ai-quickstart.md).
 
@@ -59,9 +61,6 @@ DBOS helps you write complex distributed programs in remarkably few lines of cod
 
 **AI Agents**
 
-<section className="row list">
-<article className="col col--5">
-
 Use durable workflows to build fault-tolerant and observable AI agents:
 
 - If a failure occurs after many iterations of a multi-turn agent, workflows help you recover from the last completed step instead of restarting from the beginning.
@@ -71,9 +70,6 @@ Use durable workflows to build fault-tolerant and observable AI agents:
 - Natively integrate with popular frameworks like [Pydantic AI](https://ai.pydantic.dev/durable_execution/dbos/), [LlamaIndex](https://developers.llamaindex.ai/python/llamaagents/workflows/dbos/), [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/#dbos) and [Google ADK](https://adk.dev/integrations/dbos/).
 
 [Learn More↗️](./ai/ai-quickstart.md)
-
-</article>
-<article className="col col--7">
 
 ```python
 @DBOS.workflow()
@@ -92,13 +88,7 @@ def research_query(topic):
   ...
 ```
 
-</article>
-</section>
-
 **Data Pipelines**
-
-<section className="row list">
-<article className="col col--5">
 
 Use durable workflows and queues to build fault-tolerant and observable data pipelines:
 
@@ -107,9 +97,6 @@ Use durable workflows and queues to build fault-tolerant and observable data pip
 - Queue flow control helps you manage the resource consumption of your pipelines by controlling how many tasks can run concurrently or how often tasks can start.
 
 [See an example ↗️](./python/examples/document-detective.md)
-
-</article>
-<article className="col col--7">
 
 ```python
 DBOS.register_queue("indexing_queue")
@@ -122,13 +109,7 @@ def indexing_workflow(urls):
     return [h.get_result() for h in handles]
 ```
 
-</article>
-</section>
-
 **Background Tasks**
-
-<section className="row list">
-<article className="col col--5">
 
 Launch durable background tasks using workflows and queues.
 
@@ -138,9 +119,6 @@ Launch durable background tasks using workflows and queues.
 
 [See an example ↗️](./python/examples/queue-worker.md)
 
-</article>
-<article className="col col--7">
-
 ```python
 @DBOS.workflow()
 def schedule_task(task, time_to_wait):
@@ -148,13 +126,7 @@ def schedule_task(task, time_to_wait):
     run_task(task)
 ```
 
-</article>
-</section>
-
 **Business Workflows**
-
-<section className="row list">
-<article className="col col--5">
 
 Add workflows to your business logic to make it resilient to any failure.
 
@@ -162,9 +134,6 @@ Add workflows to your business logic to make it resilient to any failure.
 - Workflows guarantee your critical business processes eventually complete, despite crashes, restarts, and failures.
 
 [See an example ↗️](./python/examples/widget-store.md)
-
-</article>
-<article className="col col--7">
 
 ```python
 @DBOS.step()
@@ -178,9 +147,6 @@ def checkout_workflow()
     ship_order()
     notify_customer()
 ```
-
-</article>
-</section>
 
 ## DBOS vs. Other Systems
 

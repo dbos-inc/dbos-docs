@@ -7,7 +7,7 @@
 You can view your application's logs from your application's cloud console page.
 Logs are paginated and ordered chronologically.
 
-![Logs](./assets/cc-logs.png)
+![Logs](https://docs.dbos.dev/assets/images/cc-logs-a51803362401366d069275e438ab4edf.png)
 
 ### Traces
 
@@ -16,4 +16,4 @@ You can filter traces by application, time, operation, type, and status.
 Traces are sorted chronologically and displayed hierarchically.
 You can click on a trace or span to see detailed information about it.
 
-![Logs](./assets/cc-traces.png)
+![Logs](https://docs.dbos.dev/assets/images/cc-traces-e7e3312b794a268590d9f26950e2f4f0.png)

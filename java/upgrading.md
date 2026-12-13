@@ -664,7 +664,7 @@ No configuration changes are required; DBOS auto-detects CockroachDB and adjusts
 #### Admin server
 
 The built-in admin server is deprecated. It still ships, and will be removed in a future release.
-Use [DBOS Conductor](https://docs.dbos.dev/conductor) instead.
+Use [DBOS Conductor](../conductor/overview.md) instead.
 
 The related configuration APIs — `withAdminServer()`, `disableAdminServer()`, `enableAdminServer()`, and `withAdminServerPort()` on `DBOSConfig`, and the `dbos.admin-server.*` properties in Spring Boot — are deprecated alongside it.
 

@@ -126,7 +126,7 @@ DBOS Cloud may, from time to time, stop your microVMs due to a variety of reason
  1. Stops routing new HTTP traffic to the VM.
  2. Sends SIGTERM to the `dbos` process (launched by your start command) and waits up to 10 seconds for it to exit.
  3. If the process is still running, terminates it forcefully.
- 
+
 Any `PENDING` workflows run by the microVM are then recovered on another VM. See below.
 
 ### Workflow Recovery

@@ -11,7 +11,7 @@ The rest of this guide will assume you have a local application.
 
 ### 2. Connect to Lakebase
 
-<LargeTabItem value="password" label="Native Postgres Password Authentication">
+**Native Postgres Password Authentication**
 
 From the "Roles & Databases" tab of your Lakebase console, create a Postgres role that you will use to access your Lakebase database from your DBOS application.
 
@@ -31,8 +31,7 @@ When you are ready, copy the connection string (including the password) from the
 export DBOS_SYSTEM_DATABASE_URL="<your connection string>"
 ```
 
-</LargeTabItem>
-<LargeTabItem value="oauth" label="OAuth Token Authentication">
+**OAuth Token Authentication**
 
 :::info
 Programmatic OAuth token generation through the Databricks SDK is only available in Python.
@@ -135,8 +134,6 @@ DBOS creates its system tables when it launches, so your Postgres role needs `CR
 To run your application with fewer privileges, create the tables ahead of time as described in [Managing Postgres](../production/checklist.md#managing-postgres).
 For an OAuth role, use a freshly generated token as the password in the connection string you pass to the migration command.
 :::
-
-</LargeTabItem>
 
 ### 3. Launch Your Application
 

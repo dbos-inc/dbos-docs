@@ -20,7 +20,7 @@ Examples include:
  - Kafka message consumers
  - SQS/JMS message receivers
  - Clock-based schedulers
- 
+
 What event receivers have in common is that they run in the background and execute DBOS functions in response to externally-triggered circumstances.
 
 ### Lifecycle Listener Architecture

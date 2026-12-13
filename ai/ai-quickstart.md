@@ -15,7 +15,7 @@ In particular, integrating DBOS to your agents gives you:
 
 You can integrate DBOS into an agent built in regular Python or TypeScript, or use native integrations with popular agentic frameworks like [Pydantic AI](https://ai.pydantic.dev/durable_execution/dbos), [LlamaIndex](https://developers.llamaindex.ai/python/llamaagents/workflows/dbos/), [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/#dbos), [Google ADK](https://adk.dev/integrations/dbos/), and the [Vercel AI SDK](https://ai-sdk.dev/).
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 ### 1. Install DBOS
 `pip install` DBOS into your application.
@@ -85,8 +85,7 @@ def evaluate_results_step(
 
 To learn more about how to build with DBOS Python, check out the [Python docs](../python/programming-guide.md).
 
-</LargeTabItem>
-<LargeTabItem value="typescript" label="TypeScript">
+**TypeScript**
 
 ### 1. Install DBOS
 `npm install` DBOS into your application.
@@ -147,8 +146,7 @@ const evaluation = await DBOS.runStep(
 
 To learn more about how to build with DBOS TypeScript, check out the [TypeScript docs](../typescript/programming-guide.md).
 
-</LargeTabItem>
-<LargeTabItem value="pydantic" label="Pydantic AI">
+**Pydantic AI**
 
 ### 1. Install Pydantic AI with DBOS
 
@@ -204,8 +202,7 @@ Custom tool functions can optionally be decorated with `@DBOS.step` if they invo
 
 To learn more, check out the [Pydantic AI integration guide](../integrations/pydantic-ai.md) and the [Pydantic AI docs](https://ai.pydantic.dev/durable_execution/dbos).
 
-</LargeTabItem>
-<LargeTabItem value="llamaindex" label="LlamaIndex">
+**LlamaIndex**
 
 ### 1. Install LlamaIndex with DBOS
 
@@ -263,8 +260,7 @@ asyncio.run(main())
 
 To learn more, check out the [LlamaIndex integration guide](../integrations/llamaindex.md) and the [LlamaIndex docs](https://developers.llamaindex.ai/python/llamaagents/workflows/dbos/).
 
-</LargeTabItem>
-<LargeTabItem value="openai" label="OpenAI Agents SDK">
+**OpenAI Agents SDK**
 
 ### 1. Install DBOS and the OpenAI Agents Integration
 
@@ -321,8 +317,7 @@ if __name__ == "__main__":
 
 To learn more, check out the [OpenAI Agents SDK integration guide](../integrations/openai-agents.md) and the [OpenAI Agents SDK documentation](https://openai.github.io/openai-agents-python/running_agents/#dbos).
 
-</LargeTabItem>
-<LargeTabItem value="google-adk" label="Google ADK">
+**Google ADK**
 
 ### 1. Install DBOS and the Google ADK Integration
 
@@ -396,8 +391,7 @@ if __name__ == "__main__":
 
 To learn more, check out the [Google ADK integration guide](../integrations/google-adk.md) and the [Google ADK documentation](https://adk.dev/integrations/dbos).
 
-</LargeTabItem>
-<LargeTabItem value="vercel-ai" label="Vercel AI SDK">
+**Vercel AI SDK**
 
 ### 1. Install DBOS and the Vercel AI Integration
 
@@ -457,17 +451,7 @@ Wrap your tools with [`durableTools`](../integrations/vercel-ai.md#durable-tools
 
 To learn more, check out the [Vercel AI SDK integration guide](../integrations/vercel-ai.md) and the [Vercel AI SDK documentation](https://ai-sdk.dev/).
 
-</LargeTabItem>
-
 ## Using Coding Agents
 
-DBOS provides agent skills to help you use coding agents to add DBOS to your AI applications.
-Learn more about them here:
-
-- [AI-assisted development in Python](../python/prompting.md)
-- [AI-assisted development in TypeScript](../typescript/prompting.md)
-- [AI-assisted development in Go](../golang/prompting.md)
-- [AI-assisted development in Java](../java/prompting.md)
-
-Additionally, DBOS provides an MCP server so your agents can observe and monitor your workflows and help you find and catch issues.
-Learn more about it [here](../integrations/mcp.md).
+To use coding agents such as Claude Code, Cursor, or Codex to add DBOS to your AI applications, see [Develop with AI](../develop-with-ai.md).
+It covers installing the DBOS agent skills, debugging workflows with the DBOS MCP server, and AI-readable DBOS documentation.

@@ -2,7 +2,7 @@
 
 > Here's how to connect your DBOS application running on your computer or cloud environment to your CockroachDB database.
 
-<LargeTabItem value="python" label="Python">
+**Python**
 
 ### 1. Set up a Local Application
 
@@ -61,8 +61,7 @@ DBOS.launch()
 
 When you launch your application, it should connect to your CockroachDB database!
 
-</LargeTabItem>
-<LargeTabItem value="typescript" label="TypeScript">
+**TypeScript**
 
 ### 1. Set up a Local Application
 
@@ -102,8 +101,7 @@ await DBOS.launch();
 
 When you launch your application, it should connect to your CockroachDB database!
 
-</LargeTabItem>
-<LargeTabItem value="golang" label="Go">
+**Go**
 
 ### 1. Set up a Local Application
 
@@ -145,4 +143,3 @@ When you launch your application, DBOS will detect CockroachDB and automatically
 - LISTEN/NOTIFY (not supported by CockroachDB) is replaced with polling-based notifications.
 - Schema migrations are adapted for CockroachDB compatibility.
 
-</LargeTabItem>

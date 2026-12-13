@@ -7,7 +7,7 @@
 To show the pipeline works, we'll also build a simple chat agent that can accurately answer questions about the indexed documents.
 For example, after ingesting the last few years of Apple 10-K filings, the chat agent can accurately answer questions about Apple's financials:
 
-![Document Detective UI](./assets/document_detective.png)
+![Document Detective UI](https://docs.dbos.dev/assets/images/document_detective-d5318965aecd181334392e0ea0e9d772.png)
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/python/document-detective).
 

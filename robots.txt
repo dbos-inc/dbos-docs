@@ -1,0 +1,6 @@
+# Search engines and AI crawlers are welcome to crawl all of the DBOS documentation.
+# Machine-readable docs: https://docs.dbos.dev/llms.txt and https://docs.dbos.dev/llms-full.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.dbos.dev/sitemap.xml

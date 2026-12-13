@@ -11,7 +11,7 @@ This app demonstrates how DBOS enables:
 
 All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-apps/tree/main/python/deploy-tracker-slackbot).
 
-![Deploy Tracker Slackbot](./assets/deploy-bot.png)
+![Deploy Tracker Slackbot](https://docs.dbos.dev/assets/images/deploy-bot-dc491a02f7d0e8c992e02d1b43423c23.png)
 
 ## Main Deployment Workflow
 
