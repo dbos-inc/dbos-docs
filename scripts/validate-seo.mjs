@@ -113,7 +113,11 @@ for (const p of contentPages) {
     fail('markdown', `${p.route} has no Markdown version (${md})`);
     continue;
   }
-  const head = fs.readFileSync(path.join(buildDir, md), 'utf8').slice(0, 200).trimStart().toLowerCase();
+  const mdText = fs.readFileSync(path.join(buildDir, md), 'utf8');
+  if (mdText.includes('pathname:///')) {
+    fail('markdown', `${md} contains a pathname:/// link (run scripts/fix-markdown-links.mjs)`);
+  }
+  const head = mdText.slice(0, 200).trimStart().toLowerCase();
   if (head.startsWith('<!doctype') || head.startsWith('<html')) {
     fail('markdown', `${md} contains HTML, not Markdown`);
   }
@@ -157,6 +161,11 @@ for (const [target, from] of brokenLinks) {
 // llms.txt links must point at Markdown files that exist in this build.
 if (fileSet.has('llms.txt')) {
   const llms = fs.readFileSync(path.join(buildDir, 'llms.txt'), 'utf8');
+  for (const f of ['llms.txt', 'llms-full.txt']) {
+    if (fileSet.has(f) && fs.readFileSync(path.join(buildDir, f), 'utf8').includes('pathname:///')) {
+      fail('llms-txt', `${f} contains a pathname:/// link`);
+    }
+  }
   const links = [...llms.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
   let internal = 0;
   for (const link of links) {

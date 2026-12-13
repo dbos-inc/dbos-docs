@@ -95,9 +95,9 @@ The DBOS documentation is available in formats designed for AI agents and LLMs, 
 
 | Resource | Description |
 | --- | --- |
-| [`llms.txt`](https://docs.dbos.dev/llms.txt) | A structured index of the documentation, organized by topic and programming language, with links to Markdown versions of each page. |
-| [`llms-full.txt`](https://docs.dbos.dev/llms-full.txt) | The full text of the documentation in a single file. |
-| Markdown pages | Every documentation page is available as Markdown by adding `.md` to its URL, for example [`https://docs.dbos.dev/python/tutorials/workflow-tutorial.md`](https://docs.dbos.dev/python/tutorials/workflow-tutorial.md). You can also open the Markdown version of any page with the **View as Markdown** link at the top of the page. |
+| [`llms.txt`](pathname:///llms.txt) | A structured index of the documentation, organized by topic and programming language, with links to Markdown versions of each page. |
+| [`llms-full.txt`](pathname:///llms-full.txt) | The full text of the documentation in a single file. |
+| Markdown pages | Every documentation page is available as Markdown by adding `.md` to its URL, for example [`/python/tutorials/workflow-tutorial.md`](pathname:///python/tutorials/workflow-tutorial.md). You can also open the Markdown version of any page with the **View as Markdown** link at the top of the page. |
 
 To give your agent DBOS context without installing skills, paste the `llms.txt` URL into your prompt and ask the agent to read the pages it needs.
 
