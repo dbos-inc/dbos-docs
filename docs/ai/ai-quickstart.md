@@ -476,13 +476,5 @@ To learn more, check out the [Vercel AI SDK integration guide](../integrations/v
 
 ## Using Coding Agents
 
-DBOS provides agent skills to help you use coding agents to add DBOS to your AI applications.
-Learn more about them here:
-
-- [AI-assisted development in Python](../python/prompting.md)
-- [AI-assisted development in TypeScript](../typescript/prompting.md)
-- [AI-assisted development in Go](../golang/prompting.md)
-- [AI-assisted development in Java](../java/prompting.md)
-
-Additionally, DBOS provides an MCP server so your agents can observe and monitor your workflows and help you find and catch issues.
-Learn more about it [here](../integrations/mcp.md).
+To use coding agents such as Claude Code, Cursor, or Codex to add DBOS to your AI applications, see [Develop with AI](../develop-with-ai.md).
+It covers installing the DBOS agent skills, debugging workflows with the DBOS MCP server, and AI-readable DBOS documentation.
