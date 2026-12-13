@@ -13,8 +13,8 @@ DBOS is a library for building reliable programs.
 This guide shows you how to install and run it on your computer.
 
 :::tip Using an AI coding agent?
-Install the DBOS agent skills so Claude Code, Cursor, Codex, or another coding agent can build DBOS apps for you: `npx skills add dbos-inc/agent-skills`.
-See [Develop with AI](./develop-with-ai.md) for example prompts, MCP setup, and AI-readable documentation.
+Install DBOS Agent Skills for your coding agent: `npx skills add dbos-inc/agent-skills`.
+See [Develop with AI](./develop-with-ai.md) for more.
 :::
 
 <LargeTabs groupId="language"  queryString="language">
