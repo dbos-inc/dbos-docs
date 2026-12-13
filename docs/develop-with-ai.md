@@ -29,16 +29,16 @@ npx skills add dbos-inc/agent-skills
 
 The [Skills CLI](https://skills.sh/) is compatible with most coding agents, including Claude Code, Codex, Antigravity, and Cursor.
 
-The repository includes a skill for each DBOS SDK:
+The repository includes these skills:
 
-| Skill | SDK |
+| Skill | Use it for |
 | --- | --- |
-| `dbos-python` | [DBOS Python](./python/programming-guide.md) |
-| `dbos-typescript` | [DBOS TypeScript](./typescript/programming-guide.md) |
-| `dbos-golang` | [DBOS Go](./golang/programming-guide.md) |
-| `dbos-java` | [DBOS Java](./java/programming-guide.md) |
-| `dbos-rust` | [DBOS Rust](./rust/programming-guide.md) |
-| `dbos-conductor-self-hosting` | [Self-hosted DBOS Conductor](./conductor/self-hosting/hosting-conductor.md) |
+| `dbos-python` | Building with [DBOS Python](./python/programming-guide.md) |
+| `dbos-typescript` | Building with [DBOS TypeScript](./typescript/programming-guide.md) |
+| `dbos-golang` | Building with [DBOS Go](./golang/programming-guide.md) |
+| `dbos-java` | Building with [DBOS Java](./java/programming-guide.md) |
+| `dbos-rust` | Building with [DBOS Rust](./rust/programming-guide.md) |
+| `dbos-conductor-self-hosting` | [Self-hosting DBOS Conductor](./conductor/self-hosting/hosting-conductor.md) |
 
 ## Start Building
 
