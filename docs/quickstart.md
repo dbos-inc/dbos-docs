@@ -1,4 +1,5 @@
 ---
+description: Install DBOS and build your first durable application in Python, TypeScript, Go, Java, or Rust.
 toc_max_heading_level: 2
 hide_table_of_contents: true
 ---
@@ -10,6 +11,11 @@ import ConductorSelfHostSetup from '@site/docs/partials/_conductor_self_host_set
 
 DBOS is a library for building reliable programs.
 This guide shows you how to install and run it on your computer.
+
+:::tip Using an AI coding agent?
+Install the DBOS agent skills so Claude Code, Cursor, Codex, or another coding agent can build DBOS apps for you: `npx skills add dbos-inc/agent-skills`.
+See [Develop with AI](./develop-with-ai.md) for example prompts, MCP setup, and AI-readable documentation.
+:::
 
 <LargeTabs groupId="language"  queryString="language">
 <LargeTabItem value="python" label="Python">

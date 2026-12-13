@@ -26,6 +26,11 @@ const sidebars = {
     },
     {
       type: 'doc',
+      id: 'develop-with-ai',
+      label: 'Develop with AI',
+    },
+    {
+      type: 'doc',
       id: 'why-dbos',
       label: 'Why DBOS?',
     },

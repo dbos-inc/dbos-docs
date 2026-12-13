@@ -1,4 +1,5 @@
 ---
+description: Learn how DBOS checkpoints workflow progress in Postgres, recovers interrupted executions, and scales with your database.
 hide_table_of_contents: false
 title: DBOS Architecture
 pagination_next: null

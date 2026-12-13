@@ -6,6 +6,7 @@
     "docusaurus": "docusaurus",
     "start": "docusaurus start -p 4000",
     "build": "docusaurus build",
+    "validate:seo": "node scripts/validate-seo.mjs build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
