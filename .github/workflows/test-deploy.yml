@@ -26,3 +26,5 @@ jobs:
         run: npm ci
       - name: Test build website
         run: npm run build
+      - name: Validate SEO and AEO
+        run: npm run validate:seo

@@ -1,4 +1,5 @@
 ---
+description: Install DBOS and build your first durable application in Python, TypeScript, Go, Java, or Rust.
 toc_max_heading_level: 2
 hide_table_of_contents: true
 ---
@@ -11,12 +12,13 @@ import ConductorSelfHostSetup from '@site/docs/partials/_conductor_self_host_set
 DBOS is a library for building reliable programs.
 This guide shows you how to install and run it on your computer.
 
+:::tip Using an AI coding agent?
+Install DBOS Agent Skills for your coding agent: `npx skills add dbos-inc/agent-skills`.
+See [Develop with AI](./develop-with-ai.md) for more.
+:::
+
 <LargeTabs groupId="language"  queryString="language">
 <LargeTabItem value="python" label="Python">
-
-:::tip
-Connect your AI agent to DBOS [skills](./python/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
 
 <section className="row list">
 <article className="col col--6">
@@ -286,10 +288,6 @@ Next:
 
 <LargeTabItem value="typescript" label="TypeScript">
 
-:::tip
-Connect your AI agent to DBOS [skills](./typescript/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
-
 <section className="row list">
 <article className="col col--6">
 
@@ -545,10 +543,6 @@ Next:
 
 <LargeTabItem value="golang" label="Go">
 
-:::tip
-Connect your AI agent to DBOS [skills](./golang/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
-
 #### 1. Download an Application
 
 <section className="row list">
@@ -785,10 +779,6 @@ Next:
 </LargeTabItem>
 
 <LargeTabItem value="java" label="Java">
-
-:::tip
-Connect your AI agent to DBOS [skills](./java/prompting.md) and [MCP server](./integrations/mcp.md).
-:::
 
 #### 1. Download an Application
 
@@ -1033,10 +1023,6 @@ Next:
 :::caution Pre-production release
 DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
 Its API may still change in breaking ways between releases.
-:::
-
-:::tip
-Connect your AI agent to DBOS [skills](./rust/prompting.md).
 :::
 
 #### 1. Download an Application

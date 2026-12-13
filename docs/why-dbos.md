@@ -1,4 +1,5 @@
 ---
+description: Learn how DBOS provides durable execution, workflow orchestration, and automatic recovery using your existing database.
 hide_table_of_contents: false
 hide_title: false
 title: Why DBOS?

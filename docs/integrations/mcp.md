@@ -1,4 +1,5 @@
 ---
+description: Connect AI coding agents to DBOS Conductor to inspect workflows, debug failures, and manage executions.
 sidebar_position: 35
 title: DBOS MCP Server
 toc_max_heading_level: 3
@@ -9,6 +10,7 @@ This enables your LLM or agent to retrieve information on your applications' wor
 To use the server, your application should be connected to [Conductor](../conductor/overview.md).
 
 You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
+For an overview of developing DBOS applications with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 
 ## Setup
 

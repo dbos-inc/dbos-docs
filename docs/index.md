@@ -1,4 +1,5 @@
 ---
+description: Learn how to build reliable applications with DBOS, an open-source, Postgres-native durable execution and workflow orchestration library.
 sidebar_position: 1
 ---
 
@@ -177,6 +178,41 @@ import { FaHackerNews } from "react-icons/fa6";
 
 </LargeTabItem>
 </LargeTabs>
+
+### Develop with AI
+
+import { TbTerminal2, TbBug, TbFileText, TbRobot } from "react-icons/tb";
+
+<section className="row list">
+  <IndexCardLink
+    label="Build with AI Coding Agents"
+    href="/develop-with-ai"
+    description="Install DBOS agent skills so Claude Code, Cursor, or Codex can build durable apps for you"
+    index="1"
+    icon={<TbTerminal2 color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Debug Workflows with MCP"
+    href="/integrations/mcp"
+    description="Let your coding agent inspect, debug, and manage your workflows"
+    index="2"
+    icon={<TbBug color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="AI-Readable Docs"
+    href="/develop-with-ai#documentation-for-ai-agents"
+    description="Point your agent at llms.txt and Markdown versions of every page"
+    index="3"
+    icon={<TbFileText color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Build Durable AI Agents"
+    href="/ai/ai-quickstart"
+    description="Make your own AI agents reliable and resilient to failures with durable workflows"
+    index="4"
+    icon={<TbRobot color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+</section>
 
 ### Example Applications
 import { MdOutlineShoppingCart } from "react-icons/md";
