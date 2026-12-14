@@ -329,6 +329,9 @@ Setting `concurrency` to 0 also pauses a queue, but a narrower limit can't excee
 :::warning
 If your application calls `dbos.registerQueue` on startup, the next process to start can overwrite settings you applied at runtime via `updateQueue`.
 Either update the `registerQueue` call to match the new configuration, or pass `QueueConflictResolution.NEVER_UPDATE` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `dbos.launch()`.
+From then on, older versions that call `dbos.registerQueue` with the [default conflict policy](../reference/queues.md#queueconflictresolution) leave existing queues unchanged.
 :::
 
 You can also find, list, and delete queues:
