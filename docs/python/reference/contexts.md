@@ -1471,6 +1471,8 @@ This sets its status to `CANCELLED` and preempts its execution (interrupting it 
 - **cancel_children**: If `True`, also recursively cancels all child workflows started by this workflow.
 - **shard_key**: The workflow's [shard key](../tutorials/sharding.md).
 
+A workflow can't cancel itself.
+
 ### cancel_workflow_async
 
 Coroutine version of [`cancel_workflow`](#cancel_workflow).
@@ -1510,6 +1512,7 @@ DBOS.resume_workflow(
 Resume a workflow from its last completed step.
 You can use this to resume workflows that are cancelled or have exceeded their maximum recovery attempts.
 Raises `DBOSNonExistentWorkflowError` if the workflow does not exist.
+A workflow can't resume itself.
 
 **Parameters:**
 - `queue_name`: Move the resumed workflow to this queue.
@@ -1665,6 +1668,8 @@ Delete a workflow and all its associated data (inputs, outputs, step results, et
 - **workflow_id**: The ID of the workflow to delete.
 - **delete_children**: If `True`, also recursively deletes all child workflows started by this workflow.
 - **shard_key**: The workflow's [shard key](../tutorials/sharding.md).
+
+A workflow can't delete itself.
 
 :::warning
 This operation is irreversible. Once a workflow is deleted, it cannot be recovered, resumed, or forked.
