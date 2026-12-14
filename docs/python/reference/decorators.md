@@ -289,6 +289,7 @@ See the [durable objects tutorial](../tutorials/durable-objects.md) for a guide 
 ```python
 DBOS.durable_object(
   name: str,
+  *,
   serialization_type: Optional[WorkflowSerializationFormat] = None,
 )
 ```

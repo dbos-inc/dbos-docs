@@ -277,7 +277,7 @@ State is not tied to any workflow, so deleting workflows doesn't delete it.
 - **object_id**: The object ID of the durable object instance.
 - **key**: The state key.
 - **value**: The serialized value.
-- **serialization**: The name of the serialization format used for the value. Null if the default serializer was used.
+- **serialization**: The name of the serialization format used for the value, such as `py_pickle` or `portable_json`.
 - **updated_at**: The epoch timestamp (in milliseconds) at which the value was last written.
 
 The primary key is (`application_name`, `object_name`, `object_id`, `key`).
