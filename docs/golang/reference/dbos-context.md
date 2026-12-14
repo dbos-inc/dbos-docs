@@ -69,6 +69,7 @@ type Client interface {
     SetLatestApplicationVersion(_ Client, versionName string) error
     RenameApplication(_ Client, input RenameApplicationInput) (ApplicationRowCounts, error)
 
+    CheckConnection(_ Client) error
     Shutdown(_ Client, timeout time.Duration) error
 }
 ```
@@ -126,7 +127,7 @@ type Context interface {
 
 ## Who can do what
 
-- **Every method in the `Client` interface** works from a standalone client and from any `Context`, before or after `Launch()`. These operations talk directly to the system database. One exception: on the `Context` a step body receives, mutating operations return an error — see [Calling DBOS operations from steps](./workflows-steps.md#calling-dbos-operations-from-steps). When called from workflow code, these operations are checkpointed as steps (`DBOS.*` step names in the workflow's step list).
+- **Client operations** are available on a standalone database client and on a `Context` before or after `Launch()`. A client [connected through Conductor](#connecting-through-conductor) supports a subset of these operations. On the `Context` a step body receives, mutating operations return an error — see [Calling DBOS operations from steps](./workflows-steps.md#calling-dbos-operations-from-steps). When called on a workflow's `Context`, workflow operations are checkpointed as steps (`DBOS.*` step names in the workflow's step list).
 - **`Launch()`, workflow registration ([`RegisterWorkflow`](./workflows-steps.md#registerworkflow)), and `SetAlertHandler`** require a `Context`; registration and `SetAlertHandler` must happen before `Launch()`.
 - **Starting workflows (with [`RunWorkflow`](./workflows-steps.md#runworkflow))** requires a launched `Context`.
 - **Workflow-scope methods** ([`RunAsStep`](./workflows-steps.md#runasstep), [`Recv`](./methods.md#recv), [`SetEvent`](./methods.md#setevent), [`WriteStream`](./methods.md#writestream), [`CloseStream`](./methods.md#closestream), [`Sleep`](./methods.md#sleep), [`GetWorkflowID`](./methods.md#getworkflowid), [`GetStepID`](./methods.md#getstepid), [`GetAuthenticatedUser`](./methods.md#getauthenticateduser), [`GetShardKey`](./methods.md#getshardkey), [`Patch`](./workflows-steps.md#patch)) can only be called on the `Context` a workflow function receives.
@@ -186,7 +187,8 @@ Calling it on a context derived from that one (with [`WithTimeout`](#withtimeout
 func NewClient(ctx context.Context, config ClientConfig) (Client, error)
 ```
 
-Create a standalone `Client`, to interact with a DBOS application from external code — a process that registers no workflows and never calls `Launch()`.
+Create a standalone `Client` to interact with a DBOS application through its system database or [through Conductor](#connecting-through-conductor).
+Set exactly one of `DatabaseURL`, `SystemDBPool`, `SQLiteSystemDB`, or `ConductorAPIKey`.
 
 **Parameters:**
 - `ctx`: A context for initialization operations
@@ -194,8 +196,10 @@ Create a standalone `Client`, to interact with a DBOS application from external 
 
 ```go
 type ClientConfig struct {
-    DatabaseURL            string          // Connection string to your system database. May be a PostgreSQL (postgres://...) or SQLite (sqlite:...) URL. Exactly one of DatabaseURL, SystemDBPool, or SQLiteSystemDB is required.
-    AppName                string          // The application this client acts on behalf of (optional)
+    DatabaseURL            string          // Connection string to your system database. May be a PostgreSQL (postgres://...) or SQLite (sqlite:...) URL.
+    AppName                string          // The target application (required with ConductorAPIKey)
+    ConductorAPIKey        string          // Reach AppName through Conductor
+    ConductorURL           string          // WebSocket URL for self-hosted Conductor
     SystemDBPool           *pgxpool.Pool   // A custom Postgres/CockroachDB connection pool. Optional; takes precedence over DatabaseURL. Mutually exclusive with SQLiteSystemDB.
     SQLiteSystemDB         *sql.DB         // A custom SQLite handle (e.g. from modernc.org/sqlite). Optional; takes precedence over DatabaseURL. Mutually exclusive with SystemDBPool.
     DatabaseSchema         string          // Database schema name (defaults to "dbos")
@@ -207,7 +211,7 @@ type ClientConfig struct {
 }
 ```
 
-`NewClient` connects to the system database and starts a notification listener (or a poller on backends without listen/notify support), so every client operation — including blocking ones like `GetEvent` — works without launching the DBOS runtime.
+With a database connection, `NewClient` starts a notification listener (or a poller on backends without listen/notify support), so every client operation — including blocking ones like `GetEvent` — works without launching the DBOS runtime.
 Startup follows the same rules as `NewContext`, including `SystemDBStartupTimeout` — see [System database startup](./configuration.md#system-database-startup).
 Unlike `NewContext`, a client never creates or migrates the system database: it verifies the schema instead, and `NewClient` fails if the system database is missing or behind the version this build of DBOS requires.
 Migrate it from the application (`NewContext`) or out of band with the `dbos migrate` [CLI command](./cli.md).
@@ -217,7 +221,7 @@ To connect to a [sharded system database](../tutorials/sharding.md), set `Shardi
 Because workflows are not registered with a client, operations that take a workflow function reference on a `Context` take a workflow **name** (string) from a client — for example [`Enqueue`](./methods.md#enqueue), or the `WorkflowName` field of [`ScheduleSpec`](./methods.md#schedulespec).
 
 `AppName` is the application on whose behalf this client acts: workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows.
-A client with no `AppName` sees every application's rows, but everything it creates is owned by no application.
+A database client with no `AppName` sees every application's rows, but everything it creates is owned by no application.
 Always set `AppName` if multiple applications [share a system database](../../explanations/sharing-a-system-database.md).
 
 **Example syntax:**
@@ -233,6 +237,62 @@ if err != nil {
 defer dbos.Shutdown(client, 5*time.Second)
 ```
 
+### Connecting Through Conductor
+
+To [reach another application through Conductor](../../conductor/cross-apps-communication.md), install `go.dbos.dev/dbos-enterprise-go` at the same minor version as `github.com/dbos-inc/dbos-transact-golang` and import it once.
+Set `AppName` to the registered application name and `ConductorAPIKey` to a key with `application.read` and `application.write` permissions on that application.
+If you self-host Conductor, also set `ConductorURL` to its WebSocket URL.
+
+```go
+package main
+
+import (
+    "context"
+    "log"
+    "os"
+    "time"
+
+    "github.com/dbos-inc/dbos-transact-golang/dbos"
+    _ "go.dbos.dev/dbos-enterprise-go"
+)
+
+func main() {
+    client, err := dbos.NewClient(context.Background(), dbos.ClientConfig{
+        AppName:         "fulfillment",
+        ConductorAPIKey: os.Getenv("DBOS_CONDUCTOR_KEY"),
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer dbos.Shutdown(client, 5*time.Second)
+
+    handle, err := dbos.Enqueue[string](client, "orders", "process_order", "order-123")
+    if err != nil {
+        log.Print(err)
+        return
+    }
+    result, err := handle.GetResult()
+    if err != nil {
+        log.Print(err)
+        return
+    }
+    log.Print(result)
+}
+```
+
+`NewClient` checks the connection to Conductor. To check it again, call `dbos.CheckConnection(client)`.
+See [Supported Operations and Limitations](../../conductor/cross-apps-communication.md#supported-operations-and-limitations) for the subset of client operations available through Conductor.
+If Conductor cannot relay a request or the executor rejects it, the call returns a `*dbos.ConductorRequestError`.
+Its `Code` field holds Conductor's error code and `Retriable` indicates whether the request may succeed later.
+The client does not retry the request automatically.
+
+### Using a Client in a Workflow
+
+Inside a workflow, use `remote := dbos.BindWorkflowContext(client, ctx)` to bind a standalone client to the calling workflow.
+Use `remote` for operations such as `dbos.Enqueue` and `dbos.Send`.
+DBOS records these calls and the returned handle's `GetStatus` and `GetResult` calls as steps of the calling workflow, whether the client uses a database or Conductor.
+Use the bound client only in that workflow body.
+
 ### Shutdown
 ```go
 dbos.Shutdown(c Client, timeout time.Duration) error
@@ -241,7 +301,7 @@ dbos.Shutdown(c Client, timeout time.Duration) error
 Gracefully shut down a `Context` or a standalone `Client`, waiting for resources to stop and cleaning up. Returns a non-nil error if the timeout expired before all resources stopped.
 
 When you shut down a `Context`, the underlying `context.Context` will be cancelled, which signals all DBOS resources they should stop executing, including workflows and steps.
-When you shut down a standalone `Client`, its system database connection pool and notification listener are released.
+Shutting down a standalone `Client` closes its Conductor connection or releases its database pool and notification listener.
 `Shutdown` closes only a connection pool DBOS created itself: a pool you supplied (`SystemDBPool` or `SQLiteSystemDB`) is yours to close after `Shutdown` returns.
 
 Like `Launch()`, `Shutdown()` must be called on the `Context` returned by `NewContext` (or the `Client` returned by `NewClient`); calling it on a derived context returns an error.

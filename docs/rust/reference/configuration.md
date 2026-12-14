@@ -49,15 +49,43 @@ DBOS logs through [`tracing`](https://docs.rs/tracing), so its log level is what
 
 ## ClientConfig
 
-[`ClientConfig::new(database_url)`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#method.new) and [`ClientConfig::from_env()`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#method.from_env) build a client's configuration.
-A client runs no workflows, so it has fewer settings:
+[`Client::connect`](./client.md#connect) takes a `ClientConfig`. Its `connection` field selects one of two ways to reach the application:
+
+| Constructor | `ClientConnection` variant |
+|---|---|
+| `ClientConfig::new(database_url)` or `ClientConfig::from_env()` | `Database(ClientDatabase)` |
+| `ClientConfig::conductor(key, app_name, dbos_enterprise::enterprise())` | `Conductor(ClientConductor)` |
+
+Both connections use the following fields on `ClientConfig`.
 
 | Field | Default | Description |
 |---|---|---|
-| [`database_url`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#structfield.database_url) | *(required)* | The system database's connection URL. |
-| [`app_name`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#structfield.app_name) | `None` | The application the client acts for. Named, the rows the client writes belong to that application and its searches are scoped to it. `None` writes unclaimed rows, which any application sharing the database may run, and reads across all applications. Set it whenever several applications share a system database. `from_env` never sets it. |
-| [`max_connections`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#structfield.max_connections) | `5` | The connection pool's size. |
-| [`schema`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#structfield.schema) | `"dbos"` | Must match the application's. |
-| [`serializer`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#structfield.serializer) | `rust_serde` | How the client encodes what it writes. To read a custom serializer's rows, configure the same serializer. |
-| [`use_listen_notify`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html#structfield.use_listen_notify) | `false` | Whether `get_event` and stream reads are woken by `LISTEN`/`NOTIFY`. Turn it on only when the application's executors have `use_listen_notify` on, since they send the notifications. Waits on a workflow's result always poll. |
-| `polling_concurrency`, `outcome_poll_interval`, `notification_coalesce`, `idle_transaction_timeout` | as for `Config` | As for `Config`. |
+| `app_name` | `None` for database clients | Required for Conductor. For database clients, sets the owner of new workflows and scopes searches to that application. With `None`, the client writes unclaimed rows and reads across all applications. Set it whenever applications share a database. |
+| `serializer` | `rust_serde` | How the client encodes payloads. If the application uses a custom serializer, configure the same one here. |
+| `outcome_poll_interval` | 1 second | How often to check whether a workflow has finished while waiting for its result. |
+
+### ClientConnection::Database
+
+`ClientConfig::new(url)` builds a `ClientDatabase` with the supplied URL.
+`ClientConfig::from_env()` reads only `DBOS_SYSTEM_DATABASE_URL` and leaves `app_name` unset.
+The following settings belong to `ClientDatabase`.
+
+| Field | Default | Description |
+|---|---|---|
+| `url` | *(required)* | The system database's connection URL. |
+| `max_connections` | `5` | The connection pool's size. |
+| `schema` | `"dbos"` | Must match the application's schema. |
+| `use_listen_notify` | `false` | Wake event waits and stream reads with Postgres `LISTEN`/`NOTIFY`. Enable only if the executors send notifications. Workflow result waits always poll. |
+| `polling_concurrency`, `notification_coalesce`, `idle_transaction_timeout` | As for [`Config`](#config) | Control polling, notification batching, and idle transactions. |
+| `external_stores`, `enterprise` | No stores, `None` | Set `enterprise` to `Some(dbos_enterprise::enterprise())` when configuring external stores. |
+
+### ClientConnection::Conductor
+
+`ClientConfig::conductor` sets `app_name` to the registered application name and builds a `ClientConductor` with the following fields.
+See [Connecting Through Conductor](./client.md#connecting-through-conductor) for a complete example.
+
+| Field | Default | Description |
+|---|---|---|
+| `key` | *(required)* | An API key with `application.read` and `application.write` permissions on the target application. |
+| `enterprise` | *(required)* | Pass `dbos_enterprise::enterprise()` from the `dbos-enterprise` crate. |
+| `url` | `None` | Uses DBOS-hosted Conductor by default. For self-hosted Conductor, set this to `Some(url)` with your WebSocket URL. |
