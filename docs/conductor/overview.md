@@ -148,6 +148,11 @@ Without `dev.dbos:transact-enterprise` on the class path, `dbos.launch()` throws
 
 </Tabs>
 
+### Connecting a DBOS Client Through Conductor
+
+A DBOS Client can also reach your application through Conductor instead of connecting to its system database, so code outside your network can enqueue and manage workflows with only an API key.
+See the [Python](../python/reference/client.md#connecting-through-conductor) and [TypeScript](../typescript/reference/client.md#connecting-through-conductor) client references.
+
 ## Managing Conductor Applications
 
 You can view all applications registered with Conductor on the DBOS Console:

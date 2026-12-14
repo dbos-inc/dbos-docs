@@ -39,6 +39,7 @@ interface ClientEnqueueOptions {
 
 class DBOSClient {
     static create({systemDatabaseUrl, systemDatabasePool, serializer, systemDatabaseSchemaName, systemDatabasePoolSize, systemDatabasePollingConcurrency, logger, applicationName, observabilityQueryTimeoutMs, systemDatabaseIdleTransactionTimeoutMs, sharding, externalStores, workflowArchive}: {systemDatabaseUrl: string, systemDatabasePool?: Pool, serializer?: DBOSSerializer, systemDatabaseSchemaName?: string, systemDatabasePoolSize?: number, systemDatabasePollingConcurrency?: number, logger?: DLogger, applicationName?: string, observabilityQueryTimeoutMs?: number, systemDatabaseIdleTransactionTimeoutMs?: number, sharding?: boolean, externalStores?: ExternalStore[], workflowArchive?: WorkflowArchive}): Promise<DBOSClient>
+    static create({conductorKey, applicationName, conductorURL, lazy, serializer, logger}: {conductorKey: string, applicationName: string, conductorURL?: string, lazy?: boolean, serializer?: DBOSSerializer, logger?: DLogger}): Promise<DBOSClient>
     destroy(): Promise<void>;
     get applicationName(): string | undefined;
 
@@ -109,19 +110,22 @@ class DBOSClient {
 You construct a `DBOSClient` with the static `create` function.
 
 **Parameters:**
-- **systemDatabaseUrl**: A connection string to your Postgres database. See the [configuration docs](./configuration.md) for more detail.
+- **systemDatabaseUrl**: A connection string to your Postgres database. See the [configuration docs](./configuration.md) for more detail. Required unless `conductorKey` is set.
 - **systemDatabasePool**: An optional custom `node-postgres` connection pool to use instead of creating a new one. If provided, the client will use this pool for all database operations, and `systemDatabasePoolSize` is ignored. The pool remains yours: its configuration is your responsibility (we recommend attaching an `error` handler to it so connection failures are handled), and [`destroy`](#destroy) does not close it.
 - **serializer**: An optional custom serializer. If your DBOS application uses [custom serialization](./configuration.md#custom-serialization), you must provide the same serializer to the client to correctly deserialize workflow results and events.
 - **systemDatabaseSchemaName**: An optional Postgres schema name for DBOS system tables. Defaults to `dbos`. If your DBOS application uses a [custom schema name](./configuration.md#database-connection-settings), you must provide the same schema name to the client.
 - **systemDatabasePoolSize**: An optional maximum size for the system database connection pool. Defaults to 10.
 - **systemDatabasePollingConcurrency**: An optional maximum number of concurrent database-backed polling reads from wait operations. See [`systemDatabasePollingConcurrency`](./configuration.md#database-connection-settings) in the configuration reference. Defaults to half the pool size (minimum 1).
 - **logger**: An optional [custom logger](../tutorials/logging.md#custom-logger) implementing the `DLogger` interface, to which the client directs all its logging, replacing the built-in console logger.
-- **applicationName**: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database.
+- **applicationName**: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database. Required with a `conductorKey`.
 - **observabilityQueryTimeoutMs**: An optional statement timeout, in milliseconds, applied to the client's observability queries (such as listing workflows, queued workflows, workflow steps, and application versions). A query that exceeds the timeout throws `DBOSQueryTimeoutError`. Defaults to 30000 (30 seconds). Set to `0` or a negative value to disable the timeout. See [`observabilityQueryTimeoutMs`](./configuration.md#database-connection-settings) in the configuration reference.
 - **systemDatabaseIdleTransactionTimeoutMs**: The Postgres `idle_in_transaction_session_timeout`, in milliseconds, set on the system database connections the client creates. Defaults to 60000 (60 seconds).
 - **sharding**: Whether to connect to a [sharded system database](../tutorials/sharding.md). Defaults to `false`.
 - **externalStores**: The stores for [external objects](../tutorials/external-storage.md), matching your application's. Requires the DBOS Enterprise Extensions.
 - **workflowArchive**: Your application's [workflow archive](../tutorials/workflow-archiving.md). Set it so workflows the client cancels are archived, and to import archived workflows. Requires the DBOS Enterprise Extensions.
+- **conductorKey**: A [DBOS Conductor](../../conductor/overview.md) API key. If set, the client reaches your application [through Conductor](#connecting-through-conductor) instead of its system database. Requires `applicationName` and the DBOS Enterprise Extensions. Only `applicationName`, `conductorURL`, `lazy`, `serializer`, and `logger` can be combined with it.
+- **conductorURL**: The websocket URL of Conductor, if you are self-hosting it. Requires `conductorKey`.
+- **lazy**: With a `conductorKey`, connect to Conductor when the client is first used instead of in `create`. Defaults to `false`, meaning `create` throws if it can't connect.
 
 Example:
 
@@ -130,6 +134,48 @@ import { DBOSClient } from "@dbos-inc/dbos-sdk";
 
 const client = await DBOSClient.create({systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL!});
 ```
+
+#### Connecting Through Conductor
+
+:::info
+Connecting a client through Conductor is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package: install `@dbos-inc/dbos-enterprise`.
+:::
+
+Instead of connecting to your application's system database, a client can reach your application through [DBOS Conductor](../../conductor/overview.md).
+This is useful when the client can't or shouldn't connect to your database, for example when it runs outside your network.
+Pass a Conductor API key and the name of your application:
+
+```ts
+import { DBOSClient } from "@dbos-inc/dbos-sdk";
+
+const client = await DBOSClient.create({
+  conductorKey: process.env.DBOS_CONDUCTOR_KEY!,
+  applicationName: "my-app",
+});
+const handle = await client.enqueue({ queueName: "example_queue", workflowName: "processTask" }, task);
+console.log(await handle.getResult());
+```
+
+The client sends each request to Conductor, which relays it to one of your application's executors and returns the executor's answer.
+For this to work:
+
+- Your application must be [connected to Conductor](../../conductor/overview.md#connecting-to-conductor), with at least one executor running, and its executors must run a version of DBOS that supports Conductor clients.
+- The API key must have the `application.read` and `application.write` [permissions](../../conductor/permissions.md) on the application.
+- If you self-host Conductor, also pass its websocket URL as `conductorURL`.
+
+If your application runs in Conductor [metadata-only mode](../../conductor/overview.md#metadata-only-mode), its executors don't send workflow inputs, outputs, or errors to Conductor, so the client can't read them, and getting a workflow's result fails.
+
+A client connected through Conductor supports these methods:
+
+- [`enqueue`](#enqueue), `enqueuePortable`, [`retrieveWorkflow`](#retrieveworkflow), [`waitFirst`](#waitfirst), and [`waitAll`](#waitall), and the `getStatus` and `getResult` methods of the handles they return
+- [`send`](#send) and [`getEvent`](#getevent)
+- [`getWorkflow`](#getworkflow), [`listWorkflows`](#listworkflows), [`listQueuedWorkflows`](#listqueuedworkflows), and [`listWorkflowSteps`](#listworkflowsteps)
+- [`cancelWorkflow`](#cancelworkflow), [`resumeWorkflow`](#resumeworkflow), [`deleteWorkflow`](#deleteworkflow), their plural versions, [`forkWorkflow`](#forkworkflow), [`rewindWorkflow`](#rewindworkflow), [`setWorkflowDelay`](#setworkflowdelay), and `updateWorkflowAttributes`
+- `checkConnection` and [`destroy`](#destroy)
+
+If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call throws a `ConductorRequestError`, a subclass of `DBOSError` exported by `@dbos-inc/dbos-enterprise`.
+Its `code` property is Conductor's error code, if any, and its `retriable` property says whether the same request may succeed later.
+The client never retries a request itself.
 
 #### `destroy`
 

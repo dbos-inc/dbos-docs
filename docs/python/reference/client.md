@@ -50,24 +50,28 @@ DBOSClient(
     sharding: bool = False,
     external_stores: Optional[Sequence[ExternalStore]] = None,
     workflow_archive: Optional[WorkflowArchive] = None,
+    conductor_url: Optional[str] = None,
+    conductor_key: Optional[str] = None,
 )
 ```
 **Parameters:**
-- `system_database_url`: A connection string to your DBOS system database, with the same format as in [DBOSConfig](./configuration.md). Required unless `system_database_engine` is provided (raises `DBOSException` if neither is set).
+- `system_database_url`: A connection string to your DBOS system database, with the same format as in [DBOSConfig](./configuration.md). Required unless `system_database_engine` or `conductor_key` is provided (raises `DBOSException` if none is set).
 - `system_database_engine`: A custom SQLAlchemy engine to use to connect to your system database. If provided, the client will not create an engine but use this instead.
 - `dbos_system_schema`: Postgres schema name for DBOS system tables. Defaults to "dbos".
 - `serializer`: A custom [serializer](./contexts.md#custom-serialization) for workflow inputs and outputs. Must match the serializer used by the DBOS application.
 - `system_database_pool_size`: The maximum size of the client's system database connection pool. Defaults to 5.
 - `system_database_polling_concurrency`: The maximum number of concurrent database-backed polling reads from wait operations. See [`sys_db_polling_concurrency`](./configuration.md#database-connection-settings) in the configuration reference. Defaults to half the pool size (minimum 1).
 - `use_listen_notify`: Whether the client runs a background listener thread that uses PostgreSQL LISTEN, so wait operations such as [`get_event`](#get_event) and [`read_stream`](#read_stream) are woken by notifications instead of polling the database. Defaults to `False`. Only enable this if your DBOS application's system database is Postgres and was created with [`use_listen_notify`](./configuration.md#database-connection-settings) enabled (the Postgres default).
-- `lazy`: Whether to defer connecting to the system database until the client is first used. Defaults to `False`, meaning the connection is checked on construction and the constructor raises if the system database is unreachable. If `True`, the constructor does not connect; use [`check_connection`](#check_connection) to check the connection explicitly. Cannot be combined with `use_listen_notify`, whose listener thread connects immediately (raises `DBOSException` if both are set).
-- `retry_connection_errors`: Whether a client operation that loses its database connection blocks and retries until the connection recovers. Defaults to `True`. Set to `False` to raise connection errors instead, so an unreachable database surfaces as an error rather than a wait.
-- `application_name`: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database.
+- `lazy`: Whether to defer connecting to the system database until the client is first used. Defaults to `False`, meaning the connection is checked on construction and the constructor raises if the system database is unreachable. If `True`, the constructor does not connect; use [`check_connection`](#check_connection) to check the connection explicitly. With a `conductor_key`, this applies to the connection to Conductor. Cannot be combined with `use_listen_notify`, whose listener thread connects immediately (raises `DBOSException` if both are set).
+- `retry_connection_errors`: Whether a client operation that loses its database connection blocks and retries until the connection recovers. Defaults to `True`. Set to `False` to raise connection errors instead, so an unreachable database surfaces as an error rather than a wait. Has no effect with a `conductor_key`.
+- `application_name`: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database. Required with a `conductor_key`.
 - `observability_query_timeout_sec`: The statement timeout, in seconds, applied to the client's observability queries (such as listing workflows, queued workflows, and workflow steps) on a Postgres system database. A query that exceeds the timeout raises `DBOSQueryTimeoutError`. Defaults to 30 seconds. Set to zero or a negative value to disable the timeout. See [`observability_query_timeout_sec`](./configuration.md#database-connection-settings) in the configuration reference.
 - `sys_db_idle_transaction_timeout_sec`: The Postgres `idle_in_transaction_session_timeout`, in seconds, set on the system database connections the client creates. Defaults to 60 seconds.
 - `sharding`: Whether to connect to a [sharded system database](../tutorials/sharding.md). Defaults to `False`.
 - `external_stores`: The stores for [external objects](../tutorials/external-storage.md), matching your application's. Requires the DBOS Enterprise Extensions.
 - `workflow_archive`: Your application's [workflow archive](../tutorials/workflow-archiving.md). Set it so workflows the client cancels are archived, and to import archived workflows. Requires the DBOS Enterprise Extensions.
+- `conductor_key`: A [DBOS Conductor](../../conductor/overview.md) API key. If set, the client reaches your application [through Conductor](#connecting-through-conductor) instead of its system database. Requires `application_name` and the DBOS Enterprise Extensions, and can't be combined with `system_database_url`, `system_database_engine`, `use_listen_notify`, `sharding`, `external_stores`, or `workflow_archive`.
+- `conductor_url`: The websocket URL of Conductor, if you are self-hosting it. Requires `conductor_key`.
 
 **Example syntax:**
 
@@ -79,6 +83,49 @@ from dbos import DBOSClient
 
 client = DBOSClient(system_database_url=os.environ["DBOS_SYSTEM_DATABASE_URL"])
 ```
+
+### Connecting Through Conductor
+
+:::info
+Connecting a client through Conductor is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package: install `dbos[enterprise]`.
+:::
+
+Instead of connecting to your application's system database, a client can reach your application through [DBOS Conductor](../../conductor/overview.md).
+This is useful when the client can't or shouldn't connect to your database, for example when it runs outside your network.
+Pass a Conductor API key and the name of your application:
+
+```python
+import os
+from dbos import DBOSClient
+
+client = DBOSClient(
+    conductor_key=os.environ["DBOS_CONDUCTOR_KEY"],
+    application_name="my-app",
+)
+handle = client.enqueue({"queue_name": "example_queue", "workflow_name": "process_task"}, task)
+print(handle.get_result())
+```
+
+The client sends each request to Conductor, which relays it to one of your application's executors and returns the executor's answer.
+For this to work:
+
+- Your application must be [connected to Conductor](../../conductor/overview.md#connecting-to-conductor), with at least one executor running, and its executors must run a version of DBOS that supports Conductor clients.
+- The API key must have the `application.read` and `application.write` [permissions](../../conductor/permissions.md) on the application.
+- If you self-host Conductor, also pass its websocket URL as `conductor_url`.
+
+If your application runs in Conductor [metadata-only mode](../../conductor/overview.md#metadata-only-mode), its executors don't send workflow inputs, outputs, or errors to Conductor, so the client can't read them, and getting a workflow's result fails.
+
+A client connected through Conductor supports these methods and their `_async` versions:
+
+- [`enqueue`](#enqueue), [`retrieve_workflow`](#retrieve_workflow), and [`wait_first`](#wait_first), and the `get_result` and `get_status` methods of the handles they return
+- [`send`](#send), [`send_bulk`](#send_bulk), and [`get_event`](#get_event)
+- [`list_workflows`](#list_workflows), [`list_queued_workflows`](#list_queued_workflows), and [`list_workflow_steps`](#list_workflow_steps)
+- [`cancel_workflow`](#cancel_workflow), [`resume_workflow`](#resume_workflow), [`delete_workflow`](#delete_workflow), their plural versions, [`fork_workflow`](#fork_workflow), [`rewind_workflow`](#rewind_workflow), [`set_workflow_delay`](#set_workflow_delay), and [`update_workflow_attributes`](#update_workflow_attributes)
+- [`check_connection`](#check_connection) and [`destroy`](#destroy)
+
+If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call raises a `ConductorRequestError`, a subclass of `DBOSException`.
+Its `code` attribute is Conductor's error code, if any, and its `retriable` attribute says whether the same request may succeed later.
+The client never retries a request itself.
 
 ### check_connection
 
