@@ -476,6 +476,54 @@ const history = (await Agent.ref('user-42').state.get<string[]>('history')) ?? [
 Learn more in the [durable objects tutorial](../typescript/tutorials/durable-objects.md).
 
 </TabItem>
+<TabItem value="go" label="Go">
+
+```go
+type Agent struct {
+    dbos.DurableObject
+}
+
+func (a *Agent) OnMessage(ctx dbos.Context, text string) (string, error) {
+    history, _, err := dbos.GetObjectState[[]string](ctx, a, "history")
+    if err != nil {
+        return "", err
+    }
+    reply, err := dbos.RunAsStep(ctx, func(context.Context) (string, error) {
+        return callLLM(append(history, text))
+    })
+    if err != nil {
+        return "", err
+    }
+    return reply, dbos.SetObjectState(ctx, a, "history", append(history, text, reply))
+}
+
+// Before launch
+dbos.RegisterDurableObject[Agent](ctx, "Agent", nil)
+dbos.RegisterObjectWorkflow(ctx, (*Agent).OnMessage)
+mailbox, err := dbos.RegisterQueue(ctx, "agent_mailbox", dbos.WithPartitionConcurrency(1))
+if err != nil {
+    return err
+}
+
+// Sending a message (formerly a signal) after launch
+agent, err := dbos.Ref[Agent](ctx, "user-42")
+if err != nil {
+    return err
+}
+_, err = dbos.RunWorkflow(ctx, agent.OnMessage, "hello",
+    dbos.WithRunObject(agent), dbos.WithQueue(mailbox),
+    dbos.WithQueuePartitionKey(agent.ObjectID()))
+if err != nil {
+    return err
+}
+
+// Reading state (formerly a query)
+history, found, err := dbos.GetObjectState[[]string](ctx, agent, "history")
+```
+
+Learn more in the [durable objects tutorial](../golang/tutorials/durable-objects.md).
+
+</TabItem>
 </Tabs>
 
 ## Activities &rarr; Steps
@@ -1284,7 +1332,7 @@ However, if it is necessary to store sensitive data encrypted, you can use a cus
 ## Large Payloads
 
 Temporal limits the size of workflow and activity payloads, so large data is usually stored in blob storage and passed by reference (the "claim check" pattern), often implemented with a custom codec.
-In DBOS, use external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md)) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.
+In DBOS, use external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md), [Go](../golang/tutorials/external-storage.md)) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.
 
 ## What's Different in DBOS
 

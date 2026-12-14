@@ -27,6 +27,9 @@ type Client interface {
     ReadStream(_ Client, workflowID string, key string, opts ...ReadStreamOption) ([]any, bool, error)
     ReadStreamAsync(_ Client, workflowID string, key string) (<-chan StreamValue[any], error)
 
+    StoreExternalObject(_ Client, value any, opts ...StoreExternalObjectOption) (ExternalObjectRef, error)
+    LoadExternalObject(_ Client, ref ExternalObjectRef, opts ...LoadExternalObjectOption) (any, error)
+
     // Workflow management
     RetrieveWorkflow(_ Client, workflowID string) (WorkflowHandle[any], error)
     CancelWorkflow(_ Client, workflowID string, opts ...CancelWorkflowOption) error
@@ -42,6 +45,7 @@ type Client interface {
     GetWorkflowSteps(_ Client, workflowID string, opts ...GetWorkflowStepsOption) ([]StepInfo, error)
     GetWorkflowAggregates(_ Client, input GetWorkflowAggregatesInput) ([]WorkflowAggregateRow, error)
     GetStepAggregates(_ Client, input GetStepAggregatesInput) ([]StepAggregateRow, error)
+    DeleteWorkflow(_ Client, workflowID string, opts ...DeleteWorkflowOption) error
     DeleteWorkflows(_ Client, workflowIDs []string, opts ...DeleteWorkflowOption) error
     BindShardKeys(_ Client, keys map[string]string) Client
     BindShardKey(_ Client, workflowID, key string) Client
@@ -101,6 +105,19 @@ type Context interface {
     GetAuthenticatedUser() (string, error) // Only available within workflows
     GetShardKey() (string, error)          // Only available within workflows
 
+    // Durable objects
+    Ref(_ Context, objectType reflect.Type, objectID string) (any, error)
+    GetObjectState(_ Context, object any, key string) (any, bool, error)
+    GetObjectStates(_ Context, object any, keys []string) (map[string]any, error)
+    SetObjectState(_ Context, object any, key string, value any, opts ...SetObjectStateOption) error
+    SetObjectStates(_ Context, object any, values map[string]any, opts ...SetObjectStateOption) error
+    ClearObjectState(_ Context, object any, key string) error
+    ClearAllObjectState(_ Context, object any) error
+    ObjectStateKeys(_ Context, object any) ([]string, error)
+
+    // Workflow management
+    RecoverWorkflows(_ Context, executorIDs []string) ([]WorkflowHandle[any], error)
+
     // Registration
     ListRegisteredWorkflows(_ Context) []WorkflowRegistryEntry
     ListenQueues(_ Context, names ...string)
@@ -127,10 +144,12 @@ type Context interface {
 
 ## Who can do what
 
-- **Client operations** are available on a standalone database client and on a `Context` before or after `Launch()`. A client [connected through Conductor](#connecting-through-conductor) supports a subset of these operations. On the `Context` a step body receives, mutating operations return an error — see [Calling DBOS operations from steps](./workflows-steps.md#calling-dbos-operations-from-steps). When called on a workflow's `Context`, workflow operations are checkpointed as steps (`DBOS.*` step names in the workflow's step list).
+- **Client operations** are available on a standalone database client and on a `Context` before or after `Launch()`. A client [connected through Conductor](#connecting-through-conductor) supports a subset of these operations. See [Calling DBOS operations from steps](./workflows-steps.md#calling-dbos-operations-from-steps) for operations available inside a step. When called on a workflow's `Context`, workflow operations are checkpointed as steps (`DBOS.*` step names in the workflow's step list).
 - **`Launch()`, workflow registration ([`RegisterWorkflow`](./workflows-steps.md#registerworkflow)), and `SetAlertHandler`** require a `Context`; registration and `SetAlertHandler` must happen before `Launch()`.
 - **Starting workflows (with [`RunWorkflow`](./workflows-steps.md#runworkflow))** requires a launched `Context`.
 - **Workflow-scope methods** ([`RunAsStep`](./workflows-steps.md#runasstep), [`Recv`](./methods.md#recv), [`SetEvent`](./methods.md#setevent), [`WriteStream`](./methods.md#writestream), [`CloseStream`](./methods.md#closestream), [`Sleep`](./methods.md#sleep), [`GetWorkflowID`](./methods.md#getworkflowid), [`GetStepID`](./methods.md#getstepid), [`GetAuthenticatedUser`](./methods.md#getauthenticateduser), [`GetShardKey`](./methods.md#getshardkey), [`Patch`](./workflows-steps.md#patch)) can only be called on the `Context` a workflow function receives.
+- [Durable object state](../tutorials/durable-objects.md#durable-object-state) requires a launched `Context`. You can access it inside and outside workflows.
+- [`RecoverWorkflows`](./methods.md#recoverworkflows) requires a launched `Context` outside workflows and steps.
 
 In practice, never call the interface methods directly — call their mirror package-level functions instead. These are strongly typed (generic) and the interface methods are not.
 
@@ -170,11 +189,12 @@ dbos.Launch(ctx Context) error
 Launch the following resources managed by a `Context`:
 - A [system database connection pool](../../explanations/system-tables.md)
 - A [workflow scheduler](../tutorials/scheduled-workflows.md)
+- Any registered [Kafka consumers](../tutorials/kafka-integration.md)
 - A [workflow queue runner](../tutorials/queue-tutorial.md)
 - A workflow timeouts monitor, which durably cancels this application's workflows past their deadline
 - (Optionally) a [Conductor connection](./configuration.md#connecting-to-conductor)
 
-In addition, `Launch()` may perform [workflow recovery](../../architecture.md#how-workflow-recovery-works): it returns this executor's `PENDING` workflows to their queues so they resume from their last completed step.
+In addition, `Launch()` may perform [workflow recovery](../../architecture.md#how-workflow-recovery-works): it re-enqueues this executor's `PENDING` workflows on the current application version. [`RecoverWorkflows`](./methods.md#recoverworkflows) can recover a stopped executor's workflows across versions.
 Recovery is skipped when Conductor is configured (a `ConductorAPIKey` is set, or the application runs in DBOS Cloud), where [Conductor manages recovery](../../conductor/distributed-recovery.md).
 `Launch()` should be called by your program during startup before running any workflows.
 
@@ -207,11 +227,13 @@ type ClientConfig struct {
     Serializer             Serializer[any] // Optional custom serializer (defaults to JSON). See the serialization reference.
     SystemDBStartupTimeout time.Duration   // Maximum time for system database connection and schema verification (default: 2 minutes)
     SystemDBIdleTransactionTimeout time.Duration // Postgres idle_in_transaction_session_timeout for the connections the client creates (default: 1 minute; negative leaves the server setting)
+    ExternalStores         []ExternalStore // Stores used by the target application (database connections only)
     Sharding               bool            // Connect to a sharded system database, which needs go.dbos.dev/dbos-enterprise-go (default: false)
 }
 ```
 
-With a database connection, `NewClient` starts a notification listener (or a poller on backends without listen/notify support), so every client operation — including blocking ones like `GetEvent` — works without launching the DBOS runtime.
+A standalone database client supports blocking operations such as `GetEvent` without opening a dedicated `LISTEN` connection.
+To [store and load external objects](../tutorials/external-storage.md#storing-objects-outside-a-workflow), set `ExternalStores` to the same stores as the application.
 Startup follows the same rules as `NewContext`, including `SystemDBStartupTimeout` — see [System database startup](./configuration.md#system-database-startup).
 Unlike `NewContext`, a client never creates or migrates the system database: it verifies the schema instead, and `NewClient` fails if the system database is missing or behind the version this build of DBOS requires.
 Migrate it from the application (`NewContext`) or out of band with the `dbos migrate` [CLI command](./cli.md).
@@ -242,6 +264,7 @@ defer dbos.Shutdown(client, 5*time.Second)
 To [reach another application through Conductor](../../conductor/cross-apps-communication.md), install `go.dbos.dev/dbos-enterprise-go` at the same minor version as `github.com/dbos-inc/dbos-transact-golang` and import it once.
 Set `AppName` to the registered application name and `ConductorAPIKey` to a key with `application.read` and `application.write` permissions on that application.
 If you self-host Conductor, also set `ConductorURL` to its WebSocket URL.
+Leave `Sharding` and `ExternalStores` unset on a Conductor client.
 
 ```go
 package main
@@ -291,7 +314,31 @@ The client does not retry the request automatically.
 Inside a workflow, use `remote := dbos.BindWorkflowContext(client, ctx)` to bind a standalone client to the calling workflow.
 Use `remote` for operations such as `dbos.Enqueue` and `dbos.Send`.
 DBOS records these calls and the returned handle's `GetStatus` and `GetResult` calls as steps of the calling workflow, whether the client uses a database or Conductor.
-Use the bound client only in that workflow body.
+On replay, DBOS returns the recorded result or error without repeating the call.
+By default, the calling application's name, workflow ID, and step determine the child workflow ID and message idempotency keys, so they stay stable across replays.
+
+```go
+remote := dbos.BindWorkflowContext(client, ctx)
+handle, err := dbos.Enqueue[string](remote, "orders", "process_order", orderID)
+if err != nil {
+    return "", err
+}
+return handle.GetResult()
+```
+
+Use the bound copy only in that workflow body. Inside a step, use the original client.
+Creating a client with `NewClient` or rebuilding it with `dbos.From` doesn't bind it, even when you pass a workflow context.
+
+Asynchronous stream reads (`ReadStreamAsync`), `RetrieveQueue`, and queue setters aren't recorded. A bound client rejects `BackfillSchedule`, `TriggerSchedule`, `CheckConnection`, `LoadExternalObject`, calls with `WithEnqueueTransaction` or `WithSendTransaction`, and `GetResult` with `WithHandleSuspend`.
+
+### CheckConnection
+
+```go
+func CheckConnection(ctx Client) error
+```
+
+Check the connection to the system database or, for a client configured with `ConductorAPIKey`, to Conductor.
+Call this outside a workflow body or from a step.
 
 ### Shutdown
 ```go
@@ -301,7 +348,7 @@ dbos.Shutdown(c Client, timeout time.Duration) error
 Gracefully shut down a `Context` or a standalone `Client`, waiting for resources to stop and cleaning up. Returns a non-nil error if the timeout expired before all resources stopped.
 
 When you shut down a `Context`, the underlying `context.Context` will be cancelled, which signals all DBOS resources they should stop executing, including workflows and steps.
-Shutting down a standalone `Client` closes its Conductor connection or releases its database pool and notification listener.
+Shutting down a standalone `Client` closes its Conductor connection or releases its database resources.
 `Shutdown` closes only a connection pool DBOS created itself: a pool you supplied (`SystemDBPool` or `SQLiteSystemDB`) is yours to close after `Shutdown` returns.
 
 Like `Launch()`, `Shutdown()` must be called on the `Context` returned by `NewContext` (or the `Client` returned by `NewClient`); calling it on a derived context returns an error.

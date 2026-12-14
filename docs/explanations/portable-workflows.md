@@ -236,7 +236,13 @@ const processOrderWorkflow = DBOS.registerWorkflow(processOrder, {
 </TabItem>
 <TabItem value="golang" label="Go">
 
-In Go, portable serialization is set per-invocation using the `WithPortableWorkflow` option on `RunWorkflow`:
+Register the workflow with [`WithWorkflowPortable`](../golang/reference/workflows-steps.md#withworkflowportable) to use portable JSON for all starts from this process.
+
+```go
+dbos.RegisterWorkflow(dbosContext, processOrder, dbos.WithWorkflowPortable())
+```
+
+For a single invocation, pass [`WithPortableWorkflow`](../golang/reference/workflows-steps.md#withportableworkflow) to `RunWorkflow`.
 
 ```go
 handle, err := dbos.RunWorkflow(dbosContext, processOrder, "order-123",
