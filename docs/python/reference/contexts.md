@@ -421,12 +421,22 @@ class StepOptions(TypedDict, total=False):
             Multiplier applied to `interval_seconds` after
             each failed attempt (e.g. 2.0 = exponential backoff).
 
+        max_interval_seconds:
+            Maximum delay (in seconds) between retry attempts.
+            Defaults to 3600 (one hour).
+
         should_retry:
             Optional predicate called with a raised exception to decide
             whether the step should be retried. If it returns False (or
             an awaitable resolving to False), the exception is re-raised
             immediately without further retries. Async validators are
             only supported for async steps.
+
+        durable_retries:
+            If True, checkpoint every attempt and make each wait between
+            attempts a durable sleep, so a recovered workflow resumes the
+            step from its latest attempt. Requires retries_allowed=True.
+            Every exception the step raises must be serializable.
 
         preemptible:
             If True, cancel the (async) step if its workflow is cancelled.
@@ -444,7 +454,9 @@ class StepOptions(TypedDict, total=False):
     interval_seconds: float
     max_attempts: int
     backoff_rate: float
+    max_interval_seconds: float
     should_retry: Optional[Callable[[BaseException], Union[bool, Awaitable[bool]]]]
+    durable_retries: bool
     preemptible: bool
     timeout_seconds: Optional[float]
 ```
@@ -486,6 +498,7 @@ Must be called from a workflow, outside of any step.
 
 Run the reserved step with `run` or `run_async`, which take the same arguments as [`run_step`](#run_step) and [`run_step_async`](#run_step_async).
 Each reservation can be used only once.
+A reservation holds a single step ID, so it can't run a step with `durable_retries`.
 If a reservation is never used, its step ID is left unused, which is safe and does not affect recovery.
 
 **Example:**

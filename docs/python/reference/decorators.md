@@ -49,7 +49,9 @@ DBOS.step(
     interval_seconds: float = 1.0,
     max_attempts: int = 3,
     backoff_rate: float = 2.0,
+    max_interval_seconds: float = 3600,
     should_retry: Optional[Callable[[BaseException], Union[bool, Awaitable[bool]]]] = None,
+    durable_retries: bool = False,
     preemptible: bool = False,
     timeout_seconds: Optional[float] = None,
 )
@@ -72,7 +74,9 @@ def example_step():
 - `interval_seconds`: How long to wait before the initial retry.
 - `max_attempts`: The maximum number of times to attempt a step that is throwing exceptions, including the first attempt.
 - `backoff_rate`: How much to multiplicatively increase `interval_seconds` between retries.
+- `max_interval_seconds`: The maximum time to wait between retries, in seconds. Defaults to one hour. Set to `0` to retry without waiting.
 - `should_retry`: Optional predicate called with the raised exception to decide whether the step should be retried. If it returns `False` (or an awaitable resolving to `False`), the exception is re-raised immediately without further retries. Ignored when `retries_allowed` is `False`. Async predicates are only supported for async steps.
+- `durable_retries`: If `True`, checkpoint every attempt of the step, and make each wait between attempts a durable sleep, so a recovered workflow resumes the step from its latest attempt. Requires `retries_allowed=True` and `max_attempts` of at least 1. Every exception the step raises must be serializable; if one isn't, the step fails immediately with `DBOSUnserializableStepError`. The step uses `2 * max_attempts - 1` step IDs, whether or not it needs every attempt. See [Durable Retries](../tutorials/step-tutorial.md#durable-retries).
 - `preemptible`: If `True`, the step is cancelled immediately when its workflow is cancelled, rather than running to completion. Only supported for async steps.
 - `timeout_seconds`: If set, cancel the step and raise `DBOSStepTimeoutError` if it runs for longer than this many seconds. Only supported for async steps, and must be positive and finite. Each retry attempt gets a fresh timeout. See [Step Timeouts](../tutorials/step-tutorial.md#step-timeouts).
 

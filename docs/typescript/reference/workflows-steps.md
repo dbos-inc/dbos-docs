@@ -171,7 +171,9 @@ interface StepConfig {
   intervalSeconds?: number; // Seconds to wait before the first retry attempt (default 1)
   maxAttempts?: number;     // Maximum number of attempts, including the first (default 3)
   backoffRate?: number;     // Multiplier by which the retry interval increases after a retry attempt (default 2)
+  maxIntervalSeconds?: number; // Maximum seconds to wait between retry attempts (default 3600)
   shouldRetry?: (error: unknown) => boolean | Promise<boolean>; // Predicate called after a failure to decide whether to retry (default: retry every error)
+  durableRetries?: boolean; // Checkpoint every attempt and back each wait with a durable sleep (default false)
   timeoutMS?: number;
   name?: string;
 }
@@ -209,7 +211,9 @@ export class Example {
   - **intervalSeconds**: How long to wait before the initial retry.
   - **maxAttempts**: The maximum number of times to attempt a step that is throwing exceptions, including the first attempt.
   - **backoffRate**: How much to multiplicatively increase `intervalSeconds` between retries.
+  - **maxIntervalSeconds**: The maximum time to wait between retries, in seconds. Defaults to one hour. Set to `0` to retry without waiting.
   - **shouldRetry**: Predicate called with the thrown error to decide whether the step should be retried. If it returns `false` (or a promise resolving to `false`), the error is re-thrown immediately without further retries. Ignored when `retriesAllowed` is `false`.
+  - **durableRetries**: If `true`, checkpoint every attempt of the step, and make each wait between attempts a durable sleep, so a recovered workflow resumes the step from its latest attempt. Requires `retriesAllowed: true` and `maxAttempts` of at least 1. Every error the step throws must be serializable; if one isn't, the step fails immediately with `DBOSUnserializableStepError`. The step uses `2 * maxAttempts - 1` step IDs, whether or not it needs every attempt. See [Durable Retries](../tutorials/step-tutorial.md#durable-retries).
   - **timeoutMS**: The maximum duration, in milliseconds, of a single attempt of this step. An attempt that exceeds it fails with `DBOSStepTimeoutError`; if `retriesAllowed` is `true`, the timed-out attempt is retried like any other failure. The step is not forcibly terminated; instead, [`DBOS.stepStatus.timeoutSignal`](./methods.md#dbosstepstatus) fires so the step can cooperatively cancel its underlying operation. A step that ignores the signal keeps running in the background and its result is discarded.
   - **name**: Name for the step function.  If not specified, the method name is used.
 
@@ -256,7 +260,9 @@ const workflow = DBOS.registerWorkflow(workflowFunction, {"name": "exampleWorkfl
   - **intervalSeconds**: How long to wait before the initial retry.
   - **maxAttempts**: The maximum number of times to attempt a step that is throwing exceptions, including the first attempt.
   - **backoffRate**: How much to multiplicatively increase `intervalSeconds` between retries.
+  - **maxIntervalSeconds**: The maximum time to wait between retries, in seconds. Defaults to one hour. Set to `0` to retry without waiting.
   - **shouldRetry**: Predicate called with the thrown error to decide whether the step should be retried. If it returns `false` (or a promise resolving to `false`), the error is re-thrown immediately without further retries. Ignored when `retriesAllowed` is `false`.
+  - **durableRetries**: If `true`, checkpoint every attempt of the step, and make each wait between attempts a durable sleep, so a recovered workflow resumes the step from its latest attempt. Requires `retriesAllowed: true` and `maxAttempts` of at least 1. Every error the step throws must be serializable; if one isn't, the step fails immediately with `DBOSUnserializableStepError`. The step uses `2 * maxAttempts - 1` step IDs, whether or not it needs every attempt. See [Durable Retries](../tutorials/step-tutorial.md#durable-retries).
   - **timeoutMS**: The maximum duration, in milliseconds, of a single attempt of this step. An attempt that exceeds it fails with `DBOSStepTimeoutError`; if `retriesAllowed` is `true`, the timed-out attempt is retried like any other failure. The step is not forcibly terminated; instead, [`DBOS.stepStatus.timeoutSignal`](./methods.md#dbosstepstatus) fires so the step can cooperatively cancel its underlying operation. A step that ignores the signal keeps running in the background and its result is discarded.
 
 ### DBOS.runStep
@@ -299,7 +305,9 @@ async function exampleWorkflow() {
   - **intervalSeconds**: How long to wait before the initial retry.
   - **maxAttempts**: The maximum number of times to attempt a step that is throwing exceptions, including the first attempt.
   - **backoffRate**: How much to multiplicatively increase `intervalSeconds` between retries.
+  - **maxIntervalSeconds**: The maximum time to wait between retries, in seconds. Defaults to one hour. Set to `0` to retry without waiting.
   - **shouldRetry**: Predicate called with the thrown error to decide whether the step should be retried. If it returns `false` (or a promise resolving to `false`), the error is re-thrown immediately without further retries. Ignored when `retriesAllowed` is `false`.
+  - **durableRetries**: If `true`, checkpoint every attempt of the step, and make each wait between attempts a durable sleep, so a recovered workflow resumes the step from its latest attempt. Requires `retriesAllowed: true` and `maxAttempts` of at least 1. Every error the step throws must be serializable; if one isn't, the step fails immediately with `DBOSUnserializableStepError`. The step uses `2 * maxAttempts - 1` step IDs, whether or not it needs every attempt. See [Durable Retries](../tutorials/step-tutorial.md#durable-retries).
   - **timeoutMS**: The maximum duration, in milliseconds, of a single attempt of this step. An attempt that exceeds it fails with `DBOSStepTimeoutError`; if `retriesAllowed` is `true`, the timed-out attempt is retried like any other failure. The step is not forcibly terminated; instead, [`DBOS.stepStatus.timeoutSignal`](./methods.md#dbosstepstatus) fires so the step can cooperatively cancel its underlying operation. A step that ignores the signal keeps running in the background and its result is discarded.
 
 ### DBOS.reserveStep
@@ -325,6 +333,7 @@ Must be called from a workflow, outside of any step.
 
 Run the reserved step with `run`, which takes the same arguments as [`runStep`](#dbosrunstep).
 Each reservation can be used only once.
+A reservation holds a single step ID, so it can't run a step with `durableRetries`.
 If a reservation is never used, its step ID is left unused, which is safe and does not affect recovery.
 
 **Example:**
