@@ -381,16 +381,106 @@ Learn more in the [workflows tutorial](../rust/tutorials/workflow-tutorial.md#du
 </TabItem>
 </Tabs>
 
-### Continue-as-New
+### Continue-as-New &rarr; Durable Objects
 
-A common pattern in Temporal is to use an extremely long-running workflow as a durable object.
-Applications interact with it via signals and queries and periodically refresh its state with `continue_as_new` to avoid Temporal's workflow size limits.
+A common pattern in Temporal is the "entity workflow": an extremely long-running workflow that acts as a durable object, such as a user session or an AI agent.
+Applications interact with it via signals and queries, and it periodically calls `continue_as_new` to stay under Temporal's workflow history limits.
 
-In DBOS, there are no workflow history limits beyond the underlying database column and storage limits. However, instead of maintaining extremely long-lived workflows, which can slow down replay during recovery, we generally recommend storing long-lived objects directly in your database and interacting with them through shorter-lived workflows.
+**Temporal:**
+```python
+@workflow.defn
+class AgentWorkflow:
+    def __init__(self) -> None:
+        self.history: list[str] = []
+        self.pending: list[str] = []
 
-To coordinate those interactions, you can use DBOS durable queues, especially partitioned queues, to control concurrency and ordering. This approach provides similar guarantees while avoiding the complexity of managing  extremely long-running workflows.
+    @workflow.run
+    async def run(self, history: list[str]) -> None:
+        self.history = history
+        while workflow.info().get_current_history_length() < 10_000:
+            await workflow.wait_condition(lambda: len(self.pending) > 0)
+            text = self.pending.pop(0)
+            reply = await workflow.execute_activity(
+                call_llm, self.history + [text], start_to_close_timeout=timedelta(minutes=1)
+            )
+            self.history += [text, reply]
+        workflow.continue_as_new(self.history)
 
-If you have workflows with many steps, another useful pattern is to use an outer control workflow that orchestrates smaller sub-workflows (child workflows). This improves observability (because you can easily isolate each sub-workflow) and can speed up recovery and replay.
+    @workflow.signal
+    def on_message(self, text: str) -> None:
+        self.pending.append(text)
+
+    @workflow.query
+    def get_history(self) -> list[str]:
+        return self.history
+```
+
+In DBOS, build these entities as durable objects instead.
+A durable object is addressed by an object ID, like the workflow ID of an entity workflow, but it isn't one long-running workflow.
+Its state is a set of keys and values stored in Postgres, and each of its methods is a separate, short-lived workflow.
+Because no workflow keeps running and its history never grows, you don't need `continue_as_new`.
+Signals become method calls, sent through a per-object mailbox (a partitioned queue) so each object processes one message at a time, and queries become reads of the object's state.
+
+**DBOS:**
+
+<Tabs groupId="language" queryString="language">
+<TabItem value="python" label="Python">
+
+```python
+@DBOS.durable_object("Agent")
+class Agent(DurableObject):
+    @DBOS.workflow()
+    def on_message(self, text: str) -> str:
+        history = self.state.get("history", default=[])
+        reply = call_llm(history + [text])
+        self.state.set("history", history + [text, reply])
+        return reply
+
+DBOS.register_queue("agent_mailbox", partition_concurrency=1)
+
+# Sending a message (formerly a signal)
+agent = Agent.ref("user-42")
+with SetEnqueueOptions(queue_partition_key=agent.object_id):
+    DBOS.enqueue_workflow("agent_mailbox", agent.on_message, "hello")
+
+# Reading state (formerly a query)
+history = Agent.ref("user-42").state.get("history", default=[])
+```
+
+Learn more in the [durable objects tutorial](../python/tutorials/durable-objects.md).
+
+</TabItem>
+<TabItem value="typescript" label="TypeScript">
+
+```typescript
+@DBOS.durableObject('Agent')
+class Agent extends DurableObject {
+  @DBOS.workflow()
+  async onMessage(text: string): Promise<string> {
+    const history = (await this.state.get<string[]>('history')) ?? [];
+    const reply = await callLlm([...history, text]);
+    await this.state.set('history', [...history, text, reply]);
+    return reply;
+  }
+}
+
+await DBOS.registerQueue('agent_mailbox', { partitionConcurrency: 1 });
+
+// Sending a message (formerly a signal)
+const agent = Agent.ref('user-42');
+await DBOS.startWorkflow(agent, {
+  queueName: 'agent_mailbox',
+  enqueueOptions: { queuePartitionKey: agent.objectID },
+}).onMessage('hello');
+
+// Reading state (formerly a query)
+const history = (await Agent.ref('user-42').state.get<string[]>('history')) ?? [];
+```
+
+Learn more in the [durable objects tutorial](../typescript/tutorials/durable-objects.md).
+
+</TabItem>
+</Tabs>
 
 ## Activities &rarr; Steps
 
