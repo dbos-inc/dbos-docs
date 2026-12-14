@@ -19,8 +19,7 @@ func RegisterQueue(ctx Client, name string, options ...QueueOption) (Queue, erro
 
 Register a queue and persist its configuration to the system database, returning a [`Queue`](#queue-interface).
 If a queue with the same name already exists in the database, the [`WithQueueOnConflict`](#withqueueonconflict) option controls whether its configuration is overwritten.
-By default, the first process of a new application version leaves an existing queue unchanged if it calls `RegisterQueue` before `Launch`, during which the new application version is registered with the database.
-Queues may be registered at any time, including after `Launch()`; live workers periodically reload queue configuration, so changes take effect without a restart.
+Queues may be registered at any time. Live workers periodically reload queue configuration, so changes take effect without a restart.
 
 You can enqueue a workflow using the [`WithQueue`](./workflows-steps.md#withqueue) parameter of [`RunWorkflow`](./workflows-steps.md#runworkflow).
 
