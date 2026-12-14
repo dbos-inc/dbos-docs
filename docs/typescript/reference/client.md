@@ -3,9 +3,9 @@ sidebar_position: 50
 title: DBOS Client
 ---
 
-`DBOSClient` provides a programmatic way to interact with your DBOS application from external code.
+`DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
 `DBOSClient` includes methods similar to `DBOS`
-that make sense to be used outside of a DBOS workflow or step, such as `enqueue` or `getEvent`.
+that can be used outside of a DBOS application, such as `enqueue` or `getEvent`.
 
 :::note 
 `DBOSClient` is included in the `@dbos-inc/dbos-sdk` package, the same package used by DBOS applications.
@@ -40,6 +40,7 @@ interface ClientEnqueueOptions {
 class DBOSClient {
     static create({systemDatabaseUrl, systemDatabasePool, serializer, systemDatabaseSchemaName, systemDatabasePoolSize, systemDatabasePollingConcurrency, logger, applicationName, observabilityQueryTimeoutMs, systemDatabaseIdleTransactionTimeoutMs, sharding, externalStores, workflowArchive}: {systemDatabaseUrl: string, systemDatabasePool?: Pool, serializer?: DBOSSerializer, systemDatabaseSchemaName?: string, systemDatabasePoolSize?: number, systemDatabasePollingConcurrency?: number, logger?: DLogger, applicationName?: string, observabilityQueryTimeoutMs?: number, systemDatabaseIdleTransactionTimeoutMs?: number, sharding?: boolean, externalStores?: ExternalStore[], workflowArchive?: WorkflowArchive}): Promise<DBOSClient>
     static create({conductorKey, applicationName, conductorURL, lazy, serializer, logger}: {conductorKey: string, applicationName: string, conductorURL?: string, lazy?: boolean, serializer?: DBOSSerializer, logger?: DLogger}): Promise<DBOSClient>
+    checkConnection(): Promise<void>;
     destroy(): Promise<void>;
     get applicationName(): string | undefined;
 
@@ -171,11 +172,34 @@ A client connected through Conductor supports these methods:
 - [`send`](#send) and [`getEvent`](#getevent)
 - [`getWorkflow`](#getworkflow), [`listWorkflows`](#listworkflows), [`listQueuedWorkflows`](#listqueuedworkflows), and [`listWorkflowSteps`](#listworkflowsteps)
 - [`cancelWorkflow`](#cancelworkflow), [`resumeWorkflow`](#resumeworkflow), [`deleteWorkflow`](#deleteworkflow), their plural versions, [`forkWorkflow`](#forkworkflow), [`rewindWorkflow`](#rewindworkflow), [`setWorkflowDelay`](#setworkflowdelay), and `updateWorkflowAttributes`
-- `checkConnection` and [`destroy`](#destroy)
+- [`checkConnection`](#checkconnection) and [`destroy`](#destroy)
 
 If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call throws a `ConductorRequestError`, a subclass of `DBOSError` exported by `@dbos-inc/dbos-enterprise`.
 Its `code` property is Conductor's error code, if any, and its `retriable` property says whether the same request may succeed later.
 The client never retries a request itself.
+
+#### Using a Client in a Workflow
+
+A DBOS application can use a `DBOSClient` to interact with another DBOS application, including from its own workflows.
+When called from workflow code, a client method runs as a checkpointed [step](../tutorials/step-tutorial.md) of the calling workflow, named `DBOSClient.<method>`.
+If the workflow is recovered or replayed, the method returns its recorded result instead of running again.
+[`retrieveWorkflow`](#retrieveworkflow) is not a step, because it only builds a handle, but the handle's `getStatus` and `getResult` methods are.
+
+A workflow that the client [enqueues](#enqueue) from workflow code is recorded as a child of the calling workflow.
+If you don't set its workflow ID, it gets the ID `<application>:<parent workflow ID>-<step ID>`, where `<application>` is the name of the application running the calling workflow, so applications that use the same workflow IDs don't collide.
+Similarly, a message the client [sends](#send) from workflow code without an idempotency key gets one derived from the calling workflow and step, so it's delivered exactly once even if the workflow is recovered.
+
+### Client Management
+
+#### `checkConnection`
+
+```ts
+client.checkConnection(): Promise<void>
+```
+
+Verify that the client can reach the system database (or, with a [`conductorKey`](#connecting-through-conductor), Conductor), throwing an error if it cannot.
+`create` doesn't check a system database connection (or, with [`lazy: true`](#create), the connection to Conductor), so call this to verify the connection at startup, or at any time to check that it is still healthy.
+May be called from a step or outside a workflow, but not from workflow code.
 
 #### `destroy`
 

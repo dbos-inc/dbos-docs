@@ -13,23 +13,6 @@ Where DBOS applications use the [`DBOS` methods](./contexts.md),
 external applications use `DBOSClient` instead.
 :::
 
-### Using a Client in a Workflow
-
-A DBOS application can use a `DBOSClient` to interact with another DBOS application, including from its own workflows.
-When called from workflow code, a client method runs as a checkpointed [step](../tutorials/step-tutorial.md) of the calling workflow.
-If the workflow is recovered or replayed, the method returns its recorded result instead of running again.
-
-Some methods cannot be checkpointed this way and may only be called from a step or outside a workflow.
-They raise a `DBOSException` if called from workflow code:
-
-- [`check_connection`](#check_connection)
-- [`load_external_object`](#load_external_object)
-- [`enqueue_in_transaction`](#enqueue_in_transaction), [`send_in_transaction`](#send_in_transaction), and [`send_bulk_in_transaction`](#send_bulk_in_transaction)
-- [`backfill_schedule`](#backfill_schedule) and [`trigger_schedule`](#trigger_schedule)
-
-From an `async` workflow, use the `_async` variant of each method.
-The synchronous variants raise a `RuntimeError` there instead of blocking the event loop.
-
 ### Constructor
 
 ```python
@@ -127,13 +110,25 @@ If Conductor refuses a request or can't relay it, for example because no executo
 Its `code` attribute is Conductor's error code, if any, and its `retriable` attribute says whether the same request may succeed later.
 The client never retries a request itself.
 
+### Using a Client in a Workflow
+
+A DBOS application can use a `DBOSClient` to interact with another DBOS application, including from its own workflows.
+When called from workflow code, a client method runs as a checkpointed [step](../tutorials/step-tutorial.md) of the calling workflow.
+If the workflow is recovered or replayed, the method returns its recorded result instead of running again.
+
+A workflow that the client [enqueues](#enqueue) from workflow code is recorded as a child of the calling workflow.
+If you don't set its workflow ID, it gets the ID `<application>:<parent workflow ID>-<step ID>`, where `<application>` is the name of the application running the calling workflow, so applications that use the same workflow IDs don't collide.
+Similarly, a message the client sends from workflow code with [`send`](#send) or [`send_bulk`](#send_bulk) without an idempotency key gets one derived from the calling workflow and step, so it's delivered exactly once even if the workflow is recovered.
+
+## Client Management Methods
+
 ### check_connection
 
 ```python
 client.check_connection() -> None
 ```
 
-Verify that the client can reach the system database, raising an exception if it cannot.
+Verify that the client can reach the system database (or, with a [`conductor_key`](#connecting-through-conductor), Conductor), raising an exception if it cannot.
 Useful for checking the connection of a client constructed with [`lazy=True`](#constructor), or for verifying at any time that the connection is still healthy.
 May be called from a step or outside a workflow, but not from workflow code.
 
