@@ -17,9 +17,13 @@ If multiple applications [share a system database](../../explanations/sharing-a-
 func RegisterQueue(ctx Client, name string, options ...QueueOption) (Queue, error)
 ```
 
-Register a queue and persist its configuration to the system database, returning a [`Queue`](#queue-interface).
+Register a queue in the system database before or after [`Launch`](./dbos-context.md#launch).
 If a queue with the same name already exists in the database, the [`WithQueueOnConflict`](#withqueueonconflict) option controls whether its configuration is overwritten.
-Queues may be registered at any time, including after `Launch()`; live workers periodically reload queue configuration, so changes take effect without a restart.
+By default, the first process of a new application version leaves an existing queue unchanged if it calls `RegisterQueue` before `Launch`.
+
+The returned [`Queue`](#queue-interface) handle reflects the configuration stored in the database, even when the supplied options differ.
+Workers periodically reload queue settings, but changes made by another process don't refresh the handle.
+Use [`RetrieveQueue`](#retrievequeue) to get a new handle with the current settings.
 
 You can enqueue a workflow using the [`WithQueue`](./workflows-steps.md#withqueue) parameter of [`RunWorkflow`](./workflows-steps.md#runworkflow).
 
@@ -187,9 +191,14 @@ const (
 
 Set how `RegisterQueue` behaves when a queue with the same name already exists in the system database:
 
-- **QueueConflictUpdateIfLatestVersion** (default): overwrite the existing configuration only if the running application is the latest registered application version. This prevents older versions in a rolling deploy from overwriting a newer configuration.
+- **QueueConflictUpdateIfLatestVersion** (default): overwrite the existing configuration only if the running version is the latest registered application version or no version has been registered yet. This prevents older versions in a rolling deploy from overwriting a newer configuration.
 - **QueueConflictAlwaysUpdate**: always overwrite the existing configuration.
-- **QueueConflictNeverUpdate**: leave the existing configuration unchanged. The returned queue reflects the persisted configuration, not the supplied options.
+- **QueueConflictNeverUpdate**: leave the existing configuration unchanged.
+
+A new application version becomes the latest when its first process calls [`Launch`](./dbos-context.md#launch).
+Until then, the previous version is still the latest, so the default policy leaves existing queues unchanged.
+`Launch` does not reapply earlier registrations.
+To apply changes on that first process, register after `Launch`, pass `dbos.WithQueueOnConflict(dbos.QueueConflictAlwaysUpdate)` when registering, or use the queue's [`Set*` methods](#reconfiguring-queues).
 
 ### RetrieveQueue
 
@@ -282,6 +291,7 @@ type Queue interface {
 ### Reconfiguring Queues
 
 Because queue configuration lives in the system database, you can change a queue's configuration at runtime without redeploying or restarting your workers.
+A successful `Set*` call also refreshes the handle used to make the change.
 Workers pick up the new configuration on their next polling iteration.
 For the concurrency and rate limit setters, pass `nil` to clear the limit.
 Each change is validated against the queue's latest persisted configuration: a concurrency limit must be greater than or equal to its partition counterpart, a worker limit must be less than or equal to its global counterpart, and partition limits must be at least 1.
@@ -308,8 +318,8 @@ if err := queue.SetRateLimit(ctx, &dbos.RateLimiter{Limit: 500, Period: 60 * tim
 ```
 
 :::warning
-If your application calls [`RegisterQueue`](#registerqueue) on startup, the next process to start can overwrite settings you applied at runtime via `Set*` methods.
-Either update the `RegisterQueue` call to match the new configuration, or pass `WithQueueOnConflict(dbos.QueueConflictNeverUpdate)` to preserve the runtime changes.
+If your application calls [`RegisterQueue`](#registerqueue) on startup, a later process can overwrite runtime changes.
+To preserve them, keep the registration options in sync with those changes or pass `dbos.WithQueueOnConflict(dbos.QueueConflictNeverUpdate)`.
 :::
 
 ## ListenQueues

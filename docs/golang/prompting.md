@@ -43,6 +43,19 @@ concurrency of 4, and make the call to the thumbnail service a step
 with retries.
 ```
 
+**Update an existing queue during a rolling deployment:**
+
+```text
+Raise the image queue's worker concurrency from 4 to 8. We call
+RegisterQueue before Launch, so the first process of a new version
+gets a handle with the persisted value of 4. The default policy leaves
+the queue unchanged because the new version becomes the latest only
+at Launch. Move registration after Launch and verify that the returned
+handle reports 8 on the first process.
+```
+
+For other ways to apply a change, including `dbos.WithQueueOnConflict(dbos.QueueConflictAlwaysUpdate)` and the queue's `Set*` methods, see [Reconfiguring Queues](./tutorials/queue-tutorial.md#reconfiguring-queues).
+
 ## Learn More
 
 For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
