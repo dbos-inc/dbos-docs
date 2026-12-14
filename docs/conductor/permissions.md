@@ -100,6 +100,8 @@ Deleting a workspace revokes any key that is left with no access.
 
 Supply the key to your DBOS application to connect it to Conductor, as described in [Connecting to Conductor](./overview.md#connecting-to-conductor).
 
+A DBOS Client can also use a key to [reach an application through Conductor](./overview.md#connecting-a-dbos-client-through-conductor); the key needs the `application.read` and `application.write` permissions on that application.
+
 You can also use an API key to authenticate HTTP calls to the Conductor API (for example the [metrics endpoint](./metrics.md)), passing the key as a bearer token:
 
 ```

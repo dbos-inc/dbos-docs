@@ -1000,14 +1000,15 @@ interface ApplicationRowCounts {
   versions: number;
   workflows: number;
   steps: number;
+  objectState: number;
 }
 ```
 
-Every workflow, step, queue, schedule, and application version is owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that created it.
+Every workflow, step, queue, schedule, application version, and [durable object](../tutorials/durable-objects.md) state value is owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that created it.
 After renaming an application, use this method (or the [`npx dbos rename-application`](./cli.md#npx-dbos-rename-application) CLI command) to transfer everything owned by the old name to the new name.
 Returns the number of rows transferred, by table.
 
-Queues, schedules, versions, and in-flight workflows are transferred in a single transaction; completed workflows and their steps are then transferred in batches of `batchSize`.
+Queues, schedules, versions, durable object state, and in-flight workflows are transferred in a single transaction; completed workflows and their steps are then transferred in batches of `batchSize`.
 The operation is idempotent: if interrupted, running it again resumes where it left off.
 
 :::warning

@@ -407,7 +407,7 @@ const myClassInstance = new MyClass('instanceA', myConfig);
 
 DBOS records each workflow's instance name so that it can recover the workflow on the right instance.
 For this to work, you must create all instances before calling `DBOS.launch()`.
-You can't schedule instance method workflows or use them as event receivers, such as [Kafka](./externalmessages.md) consumers.
+You can't schedule workflows that are methods on configured instances or use them as event receivers, such as [Kafka](./externalmessages.md) consumers.
 
 To build long-lived objects whose instances are created on demand and keep their state in Postgres, such as AI agents, use [durable objects](./durable-objects.md) instead.
 
