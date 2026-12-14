@@ -13,17 +13,13 @@ To create a queue, register it with [`RegisterQueue`](../reference/queues#regist
 queue, err := dbos.RegisterQueue(dbosContext, "example_queue")
 ```
 
-`RegisterQueue` saves a new queue's configuration in the system database and returns a `Queue` handle.
-You can register a queue before or after [`Launch`](../reference/dbos-context.md#launch).
+`RegisterQueue` persists the queue's configuration to the system database.
+It can be called at any time and the queue's configuration can be [changed at runtime](#reconfiguring-queues).
 If multiple applications [share a system database](../../explanations/sharing-a-system-database.md), each queue is owned by the application that registers it, and only that application dequeues workflows from it.
 
-When you deploy a new version, the previous version remains the latest until the first process of the new version calls `Launch`.
-If that process calls `RegisterQueue` before `Launch`, the [default conflict policy](../reference/queues.md#withqueueonconflict) leaves an existing queue unchanged.
-The returned handle reflects the settings stored in the database.
-See [Reconfiguring Queues](#reconfiguring-queues) to apply changes on the first process.
+`RegisterQueue` returns a `Queue` handle. You can then enqueue any workflow by passing the handle to [`WithQueue`](../reference/workflows-steps#withqueue) when calling `RunWorkflow`.
 
-To enqueue a workflow, pass the handle to [`WithQueue`](../reference/workflows-steps#withqueue) when calling `RunWorkflow`.
-You can also fetch a queue handle with [`RetrieveQueue`](../reference/queues.md#retrievequeue).
+You can fetch a queue handle with [`RetrieveQueue`](../reference/queues.md#retrievequeue).
 
 Enqueuing a function submits it for execution and returns a [handle](../reference/workflows-steps#workflowhandle) to it.
 Queued tasks are started in first-in, first-out (FIFO) order.
@@ -41,7 +37,7 @@ func example(dbosContext dbos.Context, queue dbos.Queue) error {
     if err != nil {
         return err
     }
-    
+
     // Get the result
     result, err := handle.GetResult()
     if err != nil {
@@ -301,11 +297,8 @@ Rate limits are especially useful when working with a rate-limited API, such as 
 
 ### Reconfiguring Queues
 
-To apply new settings on the first process of a new version, call `RegisterQueue` **after** `Launch`.
-If you need to register before `Launch`, pass `dbos.WithQueueOnConflict(dbos.QueueConflictAlwaysUpdate)`.
-Use this option with care during rolling deployments because it also lets older versions overwrite newer settings.
-
-You can also change individual settings at runtime without restarting your workers.
+Because queue configuration is persisted to the system database, you can change a queue's configuration at runtime without redeploying or restarting your workers.
+Workers pick up the new configuration on their next polling iteration.
 Use [`RetrieveQueue`](../reference/queues.md#retrievequeue) to fetch a queue, then call its [`Set*`](../reference/queues.md#reconfiguring-queues) methods.
 
 ```go
@@ -317,13 +310,11 @@ concurrency := 50
 err = queue.SetGlobalConcurrency(dbosContext, &concurrency)
 ```
 
-Workers pick up changes when they poll the database, but changes made by another process don't refresh your queue handle.
-For example, if another process enables partitioning, `RunWorkflow` still checks partition keys against the old handle.
-Call `RetrieveQueue` again and use the new handle when enqueuing.
-
 :::warning
-If your application calls `RegisterQueue` on startup, a later process can overwrite runtime changes.
-To preserve them, keep the registration options in sync with those changes or pass `dbos.WithQueueOnConflict(dbos.QueueConflictNeverUpdate)`.
+If your application calls [`RegisterQueue`](../reference/queues.md#registerqueue) on startup, the next process to start can overwrite settings you applied at runtime via `Set*` methods.
+Either update the `RegisterQueue` call to match the new configuration, or pass `WithQueueOnConflict(dbos.QueueConflictNeverUpdate)` to preserve the runtime changes.
+
+Further, when you deploy a new application version, the previous version remains the latest until the first process of the new version calls `Launch`. If that process calls `RegisterQueue` before `Launch`, the [default conflict policy](../reference/queues.md#withqueueonconflict) leaves an existing queue unchanged.
 :::
 
 ### Deduplication
