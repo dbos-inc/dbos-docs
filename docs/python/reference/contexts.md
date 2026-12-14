@@ -809,6 +809,7 @@ DBOS.store_external_object(
     key: Optional[str] = None,
     shard_key: Optional[str] = None,
     store_id: Optional[str] = None,
+    cache: bool = True,
 ) -> ExternalObjectRef[T]
 ```
 
@@ -823,6 +824,7 @@ Requires [`external_stores`](./configuration.md#dbos-transact-enterprise-setting
 - `key`: Names the object within its owner, so storing under the same key again overwrites it. Up to 512 characters in `/`-separated segments of letters, digits, `.`, `_`, `=`, or `-`, each starting with a letter or digit. Defaults to a new random key.
 - `shard_key`: The owner's [shard key](../tutorials/sharding.md). Required on a sharded system database when storing outside the owner.
 - `store_id`: The store to upload to. Required if several stores are configured.
+- `cache`: Within a workflow, keep the stored object in memory until the workflow finishes, so later loads in this process skip the download. Defaults to `True`. Set to `False` for values too large to keep in memory. See [Caching](../tutorials/external-storage.md#caching).
 
 **Returns:**
 - An [`ExternalObjectRef`](#externalobjectref) to the stored object.
@@ -842,6 +844,7 @@ DBOS.store_external_object_async(
     key: Optional[str] = None,
     shard_key: Optional[str] = None,
     store_id: Optional[str] = None,
+    cache: bool = True,
 ) -> Coroutine[Any, Any, ExternalObjectRef[T]]
 ```
 
@@ -852,6 +855,8 @@ Coroutine version of [`store_external_object`](#store_external_object)
 ```python
 DBOS.load_external_object(
     ref: ExternalObjectRef[T],
+    *,
+    cache: bool = True,
 ) -> T
 ```
 
@@ -860,6 +865,7 @@ May be called from a step or outside a workflow, but not from workflow code.
 
 **Parameters:**
 - `ref`: A reference returned by [`store_external_object`](#store_external_object).
+- `cache`: Within a workflow, keep the downloaded object in memory until the workflow finishes, so later loads in this process skip the download. Defaults to `True`. An object that is already cached is read from memory either way. See [Caching](../tutorials/external-storage.md#caching).
 
 **Returns:**
 - The stored value.
@@ -875,6 +881,8 @@ May be called from a step or outside a workflow, but not from workflow code.
 ```python
 DBOS.load_external_object_async(
     ref: ExternalObjectRef[T],
+    *,
+    cache: bool = True,
 ) -> Coroutine[Any, Any, T]
 ```
 

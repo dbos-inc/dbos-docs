@@ -456,6 +456,7 @@ interface StoreExternalObjectOptions {
   key?: string;
   shardKey?: string;
   storeID?: string;
+  cache?: boolean;
 }
 ```
 
@@ -471,6 +472,7 @@ Requires [`externalStores`](./configuration.md#dbos-transact-enterprise-settings
   - **key**: Names the object within its owner, so storing under the same key again overwrites it. Up to 512 characters in `/`-separated segments of letters, digits, `.`, `_`, `=`, or `-`, each starting with a letter or digit. Defaults to a new random key.
   - **shardKey**: The owner's [shard key](../tutorials/sharding.md). Required on a sharded system database when storing outside the owner.
   - **storeID**: The store to upload to. Required if several stores are configured.
+  - **cache**: Within a workflow, keep the stored object in memory until the workflow finishes, so later loads in this process skip the download. Defaults to `true`. Set to `false` for values too large to keep in memory. See [Caching](../tutorials/external-storage.md#caching).
 
 **Returns:**
 - An [`ExternalObjectRef`](#externalobjectref) to the stored object.
@@ -483,8 +485,15 @@ Requires [`externalStores`](./configuration.md#dbos-transact-enterprise-settings
 
 ```typescript
 DBOS.loadExternalObject<T>(
-  ref: ExternalObjectRef<T>
+  ref: ExternalObjectRef<T>,
+  options?: LoadExternalObjectOptions
 ): Promise<T>
+```
+
+```typescript
+interface LoadExternalObjectOptions {
+  cache?: boolean;
+}
 ```
 
 Load the value an [external object](../tutorials/external-storage.md) reference points to.
@@ -492,6 +501,8 @@ May be called from a step or outside a workflow, but not from workflow code.
 
 **Parameters:**
 - **ref**: A reference returned by [`DBOS.storeExternalObject`](#dbosstoreexternalobject).
+- **options**:
+  - **cache**: Within a workflow, keep the downloaded object in memory until the workflow finishes, so later loads in this process skip the download. Defaults to `true`. An object that is already cached is read from memory either way. See [Caching](../tutorials/external-storage.md#caching).
 
 **Returns:**
 - The stored value.
