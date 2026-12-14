@@ -12,6 +12,7 @@ You can think of a durable object like a normal programming object: it has state
 
 Each durable object is addressed by two names: its **object name**, which names the object type (its "class"), and its **object ID**, which identifies one instance of that type.
 You don't create or destroy instances explicitly: an instance exists as soon as you call one of its methods or write to its state.
+For a complete application built with durable objects, see the [Durable Scouts](../examples/scouts.md) example.
 
 ## Defining a Durable Object
 

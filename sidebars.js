@@ -133,6 +133,11 @@ const sidebars = {
           items: [
             {
               type: 'link',
+              label: 'Durable Scouts',
+              href: '/python/examples/scouts',
+            },
+            {
+              type: 'link',
               label: 'Deep Research Agent',
               href: '/python/examples/hacker-news-agent',
             },

@@ -218,15 +218,16 @@ import { TbTerminal2, TbBug, TbFileText, TbRobot } from "react-icons/tb";
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { PiFileMagnifyingGlassBold } from "react-icons/pi";
 import { VscGraphLine } from "react-icons/vsc";
+import { GiBinoculars } from "react-icons/gi";
 
 <LargeTabs groupId="language">
 <LargeTabItem value="python" label="Python">
 <section className="row list">
   <NarrowCardLink
-    label="Hacker News Research Agent"
-    href="python/examples/hacker-news-agent"
-    description="Use DBOS to build an AI deep research agent searching Hacker News."
-    icon={<FaHackerNews color="white" size={50} />}
+    label="Durable Scouts"
+    href="python/examples/scouts"
+    description="Use DBOS durable objects to build always-on AI agents that watch Hacker News for you."
+    icon={<GiBinoculars color="white" size={50}/>}
   />
   <NarrowCardLink
     label="Document Pipeline"
