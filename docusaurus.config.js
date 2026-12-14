@@ -92,6 +92,10 @@ const config = {
       {
         redirects: [
           {
+            from: '/explanations/dbosify',
+            to: '/explanations/migrating-from-temporal',
+          },
+          {
             from: '/explanations/transact-enterprise',
             to: '/enterprise-extensions',
           },
