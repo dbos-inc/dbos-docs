@@ -1,6 +1,6 @@
 ---
 sidebar_position: 30
-title: AI-Assisted Development
+title: Develop with AI
 description: Build durable Rust applications with DBOS Agent Skills and automatic workflow recovery.
 ---
 
@@ -42,4 +42,4 @@ exports on a DBOS queue so no more than 3 run at once.
 
 ## Learn More
 
-For general coding agent setup and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
+For general coding agent setup and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI Coding Agents](../develop-with-ai.md).

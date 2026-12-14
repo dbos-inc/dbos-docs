@@ -1,6 +1,6 @@
 ---
 sidebar_position: 30
-title: AI-Assisted Development
+title: Develop with AI
 description: Use AI coding agents to build reliable Go applications with DBOS and Postgres.
 ---
 
@@ -45,4 +45,4 @@ with retries.
 
 ## Learn More
 
-For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI Coding Agents](../develop-with-ai.md).

@@ -1,6 +1,6 @@
 ---
 sidebar_position: 30
-title: AI-Assisted Development
+title: Develop with AI
 description: Build durable Python applications with DBOS Agent Skills, Claude Code, Cursor, Codex, and other AI coding agents.
 ---
 
@@ -45,4 +45,4 @@ with a concurrency limit of 5.
 
 ## Learn More
 
-For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI Coding Agents](../develop-with-ai.md).

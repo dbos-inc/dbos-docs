@@ -1,6 +1,6 @@
 ---
 sidebar_position: 30
-title: AI-Assisted Development
+title: Develop with AI
 description: Build durable Java workflows with DBOS Agent Skills and AI coding agents.
 ---
 
@@ -44,4 +44,4 @@ and fan out section generation on a DBOS queue.
 
 ## Learn More
 
-For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI](../develop-with-ai.md).
+For general coding agent setup, MCP integration, and AI-readable documentation (`llms.txt` and Markdown versions of every page), see [Develop with AI Coding Agents](../develop-with-ai.md).
