@@ -377,6 +377,38 @@ async function onUserInputSubmit(userId: string, userInput: string) {
 
 See the [debouncing reference](../reference/methods.md#debouncing) for more details.
 
+## Workflows in Classes
+
+You can use static class methods as workflows and steps, just like free functions.
+You can also run any instance method as a step with [`DBOS.runStep`](../reference/workflows-steps.md#dbosrunstep).
+
+To use an instance method as a workflow or a `@DBOS.step`, the class must inherit from [`ConfiguredInstance`](../reference/workflows-steps.md#instance-method-workflows), and each instance must have a name that is unique within its class:
+
+```typescript
+class MyClass extends ConfiguredInstance {
+  constructor(name: string, readonly cfg: MyConfig) {
+    super(name);
+  }
+
+  // Optional: called during DBOS.launch(), before any workflows run
+  override async initialize(): Promise<void> {
+    // ... Validate this.cfg
+  }
+
+  @DBOS.workflow()
+  async testWorkflow(p: string): Promise<void> {
+    // ... Operations that use this.cfg
+  }
+}
+
+// Create every instance before DBOS.launch()
+const myClassInstance = new MyClass('instanceA', myConfig);
+```
+
+DBOS records each workflow's instance name so that it can recover the workflow on the right instance.
+For this to work, you must create all instances before calling `DBOS.launch()`.
+You can't schedule instance method workflows or use them as event receivers, such as [Kafka](./externalmessages.md) consumers.
+
 ## Workflow Guarantees
 
 Workflows provide the following reliability guarantees.

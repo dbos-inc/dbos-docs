@@ -96,6 +96,14 @@ const config = {
             to: '/enterprise-extensions',
           },
           {
+            from: '/python/tutorials/classes',
+            to: '/python/tutorials/workflow-tutorial',
+          },
+          {
+            from: '/typescript/tutorials/instantiated-objects',
+            to: '/typescript/tutorials/workflow-tutorial',
+          },
+          {
             from: '/getting-started/quickstart',
             to: '/quickstart',
           },

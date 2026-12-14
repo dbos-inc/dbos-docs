@@ -75,7 +75,7 @@ async function onCustomerRegistration(customerId: string) {
 }
 ```
 
-Note that scheduling is not supported for workflows that are methods on [instantiated objects](./instantiated-objects.md). Scheduled workflows should be free functions or static class methods.
+Note that scheduling is not supported for workflows that are methods on [instantiated objects](./workflow-tutorial.md#workflows-in-classes). Scheduled workflows should be free functions or static class methods.
 
 ### Managing Schedules
 

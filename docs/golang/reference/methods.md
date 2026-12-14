@@ -179,7 +179,7 @@ func WithEnqueueConfigName(configName string) EnqueueOption
 ```
 
 The config/instance name for the target workflow.
-Required when enqueueing to a workflow registered on a configured instance: a Go workflow registered with [`WithInstance`](./workflows-steps.md#withinstance), or a Python, TypeScript, or Java class instance workflow (e.g., Python's [`DBOSConfiguredInstance`](../../python/tutorials/classes.md), TypeScript's [`ConfiguredInstance`](../../typescript/tutorials/instantiated-objects.md)).
+Required when enqueueing to a workflow registered on a configured instance: a Go workflow registered with [`WithInstance`](./workflows-steps.md#withinstance), or a Python, TypeScript, or Java class instance workflow (e.g., Python's [`DBOSConfiguredInstance`](../../python/tutorials/workflow-tutorial.md#workflows-in-classes), TypeScript's [`ConfiguredInstance`](../../typescript/tutorials/workflow-tutorial.md#workflows-in-classes)).
 The value must match the instance name used by the target application.
 
 #### WithEnqueueDelay

@@ -372,6 +372,36 @@ You can also use [`DBOS.asyncio_wait`](../reference/contexts.md#asyncio_wait), a
             DBOS.logger.info(f"Completed with result: {result}")
 ```
 
+## Workflows in Classes
+
+You can use static methods and class methods of any class as workflows and steps.
+A class that contains workflows must be decorated with [`@DBOS.dbos_class`](../reference/decorators.md#dbos_class).
+
+To use an instance method as a workflow, the class must also inherit from [`DBOSConfiguredInstance`](../reference/decorators.md#dbosconfiguredinstance), and each instance must have a unique `config_name`:
+
+```python
+@DBOS.dbos_class()
+class URLFetcher(DBOSConfiguredInstance):
+    def __init__(self, url: str):
+        self.url = url
+        super().__init__(config_name=url)
+
+    @DBOS.workflow()
+    def fetch_workflow(self):
+        return self.fetch_url()
+
+    @DBOS.step()
+    def fetch_url(self):
+        return requests.get(self.url).text
+
+# Create every instance before DBOS.launch()
+example_fetcher = URLFetcher("https://example.com")
+```
+
+DBOS records each workflow's `config_name` so that it can recover the workflow on the right instance.
+For this to work, you must create all instances before calling `DBOS.launch()`.
+You can't schedule or debounce workflows that are instance methods.
+
 ## Workflow Guarantees
 
 Workflows provide the following guarantees.

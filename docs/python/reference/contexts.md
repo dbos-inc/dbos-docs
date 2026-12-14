@@ -2182,7 +2182,7 @@ Debouncer.create(
 ```
 
 **Parameters:**
-- `workflow`: The workflow to debounce. Must be a function or static method: bound methods, including those of [configured instances](../tutorials/classes.md), cannot be debounced and raise a `TypeError`.
+- `workflow`: The workflow to debounce. Must be a function or static method: bound methods, including those of [configured instances](../tutorials/workflow-tutorial.md#workflows-in-classes), cannot be debounced and raise a `TypeError`.
 - `debounce_timeout_sec`: After this time elapses since the first time a workflow is submitted from this debouncer, the workflow is started regardless of the debounce period.
 - `queue`: When starting a workflow after debouncing, enqueue it on this queue (a `Queue` or a queue name) instead of an internal queue.
 - `application_name`: Debounce on behalf of this application instead of your own: the debounced workflow is owned and run by that application.
