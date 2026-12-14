@@ -128,6 +128,8 @@ class EnqueueOptions(TypedDict):
     serialization_type: NotRequired[WorkflowSerializationFormat]
     class_name: NotRequired[str]
     instance_name: NotRequired[str]
+    object_name: NotRequired[str]
+    object_id: NotRequired[str]
     attributes: NotRequired[Dict[str, Any]]
     otel_context: NotRequired[opentelemetry.context.Context]
     application_name: NotRequired[Optional[str]]
@@ -175,6 +177,8 @@ If left undefined, the workflow is only dequeued by an executor running the late
 - `serialization_type`: The [serialization strategy](./contexts.md#serialization-strategy) for the workflow arguments.
 - `class_name`: If the workflow is a class method (`@classmethod`) or a method on a [configured instance](../tutorials/workflow-tutorial.md#workflows-in-classes), the registered name of its class: the `class_name` passed to [`@DBOS.dbos_class`](./decorators.md#dbos_class), or by default the class's qualified name. Not needed for static methods.
 - `instance_name`: If the workflow is a method on a [configured instance](../tutorials/workflow-tutorial.md#workflows-in-classes), the `config_name` of the instance that runs it. Requires `class_name`.
+- `object_name`: If the workflow is a method on a [durable object](../tutorials/durable-objects.md), the object name of its type. Requires `object_id`, and can't be combined with `class_name` or `instance_name`.
+- `object_id`: If the workflow is a method on a durable object, the object ID of the instance to run it on. Requires `object_name`.
 - `attributes`: A dictionary of custom, JSON-serializable key-value [attributes](./contexts.md#setworkflowattributes) to attach to the workflow. Recorded in the workflow's [status](./contexts.md#workflow-status) and searchable via the `attributes` filter on [`list_workflows`](#list_workflows).
 - `otel_context`: An OpenTelemetry context to propagate to the enqueued workflow, so that when the workflow runs, its span joins that context's trace. The client-side equivalent of [`PropagateOtelContext`](./contexts.md#propagateotelcontext). Only the W3C trace context (`traceparent`/`tracestate`) is propagated, not baggage. See [the tracing tutorial](../tutorials/logging-and-tracing.md#keeping-enqueued-workflows-on-the-callers-trace) for details.
 - `application_name`: The application that owns and runs the enqueued workflow. Defaults to the client's own [`application_name`](#constructor). Always set `application_name` either here or in the client constructor if multiple applications share a system database.
@@ -206,6 +210,19 @@ options: EnqueueOptions = {
   "instance_name": "https://example.com",
 }
 handle = client.enqueue(options)
+```
+
+To enqueue a method on a [durable object](../tutorials/durable-objects.md), such as `on_message` on the `Agent` instance with object ID `user-42`:
+
+```python
+options: EnqueueOptions = {
+  "queue_name": "agent_mailbox",
+  "workflow_name": "Agent.on_message",
+  "object_name": "Agent",
+  "object_id": "user-42",
+  "queue_partition_key": "user-42",
+}
+handle = client.enqueue(options, "hello")
 ```
 
 ### enqueue_async
@@ -1000,6 +1017,8 @@ client.list_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1037,6 +1056,8 @@ Similar to [`DBOS.list_workflows`](./contexts#list_workflows).
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, defaults to the client's own [`application_name`](#constructor) unless `workflow_ids` is set; a client with no application name retrieves every application's workflows.
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 ### list_workflows_async
 
@@ -1108,6 +1129,8 @@ client.list_queued_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1142,6 +1165,8 @@ Similar to [`DBOS.list_queued_workflows`](./contexts.md#list_queued_workflows).
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, defaults to the client's own [`application_name`](#constructor) unless `workflow_ids` is set; a client with no application name retrieves every application's workflows.
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 ### list_queued_workflows_async
 
@@ -1512,7 +1537,8 @@ DebouncerClient(
 
 Similar to [`Debouncer.create`](./contexts.md#debouncercreate) but takes in a DBOSClient and `EnqueueOptions` instead of a workflow function.
 If `queue` (a queue or queue name) is set, it overrides the `queue_name` in `workflow_options`.
-`workflow_options` must not set `deduplication_id`, `delay_seconds`, `priority`, `queue_partition_key`, `duplication_policy="return-existing"`, or `workflow_id_reuse_policy="reject"`: `debounce` raises `DBOSException` if they are set.
+`workflow_options` must not set `deduplication_id`, `delay_seconds`, `priority`, `duplication_policy="return-existing"`, or `workflow_id_reuse_policy="reject"`: `debounce` raises `DBOSException` if they are set.
+To debounce a method of a configured instance or a [durable object](../tutorials/durable-objects.md), set `class_name` and `instance_name`, or `object_name` and `object_id`, in `workflow_options`.
 `application_name` debounces on behalf of that application; it defaults to the `application_name` in `workflow_options`, then to the client's own.
 
 ### debounce
@@ -1580,6 +1606,9 @@ client.create_schedule(
     queue_name: Optional[str] = None,
     application_name: Optional[str] = None,
     shard_key: Optional[str] = None,
+    object_name: Optional[str] = None,
+    object_id: Optional[str] = None,
+    queue_partition_key: Optional[str] = None,
 ) -> None
 ```
 
@@ -1597,6 +1626,9 @@ Similar to [`DBOS.create_schedule`](./contexts.md#create_schedule), but takes a 
 - **queue_name**: Optional name of a declared queue to enqueue scheduled workflows to. If `None`, uses an internal queue. Defaults to `None`.
 - **application_name**: The application that owns this schedule and runs its workflows. Defaults to the client's own [`application_name`](#constructor). Always set `application_name` either here or in the client constructor if multiple applications share a system database.
 - **shard_key**: The [shard key](../tutorials/sharding.md) of the schedule's workflows.
+- **object_name**: If the workflow is a [durable object](../tutorials/durable-objects.md) method, the object name of its type. Requires `object_id`, and can't be combined with `workflow_class_name`.
+- **object_id**: If the workflow is a durable object method, the object ID of the instance to run it on. Requires `object_name`.
+- **queue_partition_key**: The partition key under which to enqueue scheduled workflows, if `queue_name` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queue_name`.
 
 ### create_schedule_async
 
@@ -1696,6 +1728,9 @@ class ClientScheduleInput(TypedDict):
     cron_timezone: Optional[str]  # Optional, defaults to None (UTC)
     queue_name: Optional[str]  # Optional, defaults to None (internal queue)
     application_name: Optional[str]  # Optional, defaults to the client's application_name
+    object_name: Optional[str]  # Optional, the durable object type of the workflow method
+    object_id: Optional[str]  # Optional, the durable object instance to run the workflow on
+    queue_partition_key: Optional[str]  # Optional, required on a partitioned queue
 ```
 
 Atomically apply a set of schedules.

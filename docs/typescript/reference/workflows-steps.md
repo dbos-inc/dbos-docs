@@ -427,6 +427,153 @@ const myClassInstance = new MyClass('instanceA', myConfig);
 
 The reason for these requirements is to enable workflow recovery.  When you create a new instance of a `ConfiguredInstance` class, DBOS stores it in a global registry indexed by `name`.  When DBOS needs to recover a workflow belonging to that class, it looks up the `name` so it can run the workflow using the right class instance.  While names are used by DBOS Transact internally to find the correct object instance across system restarts, they are also potentially useful for monitoring, tracing, and debugging.
 
+## Durable Objects
+
+See the [durable objects tutorial](../tutorials/durable-objects.md) for a guide to using durable objects.
+
+### DBOS.durableObject
+
+```typescript
+DBOS.durableObject(
+  name: string,
+  options?: { serialization?: "portable" | "native" }
+)
+```
+
+A class decorator that registers a class extending [`DurableObject`](#durableobject) as a durable object type.
+Its workflow methods (instance methods decorated with [`@DBOS.workflow`](#dbosworkflow)) run on the instance they're called on, and DBOS records that instance's object name and ID so it can recover the workflow on the same instance.
+Equivalent to calling [`DBOS.registerDurableObject`](#dbosregisterdurableobject) with only a `name`.
+Must be applied before `DBOS.launch()`.
+A durable object can't also be a [`ConfiguredInstance`](#instance-method-workflows) or be named with [`@DBOS.className`](#dbosclassname).
+Durable objects are not supported on a [sharded](../tutorials/sharding.md) system database.
+
+**Parameters:**
+- **name**: The object name of this durable object type. Must be a non-empty string, unique among your durable objects and [registered class names](#class-names). Don't change it between versions of your application: DBOS uses it to recover workflows and to find the type's state.
+- **options.serialization**: The default [serialization format](../../explanations/portable-workflows.md) for this type's workflows and state, used when a workflow or a state write doesn't specify one. Subclasses inherit it.
+
+**Example:**
+```typescript
+@DBOS.durableObject('Agent')
+class Agent extends DurableObject {
+  @DBOS.workflow()
+  async onMessage(text: string): Promise<string> {
+    const history = (await this.state.get<string[]>('history')) ?? [];
+    await this.state.set('history', [...history, text]);
+    return text;
+  }
+}
+```
+
+### DBOS.registerDurableObject
+
+```typescript
+DBOS.registerDurableObject<T extends DurableObject>(
+  cls: abstract new () => T,
+  config: DurableObjectConfig<T>
+): void
+```
+
+```typescript
+interface DurableObjectConfig<T extends DurableObject> {
+  name: string;
+  workflows?: { [method in keyof T]?: WorkflowConfig };
+  steps?: { [method in keyof T]?: StepConfig & { name?: string } };
+  serialization?: "portable" | "native";
+}
+```
+
+Register a class extending [`DurableObject`](#durableobject) as a durable object type without decorators.
+Must be called before `DBOS.launch()`.
+
+**Parameters:**
+- **cls**: The durable object class.
+- **config.name**: The object name of this durable object type, as in [`DBOS.durableObject`](#dbosdurableobject).
+- **config.workflows**: The async methods to register as workflows, each with its [workflow configuration](#dbosworkflow).
+- **config.steps**: The async methods to register as steps, each with its [step configuration](#dbosstep).
+- **config.serialization**: The default serialization format for this type's workflows and state, as in [`DBOS.durableObject`](#dbosdurableobject).
+
+You can combine both styles: methods decorated with `@DBOS.workflow` or `@DBOS.step` are registered too.
+
+**Example:**
+```typescript
+class Agent extends DurableObject {
+  async onMessage(text: string): Promise<string> {
+    return await this.callLlm(text);
+  }
+
+  async callLlm(text: string): Promise<string> {
+    // ...
+  }
+}
+
+DBOS.registerDurableObject(Agent, {
+  name: 'Agent',
+  workflows: { onMessage: {} },
+  steps: { callLlm: { retriesAllowed: true } },
+});
+```
+
+### DurableObject
+
+```typescript
+abstract class DurableObject {
+  static ref<T extends DurableObject>(this: new () => T, objectID: string): T;
+  get objectName(): string;
+  get objectID(): string;
+  get state(): DurableObjectState;
+  equals(other: unknown): boolean;
+}
+```
+
+The base class for durable objects.
+You can't construct a durable object with `new`: get a reference to an instance with `ref`.
+
+- **ref(objectID)**: Return a reference to the instance with the given object ID, which must be a non-empty string. Doesn't read the database. Runs the class's constructor, which takes no arguments, so use the constructor or field initializers to set up live dependencies such as API clients.
+- **objectName**: The name the type was registered with.
+- **objectID**: This instance's object ID.
+- **state**: This instance's [state](#durableobjectstate).
+- **equals(other)**: Whether `other` is a reference to the same instance.
+
+You can pass references as workflow arguments and return them from workflows and steps: DBOS stores a reference by its object ID and rebuilds it with `ref`.
+References can't be serialized with [portable serialization](../../explanations/portable-workflows.md).
+
+To start an object's workflow method in the background or enqueue it, pass the reference to [`DBOS.startWorkflow`](./methods.md#dbosstartworkflow).
+
+### DurableObjectState
+
+```typescript
+class DurableObjectState {
+  get<T>(key: string, defaultValue?: T): Promise<T | undefined>;
+  getMany(keys: string[]): Promise<Record<string, unknown>>;
+  set<T>(key: string, value: T, options?: DurableObjectStateOptions): Promise<void>;
+  setMany(values: Record<string, unknown>, options?: DurableObjectStateOptions): Promise<void>;
+  clear(key: string): Promise<void>;
+  clearAll(): Promise<void>;
+  keys(): Promise<string[]>;
+}
+
+interface DurableObjectStateOptions {
+  serializationType?: "portable" | "native";
+}
+```
+
+The key-value state of one durable object instance, accessed through [`DurableObject.state`](#durableobject).
+Keys must be non-empty strings.
+
+When called from a workflow, each operation is checkpointed as a step, named `DBOS.objectState.<operation>` (for example, `DBOS.objectState.get`). When the workflow is recovered, reads return their recorded values and writes don't run again.
+When called from a step or outside any workflow, each operation reads or writes the database directly.
+State belongs to your application and is not deleted when workflows are deleted.
+
+- **get(key, defaultValue?)**: Return the value stored under `key`, or `defaultValue` if no value is stored. A stored `null` is returned as `null`.
+- **getMany(keys)**: Return an object with the values stored under `keys`, read at one point in time. Keys with no value are omitted.
+- **set(key, value, options?)**: Store `value` under `key`, replacing any previous value.
+- **setMany(values, options?)**: Store all the keys and values in `values` in one transaction.
+- **clear(key)**: Remove the value stored under `key`, if any.
+- **clearAll()**: Remove all of this instance's state.
+- **keys()**: Return the keys that have values, in sorted order.
+
+**options.serializationType** sets the [serialization format](../../explanations/portable-workflows.md) of the written values. If not set, the format the type was registered with is used, or else your application's serializer.
+
 ## Patching
 
 ### patch

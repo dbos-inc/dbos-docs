@@ -1211,6 +1211,8 @@ def list_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1247,6 +1249,8 @@ Retrieve a list of [`WorkflowStatus`](#workflow-status) of all workflows matchin
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, retrieve only this application's workflows (or, if `workflow_ids` is set, workflows owned by any application).
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 On a Postgres system database, this query is subject to the [`observability_query_timeout_sec`](./configuration.md#database-connection-settings) statement timeout (unless `workflow_ids` is set) and raises `DBOSQueryTimeoutError` if it exceeds it.
 
@@ -1285,6 +1289,8 @@ def list_queued_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1318,6 +1324,8 @@ Retrieve a list of [`WorkflowStatus`](#workflow-status) of all **queued** workfl
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, retrieve only this application's workflows (or, if `workflow_ids` is set, workflows owned by any application).
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 On a Postgres system database, this query is subject to the [`observability_query_timeout_sec`](./configuration.md#database-connection-settings) statement timeout (unless `workflow_ids` is set) and raises `DBOSQueryTimeoutError` if it exceeds it.
 
@@ -1705,6 +1713,7 @@ DBOS.create_schedule(
     automatic_backfill: bool = False,
     cron_timezone: Optional[str] = None,
     queue_name: Optional[str] = None,
+    queue_partition_key: Optional[str] = None,
     shard_key: Optional[str] = None,
 ) -> None
 ```
@@ -1713,12 +1722,13 @@ Create a cron schedule that periodically invokes a workflow function.
 
 **Parameters:**
 - **schedule_name**: Unique name identifying this schedule.
-- **workflow_fn**: The workflow function to invoke. Must take two arguments: a `datetime` (the scheduled execution time) and a context object.
+- **workflow_fn**: The workflow function to invoke. Must take two arguments: a `datetime` (the scheduled execution time) and a context object. To schedule a [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing) method, pass the method of a reference, such as `Agent.ref("user-42").on_tick`.
 - **schedule**: A cron expression. Supports seconds as the first field with 6-field format.
 - **context**: An optional context object passed to the workflow function on each invocation. Must be serializable.
 - **automatic_backfill**: If `True`, on startup the scheduler will automatically backfill missed executions since the last time the schedule fired. Defaults to `False`.
 - **cron_timezone**: [IANA timezone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. `"America/New_York"`) in which to evaluate the cron expression. Defaults to `None` (UTC).
 - **queue_name**: Optional name of a declared queue to enqueue scheduled workflows to. If `None`, uses an internal queue. This is useful for managing the concurrency of scheduled workflows. Defaults to `None`.
+- **queue_partition_key**: The partition key under which to enqueue scheduled workflows, if `queue_name` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queue_name`.
 - **shard_key**: The [shard key](../tutorials/sharding.md) of the schedule's workflows.
 
 Schedules are owned by the application that creates them: only that application's processes fire the schedule, and its workflows run on that application.
@@ -1851,6 +1861,7 @@ class ScheduleInput(TypedDict):
     automatic_backfill: bool  # Optional, defaults to False
     cron_timezone: Optional[str]  # Optional, defaults to None (UTC)
     queue_name: Optional[str]  # Optional, defaults to None (internal queue)
+    queue_partition_key: Optional[str]  # Optional, required on a partitioned queue
 ```
 
 Atomically apply a set of schedules.
@@ -1923,6 +1934,11 @@ class WorkflowSchedule(TypedDict):
     cron_timezone: Optional[str]
     # The name of the queue scheduled workflows are enqueued to, or None for the internal queue
     queue_name: Optional[str]
+    # The partition key scheduled workflows are enqueued under, if any
+    queue_partition_key: Optional[str]
+    # If the scheduled workflow is a durable object method, the object's type name and ID
+    object_name: Optional[str]
+    object_id: Optional[str]
     # The application that owns this schedule, or None if it is owned by no application
     application_name: Optional[str]
     # The shard key of the schedule's workflows
@@ -1946,6 +1962,9 @@ class WorkflowStatus:
     class_name: Optional[str]
     # The name with which the workflow's class instance was configured, if any
     config_name: Optional[str]
+    # If this workflow ran on a durable object, the object's type name and ID
+    object_name: Optional[str]
+    object_id: Optional[str]
     # The user who ran the workflow, if specified
     authenticated_user: Optional[str]
     # The role with which the workflow ran, if specified
@@ -2182,7 +2201,7 @@ Debouncer.create(
 ```
 
 **Parameters:**
-- `workflow`: The workflow to debounce. Must be a function or static method: bound methods, including those of [configured instances](../tutorials/workflow-tutorial.md#workflows-in-classes), cannot be debounced and raise a `TypeError`.
+- `workflow`: The workflow to debounce. Must be a function, a static method, or a method of a class, such as `Agent.on_message`. To debounce a method of a [configured instance](../tutorials/workflow-tutorial.md#workflows-in-classes) or a [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing), pass the method of the class and pass the instance or durable object reference as the first argument of each call to [`debounce`](#debounce); each instance or object is debounced separately. Bound methods, such as `agent.on_message`, cannot be debounced and raise a `TypeError`.
 - `debounce_timeout_sec`: After this time elapses since the first time a workflow is submitted from this debouncer, the workflow is started regardless of the debounce period.
 - `queue`: When starting a workflow after debouncing, enqueue it on this queue (a `Queue` or a queue name) instead of an internal queue.
 - `application_name`: Debounce on behalf of this application instead of your own: the debounced workflow is owned and run by that application.

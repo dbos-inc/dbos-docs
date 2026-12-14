@@ -156,6 +156,8 @@ Additional but optional metadata includes:
 
 * **workflowClassName**: The name of the class the workflow method is a member of, if any.
 * **workflowConfigName**: If the workflow is an instance method (of class `workflowClassName`), the name of the [instance](./workflows-steps.md#instance-method-workflows).
+* **objectName**: If the workflow is a method on a [durable object](../tutorials/durable-objects.md), the object name of its type. Requires `objectID`, and can't be combined with `workflowClassName` or `workflowConfigName`.
+* **objectID**: If the workflow is a method on a durable object, the object ID of the instance to run it on. Requires `objectName`.
 * **workflowID**: The unique ID for the enqueued workflow. If left undefined, DBOS Client will generate a [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier). Please see [Workflow IDs and Idempotency](../tutorials/workflow-tutorial#workflow-ids-and-idempotency) for more information.
 * **workflowIDReusePolicy**: What to do if a workflow with ID `workflowID` already exists, whatever its status. Defaults to `'return-existing'`.
   * `'return-existing'`: return a handle to the existing workflow without enqueueing a new one.
@@ -229,6 +231,21 @@ const result = await handle.getResult();
 You can copy or import the function type declaration from your application's 
 [generated declaration file (aka.d.ts file)](https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html).
 ::: 
+
+Durable Object Example:
+
+```ts
+// Enqueue onMessage on the Agent durable object with object ID user-42
+const handle = await client.enqueue(
+    {
+        workflowName: 'onMessage',
+        objectName: 'Agent',
+        objectID: 'user-42',
+        queueName: 'agent_mailbox',
+        queuePartitionKey: 'user-42',
+    },
+    "hello");
+```
 
 For a workflow that takes named arguments (for example, a Python workflow with keyword arguments), use `enqueuePortable(options, positionalArgs, namedArgs?)`, which is the same operation but serializes arguments in [portable format](../../explanations/portable-workflows.md).
 
@@ -683,12 +700,15 @@ client.createSchedule(options: {
   scheduleName: string;
   workflowName: string;
   workflowClassName?: string;
+  objectName?: string;
+  objectID?: string;
   schedule: string;
   context?: unknown;
   options?: {
     automaticBackfill?: boolean;
     cronTimezone?: string;
     queueName?: string;
+    queuePartitionKey?: string;
   };
   applicationName?: string;
 }): Promise<void>
@@ -701,11 +721,14 @@ Similar to [`DBOS.createSchedule`](./methods.md#dboscreateschedule), but takes a
 - **scheduleName**: Unique name identifying this schedule.
 - **workflowName**: The name of the workflow function to invoke.
 - **workflowClassName**: The class name if the workflow is a static method on a class.
+- **objectName**: If the workflow is a [durable object](../tutorials/durable-objects.md) method, the object name of its type. Requires `objectID`, and can't be combined with `workflowClassName`.
+- **objectID**: If the workflow is a durable object method, the object ID of the instance to run it on. Requires `objectName`.
 - **schedule**: A cron expression. Supports seconds as the first field with 6-field format.
 - **context**: An optional context object passed to the workflow function on each invocation. Must be serializable.
 - **options.automaticBackfill**: If `true`, on startup the scheduler will automatically backfill missed executions since the last time the schedule fired. Defaults to `false`.
 - **options.cronTimezone**: [IANA timezone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. `"America/New_York"`) in which to evaluate the cron expression. Defaults to the system's local timezone.
 - **options.queueName**: Optional name of a declared queue to enqueue scheduled workflows to. If not provided, uses an internal queue.
+- **options.queuePartitionKey**: The partition key under which to enqueue scheduled workflows, if `queueName` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queueName`.
 - **applicationName**: The application that owns this schedule and runs its workflows. Defaults to the client's own [`applicationName`](#create). Always set `applicationName` either here or in the client constructor if multiple applications share a system database: a schedule owned by no application is run by **every** application.
 
 #### `updateSchedule`
@@ -791,11 +814,14 @@ client.applySchedules(
     scheduleName: string;
     workflowName: string;
     workflowClassName?: string;
+    objectName?: string;
+    objectID?: string;
     schedule: string;
     context?: unknown;
     automaticBackfill?: boolean;
     cronTimezone?: string;
     queueName?: string;
+    queuePartitionKey?: string;
     applicationName?: string; // Defaults to the client's own applicationName
   }>,
 ): Promise<void>
@@ -924,6 +950,9 @@ new DebouncerClient(
 interface DebouncerClientConfig {
   workflowName: string;
   workflowClassName?: string;
+  workflowConfigName?: string;
+  objectName?: string;
+  objectID?: string;
   startWorkflowParams?: StartWorkflowParams;
   debounceTimeoutMs?: number;
   serializationType?: WorkflowSerializationFormat;
@@ -938,6 +967,8 @@ Similar to [`Debouncer`](./methods.md#debouncer) but takes in a DBOSClient and w
 - **params**:
   - **workflowName**: The name of the workflow method to debounce.
   - **workflowClassName**: The name of the class the workflow method is a member of, if any.
+  - **workflowConfigName**: If the workflow is a method of a [configured instance](./workflows-steps.md#instance-method-workflows), the name of the instance.
+  - **objectName**, **objectID**: If the workflow is a method of a [durable object](../tutorials/durable-objects.md), the object name of its type and the object ID of the instance to run it on. Give both, and don't combine them with `workflowClassName` or `workflowConfigName`.
   - **startWorkflowParams**: Optional workflow parameters, as in [`startWorkflow`](./methods.md#dbosstartworkflow). Applied to all workflows started from this debouncer.
   - **debounceTimeoutMs**: After this time elapses since the first time a workflow is submitted from this debouncer, the workflow is started regardless of the debounce period.
   - **serializationType**: The [serialization strategy](./methods.md#serialization-strategy) for the workflow arguments. Set to `'portable'` for a workflow registered with portable serialization.

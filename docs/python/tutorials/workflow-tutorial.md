@@ -400,7 +400,9 @@ example_fetcher = URLFetcher("https://example.com")
 
 DBOS records each workflow's `config_name` so that it can recover the workflow on the right instance.
 For this to work, you must create all instances before calling `DBOS.launch()`.
-You can't schedule or debounce workflows that are instance methods.
+You can't schedule workflows that are methods on configured instances.
+
+To build long-lived objects whose instances are created on demand and keep their state in Postgres, such as AI agents, use [durable objects](./durable-objects.md) instead.
 
 ## Workflow Guarantees
 

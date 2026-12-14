@@ -67,6 +67,13 @@ const input = 10;
 const handle = await DBOS.startWorkflow(Example).exampleWorkflow(input);
 ```
 
+To start a workflow method of a [configured instance](./workflows-steps.md#instance-method-workflows) or a [durable object](../tutorials/durable-objects.md), pass the instance or durable object reference:
+
+```typescript
+const agent = Agent.ref('user-42');
+const handle = await DBOS.startWorkflow(agent, { queueName: 'agent_queue' }).onMessage('hello');
+```
+
 **Parameters:**
 
 - **target**: The workflow to start.
@@ -630,6 +637,8 @@ interface GetWorkflowsInput {
   applicationName?: string | string[]; // Retrieve workflows owned by these applications (workflows owned by no application are always included). If unset, retrieve only this application's workflows, unless workflowIDs is set.
   shardKey?: string | string[]; // Retrieve workflows under this shard key (or any of these shard keys).
   parentShardKey?: string | string[]; // Retrieve workflows whose parent is under this shard key (or any of these shard keys).
+  objectName?: string | string[]; // Retrieve workflows that ran on a durable object of this type (or any of these types).
+  objectID?: string | string[]; // Retrieve workflows that ran on a durable object with this ID (or any of these IDs), of any type unless objectName is set.
   limit?: number; // Return up to this many workflows IDs. IDs are ordered by workflow creation time.
   offset?: number; // Skip this many workflows IDs. IDs are ordered by workflow creation time.
   sortDesc?: boolean; // Sort the workflows in descending order by creation time (default ascending order).
@@ -971,6 +980,9 @@ export interface WorkflowStatus {
   readonly workflowClassName: string;
   // The name with which the workflow's class instance was configured, if any.
   readonly workflowConfigName?: string;
+  // If this workflow ran on a durable object, the object's type name and ID.
+  readonly objectName?: string;
+  readonly objectID?: string;
   // If the workflow was enqueued, the name of the queue.
   readonly queueName?: string;
 
@@ -1051,6 +1063,7 @@ Scheduled workflow functions take two arguments: a `Date` (the scheduled executi
 DBOS.createSchedule(options: {
   scheduleName: string;
   workflowFn: (scheduledDate: Date, context: any) => Promise<void>;
+  object?: DurableObject;
   schedule: string;
   context?: unknown;
   options?: ScheduleOptions;
@@ -1060,6 +1073,7 @@ interface ScheduleOptions {
   automaticBackfill?: boolean;
   cronTimezone?: string;
   queueName?: string;
+  queuePartitionKey?: string;
   shardKey?: string;
 }
 ```
@@ -1070,11 +1084,13 @@ If called from within a workflow, the operation is recorded as a step.
 **Parameters:**
 - **scheduleName**: Unique name identifying this schedule.
 - **workflowFn**: The workflow function to invoke. Must take two arguments: a `Date` (the scheduled execution time) and a context object.
+- **object**: To schedule a [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing) method, a reference to the instance to run it on. Pass the method itself, such as `Agent.prototype.onTick`, as `workflowFn`.
 - **schedule**: A cron expression. Supports seconds as the first field with 6-field format.
 - **context**: An optional context object passed to the workflow function on each invocation. Must be serializable.
 - **options.automaticBackfill**: If `true`, on startup the scheduler will automatically backfill missed executions since the last time the schedule fired. Defaults to `false`.
 - **options.cronTimezone**: [IANA timezone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. `"America/New_York"`) in which to evaluate the cron expression. Defaults to the system's local timezone.
 - **options.queueName**: Optional name of a declared queue to enqueue scheduled workflows to. If not provided, uses an internal queue. This is useful for managing the concurrency of scheduled workflows.
+- **options.queuePartitionKey**: The partition key under which to enqueue scheduled workflows, if `queueName` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queueName`.
 - **options.shardKey**: The [shard key](../tutorials/sharding.md) of the schedule's workflows.
 
 Schedules are owned by the application that creates them: only that application's processes fire the schedule, and its workflows run on that application.
@@ -1191,11 +1207,14 @@ DBOS.applySchedules(
   schedules: Array<{
     scheduleName: string;
     workflowFn: (scheduledDate: Date, context: any) => Promise<void>;
+    object?: DurableObject;
     schedule: string;
     context?: unknown;
     automaticBackfill?: boolean;
     cronTimezone?: string;
     queueName?: string;
+    queuePartitionKey?: string;
+    shardKey?: string;
   }>,
 ): Promise<void>
 ```
@@ -1270,6 +1289,11 @@ interface WorkflowSchedule {
     applicationName?: string;
     // The shard key of the schedule's workflows
     shardKey?: string;
+    // If the scheduled workflow is a durable object method, the object's type name and ID
+    objectName?: string;
+    objectID?: string;
+    // The partition key scheduled workflows are enqueued under, if any
+    queuePartitionKey?: string;
 }
 ```
 
@@ -1291,6 +1315,7 @@ new Debouncer<Args extends unknown[], Return>(
 ```typescript
 interface DebouncerConfig<Args extends unknown[], Return> {
   workflow: (...args: Args) => Promise<Return>;
+  target?: DurableObject | ConfiguredInstance;
   startWorkflowParams?: StartWorkflowParams;
   debounceTimeoutMs?: number;
   applicationName?: string;
@@ -1298,7 +1323,8 @@ interface DebouncerConfig<Args extends unknown[], Return> {
 ```
 
 **Parameters:**
-- **workflow**: The workflow to debounce. Note that workflows from [configured instances](./workflows-steps.md#instance-method-workflows) cannot be debounced.
+- **workflow**: The workflow to debounce. For a method of a [configured instance](./workflows-steps.md#instance-method-workflows) or a [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing), pass the method itself, such as `Agent.prototype.onMessage`, and set `target`.
+- **target**: The configured instance or durable object reference to run `workflow` on, if it's an instance method.
 - **startWorkflowParams**: Optional workflow parameters, as in [`startWorkflow`](#dbosstartworkflow). Applied to all workflows started from this debouncer.
 - **debounceTimeoutMs**: After this time elapses since the first time a workflow is submitted from this debouncer, the workflow is started regardless of the debounce period.
 - **applicationName**: Debounce on behalf of this application instead of your own: the debounced workflow is owned and run by that application. This option is the only way to name a target application: setting `applicationName` in `startWorkflowParams.enqueueOptions` throws an error.
