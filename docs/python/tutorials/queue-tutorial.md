@@ -314,9 +314,7 @@ DBOS.register_queue(
 
 Each per-partition concurrency limit must be less than or equal to its queue-wide counterpart, and `partition_worker_concurrency` must be less than or equal to `partition_concurrency`.
 
-:::note
-[Deduplication](#deduplication) is not supported on partitioned queues.
-:::
+On a partitioned queue, [deduplication](#deduplication) IDs are unique across the whole queue, including all its partitions.
 
 ## Deduplication
 

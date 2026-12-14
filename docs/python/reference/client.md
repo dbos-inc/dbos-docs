@@ -207,7 +207,7 @@ Please see [Workflow IDs and Idempotency](../tutorials/workflow-tutorial#workflo
 * `app_version`: The version of your application that should process this workflow. 
 If left undefined, the workflow is only dequeued by an executor running the latest application version, and its version is set to that executor's version when it is first dequeued.
 - `workflow_timeout`: Set a timeout for the enqueued workflow. When the timeout expires, the workflow **and all its children** are cancelled. The timeout does not begin until the workflow is dequeued and starts execution.
-- `deduplication_id`: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently delayed, enqueued, suspended, or actively executing (status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise a `DBOSQueueDeduplicatedError` exception.
+- `deduplication_id`: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. On a [partitioned](../tutorials/queue-tutorial.md#partitioning-queues) queue, deduplication IDs are unique across the whole queue, including all its partitions. If a workflow with a deduplication ID is currently delayed, enqueued, suspended, or actively executing (status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise a `DBOSQueueDeduplicatedError` exception.
 - `duplication_policy`: How to handle a collision with another workflow that has the same `deduplication_id` on the same queue. Defaults to `"reject"`.
   - `"reject"`: raise `DBOSQueueDeduplicatedError`.
   - `"return-existing"`: return a handle to the existing workflow instead of raising. Requires `deduplication_id`. Arguments passed by the colliding caller are discarded and the returned handle resolves with the original workflow's result. See [Singleton Workflows](../tutorials/queue-tutorial.md#singleton-workflows).
@@ -358,8 +358,9 @@ async with async_engine.connect() as conn:
 
 ```python
 client.retrieve_workflow(
-    workflow_id: str, 
+    workflow_id: str,
     *,
+    existing_workflow: bool = True,
     shard_key: Optional[str] = None,
 ) -> WorkflowHandle[R]
 ```
@@ -369,19 +370,23 @@ Similar to [`DBOS.retrieve_workflow`](contexts.md#retrieve_workflow).
 
 **Parameters:**
 - `workflow_id`: The identifier of the workflow whose handle to retrieve.
+- `existing_workflow`: Whether to raise `DBOSNonExistentWorkflowError` if the workflow does not yet exist. Defaults to `True`. If set to `False`, return a handle immediately without checking whether the workflow exists; calling `get_result` on the handle waits for the workflow to be created and complete.
 - `shard_key`: The workflow's [shard key](../tutorials/sharding.md).
 
 **Returns:**
 - The [WorkflowHandle](./workflow_handles.md#workflowhandle) of the workflow whose ID is `workflow_id`.
 
 **Raises:**
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
 
 ### retrieve_workflow_async
 
 ```python
 client.retrieve_workflow_async(
-    workflow_id: str, 
+    workflow_id: str,
+    *,
+    existing_workflow: bool = True,
+    shard_key: Optional[str] = None,
 ) -> WorkflowHandleAsync[R]
 ```
 
@@ -390,12 +395,14 @@ Similar to [`DBOS.retrieve_workflow`](contexts.md#retrieve_workflow).
 
 **Parameters:**
 - `workflow_id`: The identifier of the workflow whose handle to retrieve.
+- `existing_workflow`: Whether to raise `DBOSNonExistentWorkflowError` if the workflow does not yet exist. Defaults to `True`. If set to `False`, return a handle immediately without checking whether the workflow exists; calling `get_result` on the handle waits for the workflow to be created and complete.
+- `shard_key`: The workflow's [shard key](../tutorials/sharding.md).
 
 **Returns:**
 - The [WorkflowHandleAsync](./workflow_handles.md#workflowhandleasync) of the workflow whose ID is `workflow_id`.
 
 **Raises:**
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
 
 ### wait_first
 
@@ -718,7 +725,7 @@ When called from workflow code, each value read is checkpointed to the database 
 
 **Raises:**
 - `DBOSStreamTimeoutError`: If `timeout_seconds` passes without a value arriving.
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
 
 **Example syntax:**
 ```python
@@ -777,7 +784,7 @@ Similar to [`DBOS.read_stream_offset`](contexts.md#read_stream_offset).
 
 **Raises:**
 - `DBOSStreamTimeoutError`: If `timeout_seconds` passes, or if the stream ends before reaching `offset` (no value will ever arrive at that offset).
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
 
 **Example syntax:**
 ```python

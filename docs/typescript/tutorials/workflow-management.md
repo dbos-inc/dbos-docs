@@ -42,6 +42,14 @@ A workflow matches if its attributes contain all the key-value pairs you provide
 const workflows = await DBOS.listWorkflows({ attributes: { customer: 'acme' } });
 ```
 
+To change a workflow's attributes after it is created, use [`DBOS.updateWorkflowAttributes`](../reference/methods.md#dbosupdateworkflowattributes), which replaces the workflow's entire attributes (pass `null` to clear them).
+To add or update individual keys while keeping the rest, pass `merge: true`, which merges the keys you provide into the existing attributes in a single atomic update:
+
+```typescript
+// Set the "phase" key, keeping the workflow's other attributes
+await DBOS.updateWorkflowAttributes(workflowID, { phase: 'processing' }, { merge: true });
+```
+
 ## Cancelling Workflows
 
 You can cancel the execution of a workflow from the web UI, programmatically via [`DBOS.cancelWorkflow`](../reference/methods.md#dboscancelworkflow), or through the command line with [`npx dbos workflow cancel`](../reference/cli.md#npx-dbos-workflow-cancel).

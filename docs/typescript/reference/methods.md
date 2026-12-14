@@ -740,6 +740,38 @@ Only affects workflows with `ENQUEUED` or `DELAYED` status.
 
 Throws `DBOSInvalidQueuePriorityError` if the priority is out of range.
 
+### DBOS.updateWorkflowAttributes
+
+```typescript
+DBOS.updateWorkflowAttributes(
+  workflowID: string,
+  attributes: Record<string, unknown> | null,
+  options?: UpdateWorkflowAttributesOptions
+): Promise<void>
+```
+
+```typescript
+interface UpdateWorkflowAttributesOptions {
+  merge?: boolean;
+  shardKey?: string;
+}
+```
+
+Replace the custom [attributes](../tutorials/workflow-management.md#workflow-attributes) attached to a workflow.
+By default, this overwrites the workflow's attributes. Pass `null` to clear all attributes.
+Attributes must be a key-value object of JSON-serializable values.
+
+You can use this to attach attributes to a workflow that started without them, or to update attributes as a workflow progresses.
+Called from within a workflow (including to update the calling workflow's own attributes), it runs as a step.
+Throws `DBOSNonExistentWorkflowError` if the workflow does not exist.
+
+**Parameters:**
+- **workflowID**: The ID of the workflow whose attributes to replace.
+- **attributes**: The new attributes, or `null` to clear all attributes.
+- **options**:
+  - **merge**: If `true`, atomically merge the top-level keys of `attributes` into the workflow's existing attributes instead of replacing them. Existing keys not in `attributes` are kept; keys in `attributes` overwrite existing values (nested objects are replaced, not merged). Concurrent merges do not lose each other's keys. Throws if `attributes` is `null`.
+  - **shardKey**: The workflow's [shard key](../tutorials/sharding.md).
+
 ### DBOS.setWorkflowDelay
 
 ```typescript

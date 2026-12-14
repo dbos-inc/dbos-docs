@@ -59,6 +59,7 @@ class DBOSClient {
     sendInTransaction<T>(client: ClientBase, destinationID: string, message: T, topic?: string, idempotencyKey?: string, options?: ClientSendOptions): Promise<void>;
     getEvent<T>(workflowID: string, key: string, options?: GetEventOptions): Promise<T | null>;
     retrieveWorkflow<T = unknown>(workflowID: string, options?: { shardKey?: string }): WorkflowHandle<Awaited<T>>;
+    getResult<T>(workflowID: string, options?: number | GetResultOptions): Promise<T | null>;
     waitFirst(handles: WorkflowHandle<unknown>[], options?: { pollingIntervalMs?: number }): Promise<WorkflowHandle<unknown>>;
     waitAll<R>(handles: WorkflowHandle<R>[], options?: { pollingIntervalMs?: number }): Promise<WorkflowHandle<R>[]>;
     readStream<T>(workflowID: string, key: string, options?: ReadStreamOptions): AsyncGenerator<T, void, unknown>;
@@ -73,6 +74,7 @@ class DBOSClient {
 
     setWorkflowPriority(workflowID: string, priority: number, options?: { shardKey?: string }): Promise<void>;
     setWorkflowDelay(workflowID: string, options: SetWorkflowDelayOptions): Promise<void>;
+    updateWorkflowAttributes(workflowID: string, attributes: Record<string, unknown> | null, options?: { merge?: boolean; shardKey?: string }): Promise<void>;
     cancelWorkflow(workflowID: string, options?: { cancelChildren?: boolean; shardKey?: string }): Promise<void>;
     cancelWorkflows(workflowIDs: string[], options?: { cancelChildren?: boolean; shardKey?: string }): Promise<void>;
     resumeWorkflow<T>(workflowID: string, options?: { queueName?: string; queuePartitionKey?: string; shardKey?: string }): Promise<WorkflowHandle<Awaited<T>>>;
@@ -169,9 +171,9 @@ If your application runs in Conductor [metadata-only mode](../../conductor/overv
 A client connected through Conductor supports these methods:
 
 - [`enqueue`](#enqueue), `enqueuePortable`, [`retrieveWorkflow`](#retrieveworkflow), [`waitFirst`](#waitfirst), and [`waitAll`](#waitall), and the `getStatus` and `getResult` methods of the handles they return
-- [`send`](#send) and [`getEvent`](#getevent)
+- [`getResult`](#getresult), [`send`](#send), and [`getEvent`](#getevent)
 - [`getWorkflow`](#getworkflow), [`listWorkflows`](#listworkflows), [`listQueuedWorkflows`](#listqueuedworkflows), and [`listWorkflowSteps`](#listworkflowsteps)
-- [`cancelWorkflow`](#cancelworkflow), [`resumeWorkflow`](#resumeworkflow), [`deleteWorkflow`](#deleteworkflow), their plural versions, [`forkWorkflow`](#forkworkflow), [`rewindWorkflow`](#rewindworkflow), [`setWorkflowDelay`](#setworkflowdelay), and `updateWorkflowAttributes`
+- [`cancelWorkflow`](#cancelworkflow), [`resumeWorkflow`](#resumeworkflow), [`deleteWorkflow`](#deleteworkflow), their plural versions, [`forkWorkflow`](#forkworkflow), [`rewindWorkflow`](#rewindworkflow), [`setWorkflowDelay`](#setworkflowdelay), and [`updateWorkflowAttributes`](#updateworkflowattributes)
 - [`checkConnection`](#checkconnection) and [`destroy`](#destroy)
 
 If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call throws a `ConductorRequestError`, a subclass of `DBOSError` exported by `@dbos-inc/dbos-enterprise`.
@@ -447,6 +449,17 @@ const handle = client.retrieveWorkflow<ReturnType<typeof DocumentDetective.index
 const pageCount = await handle.getResult();
 ```
 
+#### `getResult`
+
+```ts
+client.getResult<T>(workflowID: string, options?: number | GetResultOptions): Promise<T | null>
+```
+
+Waits for a workflow to complete and returns its result, or `null` if it doesn't complete before the timeout or deadline.
+Similar to [`DBOS.getResult`](./methods.md#dbosgetresult), but doesn't support `suspend`.
+A number is shorthand for `timeoutSeconds`; without a timeout or deadline, it waits indefinitely.
+A client created with a [`conductorKey`](#connecting-through-conductor) doesn't support a timeout or deadline.
+
 #### `waitFirst`
 
 ```typescript
@@ -635,6 +648,11 @@ Please see [`DBOS.setWorkflowPriority`](./methods.md#dbossetworkflowpriority) fo
 Set or update the delay on a workflow. Only affects workflows with `DELAYED` status.
 Accepts a [`SetWorkflowDelayOptions`](./methods.md#dbossetworkflowdelay) object with `delaySeconds` or `delayUntilEpochMS`.
 Please see [`DBOS.setWorkflowDelay`](./methods.md#dbossetworkflowdelay) for more information.
+
+#### `updateWorkflowAttributes`
+
+Replaces a workflow's custom attributes, or with `merge: true` merges the given keys into them.
+Please see [`DBOS.updateWorkflowAttributes`](./methods.md#dbosupdateworkflowattributes) for more information.
 
 #### `resumeWorkflow`
 
