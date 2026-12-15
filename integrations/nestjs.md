@@ -50,7 +50,7 @@ void bootstrap();
 ## Add Workflows to Services
 
 Next, you can integrate DBOS workflows into your Nest.js services by annotating or registering service methods.
-To register a service instance method as a workflow, its class must extend [`ConfiguredInstance`](../typescript/tutorials/instantiated-objects.md).
+To register a service instance method as a workflow, its class must extend [`ConfiguredInstance`](../typescript/tutorials/workflow-tutorial.md#workflows-in-classes).
 By extending `ConfiguredInstance`, you add your workflow methods to a DBOS internal registry so that if DBOS needs to recover your workflows, it can do so using the appropriate instance of your service.
 
 Here is an example of a Nest.js service implementing a simple two-step workflow:

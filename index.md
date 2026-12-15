@@ -45,7 +45,7 @@ Add a few annotations to your application to **durably execute** it and make it 
 ### Develop with AI
 
 - [Build with AI Coding Agents](https://docs.dbos.dev/develop-with-ai.md): Install DBOS agent skills so Claude Code, Cursor, or Codex can build durable apps for you
-- [Debug Workflows with MCP](https://docs.dbos.dev/integrations/mcp.md): Let your coding agent inspect, debug, and manage your workflows
+- [Debug Workflows with MCP](https://docs.dbos.dev/conductor/mcp.md): Let your coding agent inspect, debug, and manage your workflows
 - [AI-Readable Docs](https://docs.dbos.dev/develop-with-ai.md#documentation-for-ai-agents): Point your agent at llms.txt and Markdown versions of every page
 - [Build Durable AI Agents](https://docs.dbos.dev/ai/ai-quickstart.md): Make your own AI agents reliable and resilient to failures with durable workflows
 
@@ -53,7 +53,7 @@ Add a few annotations to your application to **durably execute** it and make it 
 
 **Python**
 
-- [Hacker News Research Agent](https://docs.dbos.dev/python/examples/hacker-news-agent.md): Use DBOS to build an AI deep research agent searching Hacker News.
+- [Durable Scouts](https://docs.dbos.dev/python/examples/scouts.md): Use DBOS durable objects to build always-on AI agents that watch Hacker News for you.
 - [Document Pipeline](https://docs.dbos.dev/python/examples/document-detective.md): Use DBOS to build a reliable and scalable document ingestion pipeline for a chat agent.
 - [Fault-Tolerant Checkout](https://docs.dbos.dev/python/examples/widget-store.md): Use DBOS durable workflows to build an online storefront that's resilient to any failure.
 

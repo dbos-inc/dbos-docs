@@ -47,7 +47,7 @@ Both `create` methods take a required `database_url` and accept optional argumen
 
 | Parameter | Type | Description |
 |---|---|---|
-| `database_url` | `str` | SQLAlchemy-compatible database URL (required). DBOS connects to Postgres with the psycopg driver. |
+| `database_url` | `str` | SQLAlchemy-compatible database URL (required). DBOS connects to Postgres with the psycopg driver, or with [pg8000](../reference/configuration.md#using-pg8000) for a synchronous datasource whose URL begins with `postgresql+pg8000://`. |
 | `engine_kwargs` | `dict` | Extra kwargs forwarded to SQLAlchemy's `create_engine` / `create_async_engine` |
 | `engine` | `Engine` / `AsyncEngine` | Provide your own SQLAlchemy engine instead of creating one |
 | `schema` | `str` | Postgres schema name for the `datasource_outputs` table (defaults to `"dbos"`; ignored for SQLite) |

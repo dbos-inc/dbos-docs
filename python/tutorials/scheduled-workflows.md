@@ -92,7 +92,7 @@ def on_customer_registration(customer_id: str):
     )
 ```
 
-Note that scheduling is not supported for workflows that are methods on [configured instances](./classes.md). Scheduled workflows should be plain functions or `@staticmethod` or `@classmethod` class members.
+Note that scheduling is not supported for workflows that are methods on [configured instances](./workflow-tutorial.md#workflows-in-classes). Scheduled workflows should be plain functions, `@staticmethod` or `@classmethod` class members, or [durable object](./durable-objects.md#scheduling-and-debouncing) methods.
 
 ### Managing Schedules
 

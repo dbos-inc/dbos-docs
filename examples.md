@@ -4,6 +4,7 @@
 
 # Featured Examples
 
+- [Durable Scouts](https://docs.dbos.dev/python/examples/scouts.md): Use DBOS durable objects to build always-on AI agents that watch Hacker News for you.
 - [Hacker News Research Agent](https://docs.dbos.dev/python/examples/hacker-news-agent.md): Use DBOS to build an AI deep research agent searching Hacker News.
 - [Document Ingestion Pipeline](https://docs.dbos.dev/python/examples/document-detective.md): Use DBOS to build a reliable and scalable document ingestion pipeline.
 - [Queue Worker](https://docs.dbos.dev/python/examples/queue-worker.md): Learn how to run DBOS workflows in their own service and enqueue and manage them from other services

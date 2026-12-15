@@ -60,3 +60,4 @@ For more on rewinding, see Workflow Management for [Python](../python/tutorials/
 You can export a workflow from one application to another by clicking the "Export" button in the workflow details panel.
 This copies all information on that workflow (and optionally its children) to the other application's system database.
 This is most useful for copying workflows from a production to development environment, for example to examine and (using fork) reproduce a bug that originally occurred in production.
+Workflows that run on durable objects ([Python](../python/tutorials/durable-objects.md), [TypeScript](../typescript/tutorials/durable-objects.md), [Go](../golang/tutorials/durable-objects.md)) can't be exported, because their state belongs to the object, not the workflow.

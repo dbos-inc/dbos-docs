@@ -70,3 +70,33 @@ def workflow(a, b):
     step_two(b)
     return {"result": "success"}
 ```
+
+## Using the Django ORM
+
+You can use the Django ORM in your steps like anywhere else in your application.
+However, Django only cleans up its database connections at the start and end of each request.
+DBOS often runs workflows outside any request, for example in the background, from a queue, or during recovery.
+In those threads, Django never closes its connections, so if one breaks (for example, if your database restarts), every later step on that thread fails.
+
+To avoid this, call Django's [`close_old_connections`](https://docs.djangoproject.com/en/stable/ref/databases/#persistent-connections) at the start and end of every step that uses the ORM, as Django does for each request.
+The simplest way is with a decorator, placed below `@DBOS.step()`:
+
+```python title="polls/views.py"
+import functools
+from django.db import close_old_connections
+
+def close_db_connections(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        close_old_connections()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            close_old_connections()
+    return wrapper
+
+@DBOS.step()
+@close_db_connections
+def count_questions():
+    return Question.objects.count()
+```

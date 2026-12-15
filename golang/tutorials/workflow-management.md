@@ -90,12 +90,20 @@ An API `CancelWorkflow` does not wake an in-progress sleep: the workflow sleeps 
 Waiting on a cancelled workflow's handle returns an error matching [`dbos.ErrAwaitedWorkflowCancelled`](../reference/workflows-steps.md#error-codes) — a distinct code, so an awaiting workflow can tell "the workflow I awaited was cancelled" apart from "I was cancelled" and may choose to handle it and continue.
 When the awaiter is itself a workflow, this outcome is checkpointed like any other child error, so replay is deterministic: resuming the cancelled workflow later does not change what the awaiter observed.
 
+## Recovering Workflows
+
+Normally, DBOS [recovers workflows automatically](../../architecture.md#how-workflow-recovery-works).
+If you know an executor has stopped, you can call [`RecoverWorkflows`](../reference/methods.md#recoverworkflows) with its executor ID to re-enqueue its `PENDING` workflows across all application versions.
+Only recover a stopped executor's workflows. An execution still in progress could repeat an uncheckpointed step.
+
 ## Resuming Workflows
 
 You can resume a workflow from its last completed step from the web UI or programmatically via [`ResumeWorkflow`](../reference/methods#resumeworkflow).
 
 You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
-You can also use this to start an enqueued workflow immediately, bypassing its queue.
+By default, a resumed workflow returns to its original queue and partition. If it had no queue, DBOS uses the internal queue.
+Pass [`WithResumeQueue`](../reference/methods.md#withresumequeue) or [`WithResumeQueuePartitionKey`](../reference/methods.md#withresumequeuepartitionkey) to change either independently.
+To bypass the original queue, use `dbos.WithResumeQueue("_dbos_internal_queue")`.
 
 Resuming restarts the workflow function from the beginning, but every checkpointed step replays its recorded result instead of re-executing, so only unfinished work runs again (including a step that was interrupted by cancellation, which is never checkpointed).
 Resuming also resets the workflow's recovery-attempt counter and clears any durable timeout the workflow carried before it was resumed.
@@ -112,6 +120,7 @@ When you fork a workflow, DBOS generates a new workflow with a new workflow ID, 
 Forking a workflow is useful for recovering from outages in downstream services (by forking from the step that failed after the outage is resolved) or for "patching" workflows that failed due to a bug in a previous application version (by forking from the bugged step to an application version on which the bug is fixed).
 
 You can fork a workflow programmatically using [`ForkWorkflow`](../reference/methods#forkworkflow).
+The fork inherits the original workflow's queue, partition key, and priority. Set `QueueName` or `QueuePartitionKey` to override either independently.
 The forked workflow can be given its own timeout, and a parent whose children were also forked can be pointed at the new children with `ReplacementChildren`.
 You can also fork a workflow from a step from the web UI by clicking on that step in the workflow's trace timeline:
 
@@ -141,3 +150,13 @@ result, err := handle.GetResult()
 
 Rewinding also deletes the [transaction](./transaction-tutorial.md) checkpoints of the rewound steps, so the replay re-runs those transactions.
 A [standalone client](../reference/dbos-context.md#newclient) does not know your datasources: when rewinding from a client, list them with [`WithRewindDataSources`](../reference/methods#withrewinddatasources).
+
+## Deleting Workflows
+
+Call [`DeleteWorkflow`](../reference/methods.md#deleteworkflow) for one workflow or [`DeleteWorkflows`](../reference/methods.md#deleteworkflows) for a batch.
+Deletion permanently removes the workflow's history, messages, events, and streams.
+Pass `dbos.WithDeleteChildren()` to delete its descendants too.
+
+```go
+err := dbos.DeleteWorkflow(ctx, workflowID, dbos.WithDeleteChildren())
+```

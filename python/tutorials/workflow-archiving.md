@@ -155,7 +155,7 @@ Rows of the other datasets belong to a snapshot through `workflow_uuid` and `sna
 
 | Dataset | Columns |
 | --- | --- |
-| `workflows` | `workflow_uuid`, `completed_at`, `status`, `name`, `class_name`, `config_name`, `authenticated_user`, `assumed_role`, `authenticated_roles` (JSON list), `inputs`, `output`, `error`, `serialization`, `executor_id`, `created_at`, `updated_at`, `application_version`, `application_id`, `application_name`, `recovery_attempts`, `queue_name`, `queue_partition_key`, `priority`, `deduplication_id`, `workflow_timeout_ms`, `workflow_deadline_epoch_ms`, `started_at_epoch_ms`, `delay_until_epoch_ms`, `forked_from`, `was_forked_from`, `parent_workflow_id`, `rate_limited`, `attributes` (JSON object), `schedule_name`, `debounce_deadline_epoch_ms`, `is_debounced`, `archived_at`, `archive_format_version` |
+| `workflows` | `workflow_uuid`, `completed_at`, `status`, `name`, `class_name`, `config_name`, `authenticated_user`, `assumed_role`, `authenticated_roles` (JSON list), `inputs`, `output`, `error`, `serialization`, `executor_id`, `created_at`, `updated_at`, `application_version`, `application_id`, `application_name`, `recovery_attempts`, `queue_name`, `queue_partition_key`, `priority`, `deduplication_id`, `workflow_timeout_ms`, `workflow_deadline_epoch_ms`, `started_at_epoch_ms`, `delay_until_epoch_ms`, `forked_from`, `was_forked_from`, `parent_workflow_id`, `rate_limited`, `attributes` (JSON object), `schedule_name`, `debounce_deadline_epoch_ms`, `is_debounced`, `archived_at`, `archive_format_version`, `object_name`, `object_id` |
 | `steps` | `workflow_uuid`, `snapshot_completed_at`, `function_id`, `function_name`, `output`, `error`, `serialization`, `child_workflow_id`, `started_at_epoch_ms`, `completed_at_epoch_ms`, `application_name` |
 | `events` | `workflow_uuid`, `snapshot_completed_at`, `key`, `value`, `serialization` |
 | `events_history` | `workflow_uuid`, `snapshot_completed_at`, `key`, `function_id`, `value`, `serialization` |
@@ -260,6 +260,8 @@ archive.list_workflows(
     is_fork: Optional[bool] = None,
     has_parent: Optional[bool] = None,
     attributes: Optional[Dict[str, Any]] = None,
+    object_name: Optional[str | List[str]] = None,
+    object_id: Optional[str | List[str]] = None,
     load_input: bool = True,
     load_output: bool = True,
 ) -> List[WorkflowStatus]

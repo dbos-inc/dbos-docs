@@ -52,7 +52,9 @@ You can similarly migrate the DBOS system database separately with [`Migrate`](.
 ## Running Transactions
 
 Inside a workflow, run a transaction with [`RunAsTransaction`](../reference/datasources.md#runastransaction).
-Your function receives a [`Tx`](../reference/datasources.md#the-tx-interface) on which to run queries; DBOS commits the transaction if the function returns successfully and rolls it back if it returns an error.
+Your function receives a [`Tx`](../reference/datasources.md#the-tx-interface) on which to run queries.
+If a library needs a driver-specific transaction, use [`dbos.PgxTx(tx)` or `dbos.SQLTx(tx)`](../reference/datasources.md#accessing-the-driver-transaction) inside the callback.
+DBOS commits the transaction if the function returns successfully and rolls it back if it returns an error.
 
 ```go
 func checkoutWorkflow(ctx dbos.Context, item string) (int64, error) {

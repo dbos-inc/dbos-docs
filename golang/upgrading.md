@@ -1,8 +1,46 @@
 # Upgrading
 
-> ```shell
-> go get github.com/dbos-inc/dbos-transact-golang@v1.9.0
-> ```
+> Upgrade DBOS Transact for Go, check workflow replay compatibility, and review changes to APIs and queue behavior.
+
+## Upgrading to v1.11.0
+
+```shell
+go get github.com/dbos-inc/dbos-transact-golang@v1.11.0
+```
+
+If you use the [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise), upgrade both modules together.
+
+```shell
+go get go.dbos.dev/dbos-enterprise-go@v1.11.0
+```
+
+### Before upgrading
+
+Review [running workflows](./tutorials/upgrading-workflows.md) for two changes to the sequence of recorded steps.
+
+- **Queue operations.** [`RegisterQueue`, `ListQueues`, and `DeleteQueue`](./reference/queues.md#queue-management) now record steps when called in a workflow body. If a workflow has already passed one of these calls and recorded later steps, finish it on the old version or [fork it](./tutorials/workflow-management.md#forking-workflows) from before the call. Otherwise, recovery can fail with an unexpected step.
+- **Standalone clients.** Creating a client with a workflow context or passing that context to `dbos.From` no longer makes client calls steps of the workflow. Finish workflows that relied on this behavior on the old version. In new workflows, explicitly [bind the client](./reference/dbos-context.md#using-a-client-in-a-workflow) with `dbos.BindWorkflowContext(client, ctx)`.
+
+The first `NewContext` applies new system database migrations, including tables for durable object state and external object references.
+If you set `SkipMigrations`, run [`Migrate`](./reference/configuration.md#migrate) before starting upgraded applications and clients.
+If you implement or mock `dbos.Client` or `dbos.Context`, [regenerate your mocks](./tutorials/testing.md) for the new methods.
+
+### Behavior changes
+
+- [Resumed](./tutorials/workflow-management.md#resuming-workflows) and [forked](./tutorials/workflow-management.md#forking-workflows) workflows keep their original queue and partition key by default. Forks also keep their original priority. To bypass the original queue on resume, pass `dbos.WithResumeQueue("_dbos_internal_queue")`.
+- With the default [workflow ID reuse policy](./reference/workflows-steps.md#withworkflowidreusepolicy), a different queue now logs a warning and returns the existing workflow. A different workflow name, class, configuration, or durable object returns `dbos.ErrUnexpectedWorkflow`.
+- [Partitioned queues](./tutorials/queue-tutorial.md#partitioning-queues) now accept deduplication IDs. Deduplication applies across the queue. [Debouncing](./tutorials/workflow-tutorial.md#debouncing) is scoped to the partition, configured instance, and durable object.
+- One executor per application version [fires schedules in batches](./tutorials/scheduled-workflows.md#how-scheduling-works). Durable waits and delays round up to the nearest millisecond. SQLite prefix filters for workflow IDs and schedule names are now case-sensitive.
+
+### New features
+
+- [Durable objects](./tutorials/durable-objects.md) store state across workflow calls and identify each instance by name and ID.
+- [DBOS clients](./reference/dbos-context.md#connecting-through-conductor) can connect through Conductor. [Register a workflow as portable](./reference/workflows-steps.md#withworkflowportable) to use portable JSON across languages.
+- [External storage](./tutorials/external-storage.md) keeps large objects in S3, on disk, or in your own store.
+- [Kafka consumers](./tutorials/kafka-integration.md) enqueue one workflow per message with optional ordering by partition or topic.
+- [Suspend a workflow](./tutorials/workflow-tutorial.md#suspending-while-waiting-for-another-workflow) while it waits for another workflow's result.
+- [Recover workflows](./reference/methods.md#recoverworkflows) from a stopped executor or [delete a single workflow](./reference/methods.md#deleteworkflow).
+- [Access the driver transaction](./reference/datasources.md#accessing-the-driver-transaction) from `RunAsTransaction`.
 
 ## Upgrading to v1.9.0
 

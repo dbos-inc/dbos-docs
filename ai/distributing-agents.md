@@ -63,4 +63,6 @@ Because queues are backed by durable workflows, they automatically recover from 
 
 If you're interested in building distributed AI agents or data pipelines, check out the [document ingestion example](../python/examples/document-detective.md), which shows best practices for building durable distributed applications.
 
+If each of your agents must handle its own work one task at a time while different agents run in parallel, use a [per-agent mailbox](./stateful-agents.md#handling-one-message-at-a-time).
+
 To learn more about how to scale applications with durable queues, check out the [queues tutorial](../python/tutorials/queue-tutorial.md).

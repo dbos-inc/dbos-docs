@@ -8,6 +8,9 @@ If multiple applications [share a system database](../../explanations/sharing-a-
 
 ## Queue Management
 
+In a workflow body, `RegisterQueue`, `ListQueues`, and `DeleteQueue` are durable steps. Replaying a workflow returns the recorded result.
+`RetrieveQueue` and queue setters run each time you call them. See [Upgrading](../upgrading.md) before deploying this change to running workflows.
+
 ### RegisterQueue
 
 ```go
@@ -400,6 +403,9 @@ func (d *Debouncer[R, P]) Debounce(ctx Context, key string, delay time.Duration,
 ```
 
 Debounce a workflow invocation.
+To debounce on a partitioned queue, pass [`WithQueuePartitionKey`](./workflows-steps.md#withqueuepartitionkey).
+Calls with the same key debounce independently for each partition, configured instance, and [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing).
+For an object method, pass `dbos.WithRunObject(obj)`.
 If no debouncer is active for the given key, one is started with the specified delay.
 If a debouncer is already active for the key, the delay is pushed back and the input is updated.
 When the delay expires _or_ the debouncer preconfigured timeout is reached, the target workflow is executed with the most recent input.
@@ -409,7 +415,7 @@ When the delay expires _or_ the debouncer preconfigured timeout is reached, the 
 - **key**: A unique key to group debounce calls. Calls with the same key are debounced together.
 - **delay**: Time by which to delay workflow execution from this call.
 - **input**: Input parameters to pass to the workflow.
-- **opts**: Optional workflow options (e.g., `WithWorkflowID`). Options the debounce owns or cannot support (`WithQueue`, `WithDeduplicationID`, `WithDelay`, `WithPriority`, `WithQueuePartitionKey`, `WithDeduplicationPolicy`) are rejected with an error matching `dbos.ErrInvalidOption`.
+- **opts**: Optional workflow options (e.g., `WithWorkflowID`). Options the debounce owns or cannot support (`WithQueue`, `WithDeduplicationID`, `WithDelay`, `WithPriority`, `WithDeduplicationPolicy`) are rejected with an error matching `dbos.ErrInvalidOption`.
 
 **Returns:**
 - A [WorkflowHandle](./workflows-steps.md#workflowhandle) for the target workflow.
@@ -470,3 +476,11 @@ Behaves the same as [`Debouncer.Debounce`](#debouncerdebounce) but does not requ
 - **delay**: Time by which to delay workflow execution.
 - **input**: Input parameters to pass to the workflow.
 - **opts**: Optional workflow options, with the same restrictions as [`Debouncer.Debounce`](#debouncerdebounce).
+
+### WithDebounceObject
+
+```go
+func WithDebounceObject(objectName, objectID string) WorkflowOption
+```
+
+Pass this to [`DebouncerClient.Debounce`](#debouncerclientdebounce) to target a [durable object](../tutorials/durable-objects.md). Supply both the registered object name and the instance ID.

@@ -84,7 +84,7 @@ kafkaReceiver.registerConsumer(DBOS.registerWorkflow(myWorkflowFunction), 'my-to
 
 Note that the function signatures should match those above, as these match the arguments that are provided by the event receivers.
 
-A consumer must be a registered DBOS workflow and must not be a method on an [instantiated object](./instantiated-objects.md)&mdash;use a `static` method or a free function registered with `registerConsumer`.
+A consumer must be a registered DBOS workflow and must not be a method on an [instantiated object](./workflow-tutorial.md#workflows-in-classes)&mdash;use a `static` method or a free function registered with `registerConsumer`.
 DBOS raises an error at launch if a consumer does not meet these requirements.
 
 ## Deduplicating Messages

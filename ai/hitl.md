@@ -71,4 +71,6 @@ async def list_waiting_agents():
 
 For a complete working example, check out the [agent inbox application](../python/examples/agent-inbox.md).
 
+If your agent is a [durable object](./stateful-agents.md), it can wait for approval in one of its methods like any other workflow, and the waiting workflow shows up when you list the agent's workflows.
+
 To learn more about `send`/`recv`, `set_event`/`get_event`, and streaming, see the [workflow communication docs](../python/tutorials/workflow-communication.md).

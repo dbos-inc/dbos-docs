@@ -122,6 +122,7 @@ The following features are not supported on a sharded system database:
 
 - [Queue deduplication](./queue-tutorial.md#deduplication) and [debouncing](../reference/methods.md#debouncing).
 - [Kafka consumers](./externalmessages.md).
+- [Durable objects](./durable-objects.md).
 - [Auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows).
 - The `'reject'` [workflow ID reuse policy](../reference/methods.md#dbosstartworkflow), for workflows started from inside another workflow.
 - [Renaming an application](../reference/cli.md#npx-dbos-rename-application) and [resetting the system database](../reference/cli.md#npx-dbos-reset).

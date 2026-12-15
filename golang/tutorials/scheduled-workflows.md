@@ -171,6 +171,8 @@ err := dbos.CreateSchedule(dbosContext, dbos.ScheduleSpec{
 ```
 
 This ensures that scheduled workflow executions respect the queue's flow control settings.
+For a [partitioned queue](./queue-tutorial.md#partitioning-queues), also set `QueuePartitionKey` in [`ScheduleSpec`](../reference/methods.md#schedulespec).
+For example, to serialize scheduled calls to a [durable object](./durable-objects.md#scheduling-and-debouncing), use a queue with a partition concurrency of one and set the partition key to the object ID.
 
 ### Managing Schedules from Another Application
 
@@ -193,6 +195,9 @@ err = dbos.CreateSchedule(client, dbos.ScheduleSpec{
 ```
 
 ### How Scheduling Works
+
+Each process runs one scheduler that polls the system database for schedules.
+One process per application version holds the background jobs lock and enqueues due workflows in batches. Another process can take over if the lock holder stops.
 
 Under the hood, DBOS constructs an [idempotency key](./workflow-tutorial.md#workflow-ids-and-idempotency) for each scheduled workflow execution.
 The key is the concatenation of `sched-`, the schedule name, and the scheduled time (RFC3339), ensuring each scheduled invocation occurs exactly once even when multiple application instances share the same schedule.

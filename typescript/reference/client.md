@@ -1,8 +1,8 @@
 # DBOS Client
 
-> `DBOSClient` provides a programmatic way to interact with your DBOS application from external code.
+> `DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
 > `DBOSClient` includes methods similar to `DBOS`
-> that make sense to be used outside of a DBOS workflow or step, such as `enqueue` or `getEvent`.
+> that can be used outside of a DBOS application, such as `enqueue` or `getEvent`.
 
 :::note 
 `DBOSClient` is included in the `@dbos-inc/dbos-sdk` package, the same package used by DBOS applications.
@@ -17,6 +17,8 @@ interface ClientEnqueueOptions {
     workflowName: string;
     workflowClassName?: string;
     workflowConfigName?: string;
+    objectName?: string;
+    objectID?: string;
     queueName: string;
     workflowID?: string;
     appVersion?: string;
@@ -36,6 +38,8 @@ interface ClientEnqueueOptions {
 
 class DBOSClient {
     static create({systemDatabaseUrl, systemDatabasePool, serializer, systemDatabaseSchemaName, systemDatabasePoolSize, systemDatabasePollingConcurrency, logger, applicationName, observabilityQueryTimeoutMs, systemDatabaseIdleTransactionTimeoutMs, sharding, externalStores, workflowArchive}: {systemDatabaseUrl: string, systemDatabasePool?: Pool, serializer?: DBOSSerializer, systemDatabaseSchemaName?: string, systemDatabasePoolSize?: number, systemDatabasePollingConcurrency?: number, logger?: DLogger, applicationName?: string, observabilityQueryTimeoutMs?: number, systemDatabaseIdleTransactionTimeoutMs?: number, sharding?: boolean, externalStores?: ExternalStore[], workflowArchive?: WorkflowArchive}): Promise<DBOSClient>
+    static create({conductorKey, applicationName, conductorURL, lazy, serializer, logger}: {conductorKey: string, applicationName: string, conductorURL?: string, lazy?: boolean, serializer?: DBOSSerializer, logger?: DLogger}): Promise<DBOSClient>
+    checkConnection(): Promise<void>;
     destroy(): Promise<void>;
     get applicationName(): string | undefined;
 
@@ -54,6 +58,7 @@ class DBOSClient {
     sendInTransaction<T>(client: ClientBase, destinationID: string, message: T, topic?: string, idempotencyKey?: string, options?: ClientSendOptions): Promise<void>;
     getEvent<T>(workflowID: string, key: string, options?: GetEventOptions): Promise<T | null>;
     retrieveWorkflow<T = unknown>(workflowID: string, options?: { shardKey?: string }): WorkflowHandle<Awaited<T>>;
+    getResult<T>(workflowID: string, options?: number | GetResultOptions): Promise<T | null>;
     waitFirst(handles: WorkflowHandle<unknown>[], options?: { pollingIntervalMs?: number }): Promise<WorkflowHandle<unknown>>;
     waitAll<R>(handles: WorkflowHandle<R>[], options?: { pollingIntervalMs?: number }): Promise<WorkflowHandle<R>[]>;
     readStream<T>(workflowID: string, key: string, options?: ReadStreamOptions): AsyncGenerator<T, void, unknown>;
@@ -68,6 +73,7 @@ class DBOSClient {
 
     setWorkflowPriority(workflowID: string, priority: number, options?: { shardKey?: string }): Promise<void>;
     setWorkflowDelay(workflowID: string, options: SetWorkflowDelayOptions): Promise<void>;
+    updateWorkflowAttributes(workflowID: string, attributes: Record<string, unknown> | null, options?: { merge?: boolean; shardKey?: string }): Promise<void>;
     cancelWorkflow(workflowID: string, options?: { cancelChildren?: boolean; shardKey?: string }): Promise<void>;
     cancelWorkflows(workflowIDs: string[], options?: { cancelChildren?: boolean; shardKey?: string }): Promise<void>;
     resumeWorkflow<T>(workflowID: string, options?: { queueName?: string; queuePartitionKey?: string; shardKey?: string }): Promise<WorkflowHandle<Awaited<T>>>;
@@ -106,19 +112,22 @@ class DBOSClient {
 You construct a `DBOSClient` with the static `create` function.
 
 **Parameters:**
-- **systemDatabaseUrl**: A connection string to your Postgres database. See the [configuration docs](./configuration.md) for more detail.
+- **systemDatabaseUrl**: A connection string to your Postgres database. See the [configuration docs](./configuration.md) for more detail. Required unless `conductorKey` is set.
 - **systemDatabasePool**: An optional custom `node-postgres` connection pool to use instead of creating a new one. If provided, the client will use this pool for all database operations, and `systemDatabasePoolSize` is ignored. The pool remains yours: its configuration is your responsibility (we recommend attaching an `error` handler to it so connection failures are handled), and [`destroy`](#destroy) does not close it.
 - **serializer**: An optional custom serializer. If your DBOS application uses [custom serialization](./configuration.md#custom-serialization), you must provide the same serializer to the client to correctly deserialize workflow results and events.
 - **systemDatabaseSchemaName**: An optional Postgres schema name for DBOS system tables. Defaults to `dbos`. If your DBOS application uses a [custom schema name](./configuration.md#database-connection-settings), you must provide the same schema name to the client.
 - **systemDatabasePoolSize**: An optional maximum size for the system database connection pool. Defaults to 10.
 - **systemDatabasePollingConcurrency**: An optional maximum number of concurrent database-backed polling reads from wait operations. See [`systemDatabasePollingConcurrency`](./configuration.md#database-connection-settings) in the configuration reference. Defaults to half the pool size (minimum 1).
 - **logger**: An optional [custom logger](../tutorials/logging.md#custom-logger) implementing the `DLogger` interface, to which the client directs all its logging, replacing the built-in console logger.
-- **applicationName**: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database.
+- **applicationName**: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database. Required with a `conductorKey`.
 - **observabilityQueryTimeoutMs**: An optional statement timeout, in milliseconds, applied to the client's observability queries (such as listing workflows, queued workflows, workflow steps, and application versions). A query that exceeds the timeout throws `DBOSQueryTimeoutError`. Defaults to 30000 (30 seconds). Set to `0` or a negative value to disable the timeout. See [`observabilityQueryTimeoutMs`](./configuration.md#database-connection-settings) in the configuration reference.
 - **systemDatabaseIdleTransactionTimeoutMs**: The Postgres `idle_in_transaction_session_timeout`, in milliseconds, set on the system database connections the client creates. Defaults to 60000 (60 seconds).
 - **sharding**: Whether to connect to a [sharded system database](../tutorials/sharding.md). Defaults to `false`.
 - **externalStores**: The stores for [external objects](../tutorials/external-storage.md), matching your application's. Requires the DBOS Enterprise Extensions.
 - **workflowArchive**: Your application's [workflow archive](../tutorials/workflow-archiving.md). Set it so workflows the client cancels are archived, and to import archived workflows. Requires the DBOS Enterprise Extensions.
+- **conductorKey**: A [DBOS Conductor](../../conductor/overview.md) API key. If set, the client reaches your application [through Conductor](#connecting-through-conductor) instead of its system database. Requires `applicationName` and the DBOS Enterprise Extensions. Only `applicationName`, `conductorURL`, `lazy`, `serializer`, and `logger` can be combined with it.
+- **conductorURL**: The websocket URL of Conductor, if you are self-hosting it. Requires `conductorKey`.
+- **lazy**: With a `conductorKey`, connect to Conductor when the client is first used instead of in `create`. Defaults to `false`, meaning `create` throws if it can't connect.
 
 Example:
 
@@ -127,6 +136,71 @@ import { DBOSClient } from "@dbos-inc/dbos-sdk";
 
 const client = await DBOSClient.create({systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL!});
 ```
+
+#### Connecting Through Conductor
+
+:::info
+Connecting a client through Conductor is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package: install `@dbos-inc/dbos-enterprise`.
+:::
+
+Instead of connecting to your application's system database, a client can reach your application through [DBOS Conductor](../../conductor/overview.md).
+This is useful when the client can't or shouldn't connect to your database, for example when it runs outside your network.
+Pass a Conductor API key and the name of your application:
+
+```ts
+import { DBOSClient } from "@dbos-inc/dbos-sdk";
+
+const client = await DBOSClient.create({
+  conductorKey: process.env.DBOS_CONDUCTOR_KEY!,
+  applicationName: "my-app",
+});
+const handle = await client.enqueue({ queueName: "example_queue", workflowName: "processTask" }, task);
+console.log(await handle.getResult());
+```
+
+The client sends each request to Conductor, which relays it to one of your application's executors and returns the executor's answer.
+For this to work:
+
+- Your application must be [connected to Conductor](../../conductor/overview.md#connecting-to-conductor), with at least one executor running, and its executors must run a version of DBOS that supports Conductor clients.
+- The API key must have the `application.read` and `application.write` [permissions](../../conductor/permissions.md) on the application.
+- If you self-host Conductor, also pass its websocket URL as `conductorURL`.
+
+If your application runs in Conductor [metadata-only mode](../../conductor/overview.md#metadata-only-mode), its executors don't send workflow inputs, outputs, or errors to Conductor, so the client can't read them, and getting a workflow's result fails.
+
+A client connected through Conductor supports these methods:
+
+- [`enqueue`](#enqueue), `enqueuePortable`, [`retrieveWorkflow`](#retrieveworkflow), [`waitFirst`](#waitfirst), and [`waitAll`](#waitall), and the `getStatus` and `getResult` methods of the handles they return
+- [`getResult`](#getresult), [`send`](#send), and [`getEvent`](#getevent)
+- [`getWorkflow`](#getworkflow), [`listWorkflows`](#listworkflows), [`listQueuedWorkflows`](#listqueuedworkflows), and [`listWorkflowSteps`](#listworkflowsteps)
+- [`cancelWorkflow`](#cancelworkflow), [`resumeWorkflow`](#resumeworkflow), [`deleteWorkflow`](#deleteworkflow), their plural versions, [`forkWorkflow`](#forkworkflow), [`rewindWorkflow`](#rewindworkflow), [`setWorkflowDelay`](#setworkflowdelay), and [`updateWorkflowAttributes`](#updateworkflowattributes)
+- [`checkConnection`](#checkconnection) and [`destroy`](#destroy)
+
+If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call throws a `ConductorRequestError`, a subclass of `DBOSError` exported by `@dbos-inc/dbos-enterprise`.
+Its `code` property is Conductor's error code, if any, and its `retriable` property says whether the same request may succeed later.
+The client never retries a request itself.
+
+#### Using a Client in a Workflow
+
+A DBOS application can use a `DBOSClient` to interact with another DBOS application, including from its own workflows.
+When called from workflow code, a client method runs as a checkpointed [step](../tutorials/step-tutorial.md) of the calling workflow, named `DBOSClient.<method>`.
+If the workflow is recovered or replayed, the method returns its recorded result instead of running again.
+[`retrieveWorkflow`](#retrieveworkflow) is not a step, because it only builds a handle, but the handle's `getStatus` and `getResult` methods are.
+
+A workflow that the client [enqueues](#enqueue) from workflow code is recorded as a child of the calling workflow.
+If you don't set its workflow ID, it gets the ID `<application>:<parent workflow ID>-<step ID>`, where `<application>` is the name of the application running the calling workflow, so applications that use the same workflow IDs don't collide.
+Similarly, a message the client [sends](#send) from workflow code without an idempotency key gets one derived from the calling workflow and step, so it's delivered exactly once even if the workflow is recovered.
+
+### Client Management
+
+#### `checkConnection`
+
+```ts
+client.checkConnection(): Promise<void>
+```
+
+Verify that the client can reach the system database (or, with a [`conductorKey`](#connecting-through-conductor), Conductor), throwing an error if it cannot.
+`create` doesn't check a system database connection (or, with [`lazy: true`](#create), the connection to Conductor), so call this to verify the connection at startup, or at any time to check that it is still healthy.
+May be called from a step or outside a workflow, but not from workflow code.
 
 #### `destroy`
 
@@ -153,6 +227,8 @@ Additional but optional metadata includes:
 
 * **workflowClassName**: The name of the class the workflow method is a member of, if any.
 * **workflowConfigName**: If the workflow is an instance method (of class `workflowClassName`), the name of the [instance](./workflows-steps.md#instance-method-workflows).
+* **objectName**: If the workflow is a method on a [durable object](../tutorials/durable-objects.md), the object name of its type. Requires `objectID`, and can't be combined with `workflowClassName` or `workflowConfigName`.
+* **objectID**: If the workflow is a method on a durable object, the object ID of the instance to run it on. Requires `objectName`.
 * **workflowID**: The unique ID for the enqueued workflow. If left undefined, DBOS Client will generate a [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier). Please see [Workflow IDs and Idempotency](../tutorials/workflow-tutorial#workflow-ids-and-idempotency) for more information.
 * **workflowIDReusePolicy**: What to do if a workflow with ID `workflowID` already exists, whatever its status. Defaults to `'return-existing'`.
   * `'return-existing'`: return a handle to the existing workflow without enqueueing a new one.
@@ -226,6 +302,21 @@ const result = await handle.getResult();
 You can copy or import the function type declaration from your application's 
 [generated declaration file (aka.d.ts file)](https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html).
 ::: 
+
+Durable Object Example:
+
+```ts
+// Enqueue onMessage on the Agent durable object with object ID user-42
+const handle = await client.enqueue(
+    {
+        workflowName: 'onMessage',
+        objectName: 'Agent',
+        objectID: 'user-42',
+        queueName: 'agent_mailbox',
+        queuePartitionKey: 'user-42',
+    },
+    "hello");
+```
 
 For a workflow that takes named arguments (for example, a Python workflow with keyword arguments), use `enqueuePortable(options, positionalArgs, namedArgs?)`, which is the same operation but serializes arguments in [portable format](../../explanations/portable-workflows.md).
 
@@ -357,6 +448,17 @@ const handle = client.retrieveWorkflow<ReturnType<typeof DocumentDetective.index
 const pageCount = await handle.getResult();
 ```
 
+#### `getResult`
+
+```ts
+client.getResult<T>(workflowID: string, options?: number | GetResultOptions): Promise<T | null>
+```
+
+Waits for a workflow to complete and returns its result, or `null` if it doesn't complete before the timeout or deadline.
+Similar to [`DBOS.getResult`](./methods.md#dbosgetresult), but doesn't support `suspend`.
+A number is shorthand for `timeoutSeconds`; without a timeout or deadline, it waits indefinitely.
+A client created with a [`conductorKey`](#connecting-through-conductor) doesn't support a timeout or deadline.
+
 #### `waitFirst`
 
 ```typescript
@@ -410,7 +512,7 @@ interface ReadStreamOptions {
 Read values from a stream as an async generator from outside the DBOS application.
 This function reads values from a stream identified by the workflowID and key,
 yielding each value in order until the stream is closed or the workflow terminates.
-Similar to [`DBOS.readStream`](./methods.md#dbosreadstream), except that client reads are never checkpointed.
+Similar to [`DBOS.readStream`](./methods.md#dbosreadstream). Called from a workflow, each value read is checkpointed as a step.
 
 **Parameters:**
 - **workflowID**: The workflow instance ID that owns the stream.
@@ -474,7 +576,7 @@ const value = await client.readStreamOffset(workflowID, "example_key", 5, { time
 #### `storeExternalObject`
 
 ```typescript
-interface ClientStoreExternalObjectOptions extends StoreExternalObjectOptions {
+interface ClientStoreExternalObjectOptions extends Omit<StoreExternalObjectOptions, 'cache'> {
   ownerWorkflowID: string;
 }
 
@@ -545,6 +647,11 @@ Please see [`DBOS.setWorkflowPriority`](./methods.md#dbossetworkflowpriority) fo
 Set or update the delay on a workflow. Only affects workflows with `DELAYED` status.
 Accepts a [`SetWorkflowDelayOptions`](./methods.md#dbossetworkflowdelay) object with `delaySeconds` or `delayUntilEpochMS`.
 Please see [`DBOS.setWorkflowDelay`](./methods.md#dbossetworkflowdelay) for more information.
+
+#### `updateWorkflowAttributes`
+
+Replaces a workflow's custom attributes, or with `merge: true` merges the given keys into them.
+Please see [`DBOS.updateWorkflowAttributes`](./methods.md#dbosupdateworkflowattributes) for more information.
 
 #### `resumeWorkflow`
 
@@ -680,12 +787,15 @@ client.createSchedule(options: {
   scheduleName: string;
   workflowName: string;
   workflowClassName?: string;
+  objectName?: string;
+  objectID?: string;
   schedule: string;
   context?: unknown;
   options?: {
     automaticBackfill?: boolean;
     cronTimezone?: string;
     queueName?: string;
+    queuePartitionKey?: string;
   };
   applicationName?: string;
 }): Promise<void>
@@ -698,11 +808,14 @@ Similar to [`DBOS.createSchedule`](./methods.md#dboscreateschedule), but takes a
 - **scheduleName**: Unique name identifying this schedule.
 - **workflowName**: The name of the workflow function to invoke.
 - **workflowClassName**: The class name if the workflow is a static method on a class.
+- **objectName**: If the workflow is a [durable object](../tutorials/durable-objects.md) method, the object name of its type. Requires `objectID`, and can't be combined with `workflowClassName`.
+- **objectID**: If the workflow is a durable object method, the object ID of the instance to run it on. Requires `objectName`.
 - **schedule**: A cron expression. Supports seconds as the first field with 6-field format.
 - **context**: An optional context object passed to the workflow function on each invocation. Must be serializable.
 - **options.automaticBackfill**: If `true`, on startup the scheduler will automatically backfill missed executions since the last time the schedule fired. Defaults to `false`.
 - **options.cronTimezone**: [IANA timezone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. `"America/New_York"`) in which to evaluate the cron expression. Defaults to the system's local timezone.
 - **options.queueName**: Optional name of a declared queue to enqueue scheduled workflows to. If not provided, uses an internal queue.
+- **options.queuePartitionKey**: The partition key under which to enqueue scheduled workflows, if `queueName` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queueName`.
 - **applicationName**: The application that owns this schedule and runs its workflows. Defaults to the client's own [`applicationName`](#create). Always set `applicationName` either here or in the client constructor if multiple applications share a system database: a schedule owned by no application is run by **every** application.
 
 #### `updateSchedule`
@@ -788,11 +901,14 @@ client.applySchedules(
     scheduleName: string;
     workflowName: string;
     workflowClassName?: string;
+    objectName?: string;
+    objectID?: string;
     schedule: string;
     context?: unknown;
     automaticBackfill?: boolean;
     cronTimezone?: string;
     queueName?: string;
+    queuePartitionKey?: string;
     applicationName?: string; // Defaults to the client's own applicationName
   }>,
 ): Promise<void>
@@ -883,14 +999,15 @@ interface ApplicationRowCounts {
   versions: number;
   workflows: number;
   steps: number;
+  objectState: number;
 }
 ```
 
-Every workflow, step, queue, schedule, and application version is owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that created it.
+Every workflow, step, queue, schedule, application version, and [durable object](../tutorials/durable-objects.md) state value is owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that created it.
 After renaming an application, use this method (or the [`npx dbos rename-application`](./cli.md#npx-dbos-rename-application) CLI command) to transfer everything owned by the old name to the new name.
 Returns the number of rows transferred, by table.
 
-Queues, schedules, versions, and in-flight workflows are transferred in a single transaction; completed workflows and their steps are then transferred in batches of `batchSize`.
+Queues, schedules, versions, durable object state, and in-flight workflows are transferred in a single transaction; completed workflows and their steps are then transferred in batches of `batchSize`.
 The operation is idempotent: if interrupted, running it again resumes where it left off.
 
 :::warning
@@ -921,6 +1038,9 @@ new DebouncerClient(
 interface DebouncerClientConfig {
   workflowName: string;
   workflowClassName?: string;
+  workflowConfigName?: string;
+  objectName?: string;
+  objectID?: string;
   startWorkflowParams?: StartWorkflowParams;
   debounceTimeoutMs?: number;
   serializationType?: WorkflowSerializationFormat;
@@ -935,6 +1055,8 @@ Similar to [`Debouncer`](./methods.md#debouncer) but takes in a DBOSClient and w
 - **params**:
   - **workflowName**: The name of the workflow method to debounce.
   - **workflowClassName**: The name of the class the workflow method is a member of, if any.
+  - **workflowConfigName**: If the workflow is a method of a [configured instance](./workflows-steps.md#instance-method-workflows), the name of the instance.
+  - **objectName**, **objectID**: If the workflow is a method of a [durable object](../tutorials/durable-objects.md), the object name of its type and the object ID of the instance to run it on. Give both, and don't combine them with `workflowClassName` or `workflowConfigName`.
   - **startWorkflowParams**: Optional workflow parameters, as in [`startWorkflow`](./methods.md#dbosstartworkflow). Applied to all workflows started from this debouncer.
   - **debounceTimeoutMs**: After this time elapses since the first time a workflow is submitted from this debouncer, the workflow is started regardless of the debounce period.
   - **serializationType**: The [serialization strategy](./methods.md#serialization-strategy) for the workflow arguments. Set to `'portable'` for a workflow registered with portable serialization.
