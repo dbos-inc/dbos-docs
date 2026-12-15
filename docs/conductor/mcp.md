@@ -48,16 +48,23 @@ The DBOS MCP server provides the following tools:
 - `list_steps` - Get execution steps for a workflow
 - `get_workflow_events` - Get the events a workflow published
 - `get_workflow_notifications` - Get the notifications a workflow received
+- `get_workflow_streams` - Get the streams a workflow has written
 - `get_workflow_aggregates` - Aggregate workflow counts, grouped by status, name, queue, executor, version, or application
+
+#### Queue Introspection
+- `list_queues` - List an application's queues
+- `get_queue` - Get the settings of a specific queue
 
 #### Workflow Management
 - `cancel_workflow` - Cancel a running workflow
 - `resume_workflow` - Resume a pending or failed workflow
 - `fork_workflow` - Fork a workflow from a specific step
+- `rewind_workflow` - Rewind a workflow in place, re-running it from a specific step while keeping its ID
 - `delete_workflow` - Delete a workflow and its history
 - `bulk_cancel_workflows` - Cancel multiple workflows at once
 - `bulk_resume_workflows` - Resume multiple workflows at once
 - `bulk_delete_workflows` - Delete multiple workflows at once
+- `bulk_rewind_workflows` - Rewind multiple workflows in place at once, all or nothing
 - `fork_from_failure` - Fork multiple failed workflows from the point at which they failed
 
 #### Schedule Management
