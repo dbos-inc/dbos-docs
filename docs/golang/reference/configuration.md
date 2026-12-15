@@ -25,7 +25,8 @@ type Config struct {
     AutoUpgradeInterval       time.Duration  // Time between two auto-upgrade passes (default: 30s)
     AutoUpgradeGracePeriod    time.Duration  // How long the latest application version must have been the latest before auto-upgrade moves PENDING workflows to it (default: 0)
     Sharding                  bool           // Use a sharded system database, part of the DBOS Enterprise Extensions package (default: false). See Sharding.
-    SuspendMode               bool           // Let Recv and Sleep suspend a waiting workflow instead of holding it in memory, part of the DBOS Enterprise Extensions package (default: false). See Suspending Workflows.
+    ExternalStores            []ExternalStore // Stores for external objects, each with a unique ID
+    SuspendMode               bool           // Let Recv, Sleep, and GetResult suspend a waiting workflow instead of holding it in memory, part of the DBOS Enterprise Extensions package (default: false). See Suspending Workflows.
     ApplicationVersion        string         // Application version (optional)
     ExecutorID                string         // Executor ID (optional)
     EnablePatching            bool           // Deprecated: pins the application version to "PATCHING_ENABLED". Patch and DeprecatePatch no longer require it; set ApplicationVersion instead.
@@ -78,7 +79,8 @@ The import registers [modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite)
 
 ## DBOS Enterprise Extensions {#dbos-transact-enterprise}
 
-[DBOS Enterprise Extensions](../../enterprise-extensions.md) features, [connecting to Conductor](#connecting-to-conductor), [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), [sharding](../tutorials/sharding.md), and [suspending workflows](../tutorials/workflow-tutorial.md#suspending-workflows), are provided by the `go.dbos.dev/dbos-enterprise-go` module, licensed under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
+The [DBOS Enterprise Extensions](../../enterprise-extensions.md) for Go include [Conductor access](#connecting-to-conductor), the [Conductor client](./dbos-context.md#connecting-through-conductor), [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), [sharding](../tutorials/sharding.md), [suspending workflows](../tutorials/workflow-tutorial.md#suspending-workflows), [external storage](../tutorials/external-storage.md), and [Kafka consumers](../tutorials/kafka-integration.md).
+The `go.dbos.dev/dbos-enterprise-go` module is licensed under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
 Add it to your application and import it once, anywhere in your program, with a blank import:
 
 ```shell
@@ -94,9 +96,7 @@ import (
 
 The module must be at the same minor version as `github.com/dbos-inc/dbos-transact-golang`, so upgrade both together.
 
-The import registers with DBOS Transact the Conductor client, started on [`Launch`](./dbos-context.md#launch) whenever `ConductorAPIKey` is set or the application runs in [DBOS Cloud](../../conductor/reference/dbos-cloud/deploying-to-cloud.md), the auto-upgrade pass, run when `AutoUpgrade` is set or a workflow is registered with [`WithAutoUpgrade(true)`](./workflows-steps.md#withautoupgrade), the sharded system database, used when `Sharding` is set, and suspend mode, used when `SuspendMode` is set.
-Nothing else changes: configure these features through `Config`, as documented below.
-Without the import, `NewContext` returns an initialization error saying what to add whenever one of them is configured.
+The import registers the extensions. Configure them through `Config` or `ClientConfig` and register Kafka consumers before `Launch`.
 
 ### Connecting to Conductor
 
@@ -118,10 +118,12 @@ All of the following settings require the [DBOS Enterprise Extensions](../../ent
 - **`AutoUpgradeInterval`**: How often to check for workflows to auto-upgrade. Defaults to 30 seconds.
 - **`AutoUpgradeGracePeriod`**: How long the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED` and `DELAYED` workflows are moved without waiting. Defaults to 0.
 - **`Sharding`**: If `true`, use a [sharded system database](../tutorials/sharding.md), where every workflow lives under a shard key. `DatabaseURL` or `SystemDBPool` must point at your sharding router. Defaults to `false`.
-- **`SuspendMode`**: If `true`, [`Sleep`](./methods.md#sleep) and [`Recv`](./methods.md#recv) can [suspend a waiting workflow](../tutorials/workflow-tutorial.md#suspending-workflows) instead of holding it in memory. Defaults to `false`.
+- **`SuspendMode`** lets `Sleep`, `Recv`, and [`GetResult`](./workflows-steps.md#withhandlesuspend) [suspend a waiting workflow](../tutorials/workflow-tutorial.md#suspending-workflows). Defaults to `false`.
+- **`ExternalStores`** lists the [stores](./methods.md#externalstore) that hold large objects. Give each store a unique ID and configure the same stores on every executor.
 
-Before using auto-upgrade, sharding, or suspend mode, DBOS checks with Conductor that your organization is entitled to it, using `TransactEnterpriseKey` or, when it is unset, `ConductorAPIKey`.
-The check runs in `NewContext` when `AutoUpgrade`, `Sharding`, or `SuspendMode` is set, or in `Launch` when workflows are enrolled with `WithAutoUpgrade(true)` alone, and fails with an initialization error naming the problem: no key, an invalid key, or an organization whose plan does not include the feature.
+DBOS uses `TransactEnterpriseKey` or, if unset, `ConductorAPIKey` to check that your organization has access to the requested features.
+`NewContext` checks configured auto-upgrade, sharding, suspend mode, and external storage. `Launch` checks registered Kafka consumers and workflows that enable auto-upgrade individually.
+A missing or invalid key or a plan that doesn't include a requested feature causes an initialization error.
 If you [self-host Conductor](../../conductor/self-hosting/hosting-conductor.md), the check goes to the Conductor at `ConductorURL`; applications running in DBOS Cloud skip it.
 
 ## System database startup

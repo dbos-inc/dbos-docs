@@ -9,14 +9,16 @@ Conductor is the control plane for your durable workflows, providing:
 - [**High availability**](./distributed-recovery.md): In a distributed environment with many executors running durable workflows, Conductor automatically detects when a workflow is interrupted (for example, if its executor disconnects or crashes) and recovers the workflow to another healthy executor.
 - [**Workflow and queue observability**](./workflow-management.md): Conductor provides dashboards of all active and past workflows and all queued tasks as well as real-time workflow visualization, scaling to billions of workflows.
 - [**Workflow and queue management**](./workflow-management.md): From the Conductor dashboard, you can pause any workflow execution, start any stopped workflow, or restart any workflow from a specific step. This is useful for rapidly responding to incidents or debugging.
+- [**Cross-app communication**](./cross-app-communication.md): Use a DBOS client to *securely* enqueue workflows, retrieve results, exchange messages, and manage workflows in another DBOS application through Conductor without direct access to its database.
 - [**Managed Retention Policies**](./retention.md): From the Conductor dashboard, manage how much workflow history each of your applications should retain and for how long to retain it.
 - [**Autoscaling and version management**](./autoscaling.md): Conductor computes how many executors each version of your application needs from queue utilization, so autoscalers like KEDA can size a deployment per application version, drain old versions down to zero, and drive rollouts.
+- [**MCP server for AI agents**](./mcp.md): The DBOS MCP server gives your coding agents and LLMs tools to inspect, debug, and manage your applications' workflows through Conductor.
 - [**Observability Integrations**](./metrics.md): Conductor exposes metrics about your applications' workflows, steps, and executors from a Prometheus-compatible endpoint, so you can monitor your DBOS applications in Datadog, Grafana, or any other tool that understands the OpenMetrics format.
 - [**Programmatic access**](./reference/conductor-api.md): Conductor's workflow, queue, and schedule management is available over an OpenAPI-described HTTP API and from the [`dbosctl` command-line client](./reference/dbosctl.md), so you can script incident response and wire Conductor into your own tooling.
 - [**The DBOS Enterprise Extensions package**](../enterprise-extensions.md): Conductor gives your applications access to advanced features such as sharding, auto-upgrade, suspending workflows, and external storage.
 
-Architecturally, Conductor is not part of your workflows orchestration path.
-If your connection to Conductor is interrupted, your applications will continue operating normally.
+Your application orchestrates workflows using its own system database, so workflows can continue running if the connection to Conductor is interrupted.
+Client requests routed through Conductor require both the client and at least one healthy executor of the target application to be connected to Conductor.
 Recovery, observability, and workflow management will automatically resume once connectivity is restored.
 
 <img src={require('@site/static/img/architecture/dbos-conductor-architecture.png').default} alt="DBOS Conductor Architecture" width="750" className="custom-img"/>
@@ -146,7 +148,29 @@ DBOSConfig config = DBOSConfig.defaults("dbos-java-starter")
 Without `dev.dbos:transact-enterprise` on the class path, `dbos.launch()` throws `IllegalStateException` when a Conductor key is set.
 </TabItem>
 
+<TabItem value="rust" label="Rust">
+
+Add `dbos-enterprise` at the same version as `dbos`. Set the Conductor key and register the enterprise crate in your application's configuration.
+
+```rust
+let config = dbos::Config {
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env("fulfillment")
+};
+let dbos = dbos::DBOS::new(config);
+// Register the application's workflows and queues here.
+dbos.launch().await?;
+```
+</TabItem>
+
 </Tabs>
+
+### Connecting a DBOS Client Through Conductor
+
+A DBOS client can reach your application through Conductor using its registered application name and an API key.
+See [Cross-App Communication](./cross-app-communication.md#connecting-to-another-application) for setup instructions and examples in Python, TypeScript, Go, and Rust.
 
 ## Managing Conductor Applications
 
@@ -161,7 +185,8 @@ You can tag executors with custom metadata (such as region or instance type) usi
 
 <img src={require('@site/static/img/conductor/app-page.png').default} alt="Workflow List" width="800" className="custom-img"/>
 
-Conductor uses a WebSocket-based protocol to exchange workflow metadata and commands with your application.  An application is shown as _available_ in Conductor when at least one of its processes is connected.  Conductor has no access to your application's database or other private data.  As a result, workflow-related features are only available while your application is connected to Conductor over this metadata-only connection.
+Conductor shows an application as _available_ when at least one of its processes is connected over WebSocket.
+Conductor forwards requests to these processes without connecting directly to your application's database.
 
 :::tip
 For isolation, you should set up a separate Conductor app for each environment in which you run your DBOS application.

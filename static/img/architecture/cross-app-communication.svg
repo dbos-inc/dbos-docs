@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 170" font-family="Arial, sans-serif" text-anchor="middle" fill="white">
+  <title>Cross-app communication through DBOS Conductor</title>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+      <path d="M0 0 6 3 0 6Z" fill="#9eecef"/>
+    </marker>
+  </defs>
+  <rect width="800" height="170" fill="#252821"/>
+  <g fill="#1c2826" stroke="#9eecef" stroke-width="2">
+    <rect x="18" y="32" width="144" height="106" rx="16"/>
+    <rect x="266" y="32" width="126" height="106" rx="16"/>
+    <rect x="496" y="32" width="166" height="106" rx="16"/>
+    <path d="M700 47V123a41 13 0 0 0 82 0V47"/>
+    <ellipse cx="741" cy="47" rx="41" ry="13"/>
+    <g marker-start="url(#arrow)" marker-end="url(#arrow)">
+      <path d="M167 85H261" stroke-dasharray="3 3"/>
+      <path d="M397 85H491" stroke-dasharray="3 3"/>
+      <path d="M667 85H695"/>
+    </g>
+  </g>
+  <g font-size="18">
+    <text x="90" y="66">Storefront</text>
+    <text x="329" y="79">DBOS</text>
+    <text x="329" y="102">Conductor</text>
+    <text x="579" y="66">Fulfillment service</text>
+  </g>
+  <g font-size="15">
+    <text x="214" y="71">WebSocket</text>
+    <text x="444" y="71">WebSocket</text>
+    <text x="741" y="87">System</text>
+    <text x="741" y="106">database</text>
+  </g>
+  <g fill="#eaff80">
+    <rect x="31" y="83" width="118" height="36" rx="5"/>
+    <rect x="509" y="83" width="140" height="36" rx="5"/>
+  </g>
+  <g fill="#111" font-size="16">
+    <text x="90" y="107">DBOS client</text>
+    <text x="579" y="107">DBOS executor</text>
+  </g>
+</svg>

@@ -421,12 +421,22 @@ class StepOptions(TypedDict, total=False):
             Multiplier applied to `interval_seconds` after
             each failed attempt (e.g. 2.0 = exponential backoff).
 
+        max_interval_seconds:
+            Maximum delay (in seconds) between retry attempts.
+            Defaults to 3600 (one hour).
+
         should_retry:
             Optional predicate called with a raised exception to decide
             whether the step should be retried. If it returns False (or
             an awaitable resolving to False), the exception is re-raised
             immediately without further retries. Async validators are
             only supported for async steps.
+
+        durable_retries:
+            If True, checkpoint every attempt and make each wait between
+            attempts a durable sleep, so a recovered workflow resumes the
+            step from its latest attempt. Requires retries_allowed=True.
+            Every exception the step raises must be serializable.
 
         preemptible:
             If True, cancel the (async) step if its workflow is cancelled.
@@ -444,7 +454,9 @@ class StepOptions(TypedDict, total=False):
     interval_seconds: float
     max_attempts: int
     backoff_rate: float
+    max_interval_seconds: float
     should_retry: Optional[Callable[[BaseException], Union[bool, Awaitable[bool]]]]
+    durable_retries: bool
     preemptible: bool
     timeout_seconds: Optional[float]
 ```
@@ -486,6 +498,7 @@ Must be called from a workflow, outside of any step.
 
 Run the reserved step with `run` or `run_async`, which take the same arguments as [`run_step`](#run_step) and [`run_step_async`](#run_step_async).
 Each reservation can be used only once.
+A reservation holds a single step ID, so it can't run a step with `durable_retries`.
 If a reservation is never used, its step ID is left unused, which is safe and does not affect recovery.
 
 **Example:**
@@ -796,6 +809,7 @@ DBOS.store_external_object(
     key: Optional[str] = None,
     shard_key: Optional[str] = None,
     store_id: Optional[str] = None,
+    cache: bool = True,
 ) -> ExternalObjectRef[T]
 ```
 
@@ -810,6 +824,7 @@ Requires [`external_stores`](./configuration.md#dbos-transact-enterprise-setting
 - `key`: Names the object within its owner, so storing under the same key again overwrites it. Up to 512 characters in `/`-separated segments of letters, digits, `.`, `_`, `=`, or `-`, each starting with a letter or digit. Defaults to a new random key.
 - `shard_key`: The owner's [shard key](../tutorials/sharding.md). Required on a sharded system database when storing outside the owner.
 - `store_id`: The store to upload to. Required if several stores are configured.
+- `cache`: Within a workflow, keep the stored object in memory until the workflow finishes, so later loads in this process skip the download. Defaults to `True`. Set to `False` for values too large to keep in memory. See [Caching](../tutorials/external-storage.md#caching).
 
 **Returns:**
 - An [`ExternalObjectRef`](#externalobjectref) to the stored object.
@@ -829,6 +844,7 @@ DBOS.store_external_object_async(
     key: Optional[str] = None,
     shard_key: Optional[str] = None,
     store_id: Optional[str] = None,
+    cache: bool = True,
 ) -> Coroutine[Any, Any, ExternalObjectRef[T]]
 ```
 
@@ -839,6 +855,8 @@ Coroutine version of [`store_external_object`](#store_external_object)
 ```python
 DBOS.load_external_object(
     ref: ExternalObjectRef[T],
+    *,
+    cache: bool = True,
 ) -> T
 ```
 
@@ -847,6 +865,7 @@ May be called from a step or outside a workflow, but not from workflow code.
 
 **Parameters:**
 - `ref`: A reference returned by [`store_external_object`](#store_external_object).
+- `cache`: Within a workflow, keep the downloaded object in memory until the workflow finishes, so later loads in this process skip the download. Defaults to `True`. An object that is already cached is read from memory either way. See [Caching](../tutorials/external-storage.md#caching).
 
 **Returns:**
 - The stored value.
@@ -862,6 +881,8 @@ May be called from a step or outside a workflow, but not from workflow code.
 ```python
 DBOS.load_external_object_async(
     ref: ExternalObjectRef[T],
+    *,
+    cache: bool = True,
 ) -> Coroutine[Any, Any, T]
 ```
 
@@ -994,7 +1015,7 @@ If called from within a workflow, the operation is recorded as a step.
   - `"always_update"`: always overwrite the existing configuration.
   - `"never_update"`: leave the existing configuration unchanged.
 
-Setting any `partition_*` limit makes the queue [partitioned](../tutorials/queue-tutorial.md#partitioning-queues): every enqueue must supply a [`queue_partition_key`](./queues.md#setenqueueoptions), and [deduplication](../tutorials/queue-tutorial.md#deduplication) is not supported.
+Setting any `partition_*` limit makes the queue [partitioned](../tutorials/queue-tutorial.md#partitioning-queues): every enqueue must supply a [`queue_partition_key`](./queues.md#setenqueueoptions), and [deduplication](../tutorials/queue-tutorial.md#deduplication) IDs are unique across all partitions.
 The queue-wide limits (`global_concurrency`, `worker_concurrency`, and `limiter`) continue to apply across all partitions.
 
 Queues are owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that registers them, and queue names are globally unique across all applications sharing a system database, so registering a queue whose name is owned by a different application raises an error regardless of `on_conflict`.
@@ -1211,6 +1232,8 @@ def list_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1247,6 +1270,8 @@ Retrieve a list of [`WorkflowStatus`](#workflow-status) of all workflows matchin
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, retrieve only this application's workflows (or, if `workflow_ids` is set, workflows owned by any application).
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 On a Postgres system database, this query is subject to the [`observability_query_timeout_sec`](./configuration.md#database-connection-settings) statement timeout (unless `workflow_ids` is set) and raises `DBOSQueryTimeoutError` if it exceeds it.
 
@@ -1285,6 +1310,8 @@ def list_queued_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1318,6 +1345,8 @@ Retrieve a list of [`WorkflowStatus`](#workflow-status) of all **queued** workfl
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, retrieve only this application's workflows (or, if `workflow_ids` is set, workflows owned by any application).
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 On a Postgres system database, this query is subject to the [`observability_query_timeout_sec`](./configuration.md#database-connection-settings) statement timeout (unless `workflow_ids` is set) and raises `DBOSQueryTimeoutError` if it exceeds it.
 
@@ -1442,6 +1471,8 @@ This sets its status to `CANCELLED` and preempts its execution (interrupting it 
 - **cancel_children**: If `True`, also recursively cancels all child workflows started by this workflow.
 - **shard_key**: The workflow's [shard key](../tutorials/sharding.md).
 
+A workflow can't cancel itself.
+
 ### cancel_workflow_async
 
 Coroutine version of [`cancel_workflow`](#cancel_workflow).
@@ -1481,6 +1512,7 @@ DBOS.resume_workflow(
 Resume a workflow from its last completed step.
 You can use this to resume workflows that are cancelled or have exceeded their maximum recovery attempts.
 Raises `DBOSNonExistentWorkflowError` if the workflow does not exist.
+A workflow can't resume itself.
 
 **Parameters:**
 - `queue_name`: Move the resumed workflow to this queue.
@@ -1637,6 +1669,8 @@ Delete a workflow and all its associated data (inputs, outputs, step results, et
 - **delete_children**: If `True`, also recursively deletes all child workflows started by this workflow.
 - **shard_key**: The workflow's [shard key](../tutorials/sharding.md).
 
+A workflow can't delete itself.
+
 :::warning
 This operation is irreversible. Once a workflow is deleted, it cannot be recovered, resumed, or forked.
 :::
@@ -1705,6 +1739,7 @@ DBOS.create_schedule(
     automatic_backfill: bool = False,
     cron_timezone: Optional[str] = None,
     queue_name: Optional[str] = None,
+    queue_partition_key: Optional[str] = None,
     shard_key: Optional[str] = None,
 ) -> None
 ```
@@ -1713,12 +1748,13 @@ Create a cron schedule that periodically invokes a workflow function.
 
 **Parameters:**
 - **schedule_name**: Unique name identifying this schedule.
-- **workflow_fn**: The workflow function to invoke. Must take two arguments: a `datetime` (the scheduled execution time) and a context object.
+- **workflow_fn**: The workflow function to invoke. Must take two arguments: a `datetime` (the scheduled execution time) and a context object. To schedule a [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing) method, pass the method of a reference, such as `Agent.ref("user-42").on_tick`.
 - **schedule**: A cron expression. Supports seconds as the first field with 6-field format.
 - **context**: An optional context object passed to the workflow function on each invocation. Must be serializable.
 - **automatic_backfill**: If `True`, on startup the scheduler will automatically backfill missed executions since the last time the schedule fired. Defaults to `False`.
 - **cron_timezone**: [IANA timezone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. `"America/New_York"`) in which to evaluate the cron expression. Defaults to `None` (UTC).
 - **queue_name**: Optional name of a declared queue to enqueue scheduled workflows to. If `None`, uses an internal queue. This is useful for managing the concurrency of scheduled workflows. Defaults to `None`.
+- **queue_partition_key**: The partition key under which to enqueue scheduled workflows, if `queue_name` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queue_name`.
 - **shard_key**: The [shard key](../tutorials/sharding.md) of the schedule's workflows.
 
 Schedules are owned by the application that creates them: only that application's processes fire the schedule, and its workflows run on that application.
@@ -1851,6 +1887,7 @@ class ScheduleInput(TypedDict):
     automatic_backfill: bool  # Optional, defaults to False
     cron_timezone: Optional[str]  # Optional, defaults to None (UTC)
     queue_name: Optional[str]  # Optional, defaults to None (internal queue)
+    queue_partition_key: Optional[str]  # Optional, required on a partitioned queue
 ```
 
 Atomically apply a set of schedules.
@@ -1923,6 +1960,11 @@ class WorkflowSchedule(TypedDict):
     cron_timezone: Optional[str]
     # The name of the queue scheduled workflows are enqueued to, or None for the internal queue
     queue_name: Optional[str]
+    # The partition key scheduled workflows are enqueued under, if any
+    queue_partition_key: Optional[str]
+    # If the scheduled workflow is a durable object method, the object's type name and ID
+    object_name: Optional[str]
+    object_id: Optional[str]
     # The application that owns this schedule, or None if it is owned by no application
     application_name: Optional[str]
     # The shard key of the schedule's workflows
@@ -1946,6 +1988,9 @@ class WorkflowStatus:
     class_name: Optional[str]
     # The name with which the workflow's class instance was configured, if any
     config_name: Optional[str]
+    # If this workflow ran on a durable object, the object's type name and ID
+    object_name: Optional[str]
+    object_id: Optional[str]
     # The user who ran the workflow, if specified
     authenticated_user: Optional[str]
     # The role with which the workflow ran, if specified
@@ -2182,7 +2227,7 @@ Debouncer.create(
 ```
 
 **Parameters:**
-- `workflow`: The workflow to debounce. Must be a function or static method: bound methods, including those of [configured instances](../tutorials/classes.md), cannot be debounced and raise a `TypeError`.
+- `workflow`: The workflow to debounce. Must be a function, a static method, or a method of a class, such as `Agent.on_message`. To debounce a method of a [configured instance](../tutorials/workflow-tutorial.md#workflows-in-classes) or a [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing), pass the method of the class and pass the instance or durable object reference as the first argument of each call to [`debounce`](#debounce); each instance or object is debounced separately. Bound methods, such as `agent.on_message`, cannot be debounced and raise a `TypeError`.
 - `debounce_timeout_sec`: After this time elapses since the first time a workflow is submitted from this debouncer, the workflow is started regardless of the debounce period.
 - `queue`: When starting a workflow after debouncing, enqueue it on this queue (a `Queue` or a queue name) instead of an internal queue.
 - `application_name`: Debounce on behalf of this application instead of your own: the debounced workflow is owned and run by that application.

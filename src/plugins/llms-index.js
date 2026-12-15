@@ -23,7 +23,7 @@ const LANGUAGES = [
 // Section headings, in output order.
 const SECTIONS = [
   'Get Started',
-  'AI-Assisted Development',
+  'Develop with AI',
   'Architecture and Core Concepts',
   ...LANGUAGES.map((l) => l.name),
   'Building Durable AI Agents',
@@ -42,7 +42,7 @@ const SECTIONS = [
 const LANGUAGE_LABELS = {
   'programming-guide': (l) => `Learn DBOS ${l}`,
   'integrating-dbos': (l) => `Add DBOS to an Existing ${l} App`,
-  prompting: (l) => `AI-Assisted ${l} Development`,
+  prompting: (l) => `Develop with AI in ${l}`,
   'tutorials/workflow-tutorial': (l) => `${l} Durable Workflows`,
   'tutorials/step-tutorial': (l) => `${l} Workflow Steps and Retries`,
   'tutorials/queue-tutorial': (l) => `${l} Durable Task Queues`,
@@ -59,13 +59,13 @@ const UPGRADE_GUIDE = 'upgrading';
 
 function classify(id) {
   for (const lang of LANGUAGES) {
-    if (id === `${lang.dir}/prompting`) return 'AI-Assisted Development';
+    if (id === `${lang.dir}/prompting`) return 'Develop with AI';
     if (id.startsWith(`${lang.dir}/reference/`)) return 'API References';
     if (id.startsWith(`${lang.dir}/examples/`)) return 'Example Applications';
     if (id.startsWith(`${lang.dir}/`)) return lang.name;
   }
   if (id === 'index' || id === 'quickstart' || id === 'why-dbos') return 'Get Started';
-  if (id === 'develop-with-ai' || id === 'integrations/mcp') return 'AI-Assisted Development';
+  if (id === 'develop-with-ai') return 'Develop with AI';
   if (id === 'architecture' || id.startsWith('explanations/')) return 'Architecture and Core Concepts';
   if (id.startsWith('ai/')) return 'Building Durable AI Agents';
   if (id.startsWith('production/')) return 'Deploying to Production';
@@ -98,7 +98,7 @@ function labelFor(doc) {
   if (doc.id.startsWith('conductor/reference/dbos-cloud/')) {
     return /cloud/i.test(title) ? title : `DBOS Cloud: ${title}`;
   }
-  if (doc.id.startsWith('conductor/') && !/conductor/i.test(title)) {
+  if (doc.id.startsWith('conductor/') && !/conductor|\bDBOS\b/i.test(title)) {
     return `Conductor ${title}`;
   }
   return title;
@@ -162,7 +162,7 @@ DBOS supports Python, TypeScript, Go, Java, and Rust. Every page linked below is
 
 // Links prepended to a section, before its docs.
 const EXTRA_LINKS = {
-  'AI-Assisted Development': [
+  'Develop with AI': [
     '- [DBOS Agent Skills](https://github.com/dbos-inc/agent-skills): Open-source agent skills that teach coding agents such as Claude Code, Cursor, and Codex to build DBOS applications. Install with `npx skills add dbos-inc/agent-skills`.',
     '- [DBOS MCP Server on GitHub](https://github.com/dbos-inc/dbos-mcp): Source code for the MCP server that lets coding agents inspect and manage workflows through DBOS Conductor.',
   ],
@@ -188,8 +188,8 @@ function buildLlmsTxt(version) {
     if (doc.unlisted || doc.frontMatter?.draft) continue;
     bySection.get(classify(id)).push(doc);
   }
-  // List the central AI page first in its section, then the SDK pages and MCP.
-  const ai = bySection.get('AI-Assisted Development');
+  // List the central AI page first in its section, then the SDK pages.
+  const ai = bySection.get('Develop with AI');
   ai.sort((a, b) => (b.id === 'develop-with-ai') - (a.id === 'develop-with-ai'));
 
   const parts = [HEADER];

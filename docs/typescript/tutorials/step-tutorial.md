@@ -79,11 +79,15 @@ export interface StepConfig {
   intervalSeconds?: number; // Seconds to wait before the first retry attempt (default 1).
   maxAttempts?: number;     // Maximum number of attempts, including the first (default 3). If every attempt fails, throw an exception.
   backoffRate?: number;     // Multiplier by which the retry interval increases after a retry attempt (default 2).
+  maxIntervalSeconds?: number; // Maximum seconds to wait between retry attempts (default 3600).
   shouldRetry?: (error: unknown) => boolean | Promise<boolean>; // Predicate called after a failure to decide whether to retry (default: retry every error).
+  durableRetries?: boolean; // Checkpoint every attempt and back each wait with a durable sleep (default false).
   timeoutMS?: number;       // Maximum duration of a single step attempt, in milliseconds. An attempt exceeding it fails with DBOSStepTimeoutError.
   name?: string;            // Name of the step (defaults to the function name).
 }
 ```
+
+The first retry waits `intervalSeconds`, and each later wait is `backoffRate` times longer than the one before, up to `maxIntervalSeconds` (one hour by default).
 
 For example, let's configure this step to retry exceptions (such as if `example.com` is temporarily down), making up to 10 attempts:
 
@@ -143,6 +147,34 @@ await DBOS.runStep(() => fetchFunction(), {
 The predicate may be async, and it works the same way on `runStep`, `registerStep`, and the `@DBOS.step` decorator.
 If the predicate itself throws or rejects, that error is recorded as the step's failure and propagated to the workflow.
 `shouldRetry` is ignored when `retriesAllowed` is `false`.
+
+#### Durable Retries
+
+By default, a step retries in memory and DBOS checkpoints only the step's final outcome.
+If your application crashes while a step is retrying, the step starts over from its first attempt when its workflow recovers.
+
+If you set `durableRetries: true`, DBOS checkpoints every attempt of the step, and each wait between attempts is a [durable sleep](./workflow-tutorial.md#durable-sleep).
+If the workflow recovers, the step resumes from its latest attempt, and an interrupted wait continues for only its remaining time.
+This is useful for steps that retry over long periods, such as a payment that should be retried for hours until the payment provider recovers:
+
+```typescript
+const chargeCard = DBOS.registerStep(
+  async (orderID: string) => payments.charge(orderID),
+  {
+    name: "chargeCard",
+    retriesAllowed: true,
+    durableRetries: true,
+    maxAttempts: 10,
+    intervalSeconds: 60,
+    maxIntervalSeconds: 3600,
+  },
+);
+```
+
+Because every attempt is checkpointed, [listing the workflow's steps](./workflow-management.md#listing-workflow-steps) shows each failed attempt with its error, followed by a `DBOS.sleep` step for the wait before the next attempt.
+
+Durable retries require `retriesAllowed: true` and work with `runStep`, `registerStep`, and the step decorator.
+Because DBOS checkpoints every error the step throws, those errors must be serializable: if one can't be checkpointed and read back, the step fails immediately with `DBOSUnserializableStepError`.
 
 ### Step Timeouts
 

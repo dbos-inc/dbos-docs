@@ -49,7 +49,9 @@ DBOS.step(
     interval_seconds: float = 1.0,
     max_attempts: int = 3,
     backoff_rate: float = 2.0,
+    max_interval_seconds: float = 3600,
     should_retry: Optional[Callable[[BaseException], Union[bool, Awaitable[bool]]]] = None,
+    durable_retries: bool = False,
     preemptible: bool = False,
     timeout_seconds: Optional[float] = None,
 )
@@ -72,7 +74,9 @@ def example_step():
 - `interval_seconds`: How long to wait before the initial retry.
 - `max_attempts`: The maximum number of times to attempt a step that is throwing exceptions, including the first attempt.
 - `backoff_rate`: How much to multiplicatively increase `interval_seconds` between retries.
+- `max_interval_seconds`: The maximum time to wait between retries, in seconds. Defaults to one hour. Set to `0` to retry without waiting.
 - `should_retry`: Optional predicate called with the raised exception to decide whether the step should be retried. If it returns `False` (or an awaitable resolving to `False`), the exception is re-raised immediately without further retries. Ignored when `retries_allowed` is `False`. Async predicates are only supported for async steps.
+- `durable_retries`: If `True`, checkpoint every attempt of the step, and make each wait between attempts a durable sleep, so a recovered workflow resumes the step from its latest attempt. Requires `retries_allowed=True` and `max_attempts` of at least 1. Every exception the step raises must be serializable; if one isn't, the step fails immediately with `DBOSUnserializableStepError`. The step uses `2 * max_attempts - 1` step IDs, whether or not it needs every attempt. See [Durable Retries](../tutorials/step-tutorial.md#durable-retries).
 - `preemptible`: If `True`, the step is cancelled immediately when its workflow is cancelled, rather than running to completion. Only supported for async steps.
 - `timeout_seconds`: If set, cancel the step and raise `DBOSStepTimeoutError` if it runs for longer than this many seconds. Only supported for async steps, and must be positive and finite. Each retry attempt gets a fresh timeout. See [Step Timeouts](../tutorials/step-tutorial.md#step-timeouts).
 
@@ -275,3 +279,96 @@ class DBOSTestClass(DBOSConfiguredInstance):
         super().__init__("instance1")
 ```
 
+
+## Durable Objects
+
+See the [durable objects tutorial](../tutorials/durable-objects.md) for a guide to using durable objects.
+
+### durable_object
+
+```python
+DBOS.durable_object(
+  name: str,
+  *,
+  serialization_type: Optional[WorkflowSerializationFormat] = None,
+)
+```
+
+Register a subclass of [`DurableObject`](#durableobject) as a durable object type.
+Its workflow methods (instance methods decorated with [`@DBOS.workflow`](#workflow)) run on the instance they're called on, and DBOS records that instance's object name and ID so it can recover the workflow on the same instance.
+A durable object can't also be decorated with [`@DBOS.dbos_class`](#dbos_class) or inherit from [`DBOSConfiguredInstance`](#dbosconfiguredinstance).
+Durable objects are not supported on a [sharded](../tutorials/sharding.md) system database.
+
+**Parameters:**
+- `name`: The object name of this durable object type. Must be a non-empty string, unique among your durable objects. Don't change it between versions of your application: DBOS uses it to recover workflows and to find the type's state.
+- `serialization_type`: The default [serialization format](../../explanations/portable-workflows.md) for this type's workflows and state, used when a workflow or a state write doesn't specify one.
+
+**Example:**
+```python
+@DBOS.durable_object("Agent")
+class Agent(DurableObject):
+    @DBOS.workflow()
+    def on_message(self, text: str) -> str:
+        history = self.state.get("history", default=[])
+        self.state.set("history", history + [text])
+        return text
+```
+
+### DurableObject
+
+```python
+class DurableObject:
+    @classmethod
+    def ref(cls, object_id: str) -> Self
+
+    @property
+    def object_name(self) -> str
+
+    @property
+    def object_id(self) -> str
+
+    @property
+    def state(self) -> DurableObjectState
+```
+
+The base class for durable objects.
+You can't construct a durable object directly: get a reference to an instance with `ref`.
+
+- `ref(object_id)`: Return a reference to the instance with the given object ID, which must be a non-empty string. Doesn't read the database. Calls the class's `__init__`, which takes no arguments besides `self`, so override `__init__` to set up live dependencies such as API clients.
+- `object_name`: The name given to [`@DBOS.durable_object`](#durable_object).
+- `object_id`: This instance's object ID.
+- `state`: This instance's [state](#durableobjectstate).
+
+References to the same instance compare equal.
+You can pass references as workflow arguments and return them from workflows and steps: DBOS stores a reference by its object ID and rebuilds it with `ref`.
+
+### DurableObjectState
+
+```python
+class DurableObjectState:
+    def get(self, key: str, default: Any = None) -> Any
+    def get_many(self, keys: Iterable[str]) -> Dict[str, Any]
+    def set(self, key: str, value: Any, *, serialization_type: WorkflowSerializationFormat = WorkflowSerializationFormat.DEFAULT) -> None
+    def set_many(self, values: Mapping[str, Any], *, serialization_type: WorkflowSerializationFormat = WorkflowSerializationFormat.DEFAULT) -> None
+    def clear(self, key: str) -> None
+    def clear_all(self) -> None
+    def keys(self) -> List[str]
+```
+
+The key-value state of one durable object instance, accessed through [`DurableObject.state`](#durableobject).
+Keys must be non-empty strings.
+Every method has an async version with an `_async` suffix (`get_async`, `set_async`, and so on).
+
+When called from a workflow, each operation is checkpointed as a step, named `DBOS.objectState.<operation>` (for example, `DBOS.objectState.get`). When the workflow is recovered, reads return their recorded values and writes don't run again.
+When called from a step or outside any workflow, each operation reads or writes the database directly.
+State belongs to your application and is not deleted when workflows are deleted.
+
+- `get(key, default=None)`: Return the value stored under `key`, or `default` if no value is stored.
+- `get_many(keys)`: Return a dictionary of the values stored under `keys`, read at one point in time. Keys with no value are omitted. `keys` must be an iterable of keys, not a single string.
+- `set(key, value)`: Store `value` under `key`, replacing any previous value.
+- `set_many(values)`: Store all the keys and values in `values` in one transaction.
+- `clear(key)`: Remove the value stored under `key`, if any.
+- `clear_all()`: Remove all of this instance's state.
+- `keys()`: Return the keys that have values, in sorted order.
+
+The `serialization_type` parameter of `set` and `set_many` sets the [serialization format](../../explanations/portable-workflows.md) of the written values. If not set, the format given to [`@DBOS.durable_object`](#durable_object) is used, or else your application's serializer.

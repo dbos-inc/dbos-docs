@@ -13,23 +13,6 @@ Where DBOS applications use the [`DBOS` methods](./contexts.md),
 external applications use `DBOSClient` instead.
 :::
 
-### Using a Client in a Workflow
-
-A DBOS application can use a `DBOSClient` to interact with another DBOS application, including from its own workflows.
-When called from workflow code, a client method runs as a checkpointed [step](../tutorials/step-tutorial.md) of the calling workflow.
-If the workflow is recovered or replayed, the method returns its recorded result instead of running again.
-
-Some methods cannot be checkpointed this way and may only be called from a step or outside a workflow.
-They raise a `DBOSException` if called from workflow code:
-
-- [`check_connection`](#check_connection)
-- [`load_external_object`](#load_external_object)
-- [`enqueue_in_transaction`](#enqueue_in_transaction), [`send_in_transaction`](#send_in_transaction), and [`send_bulk_in_transaction`](#send_bulk_in_transaction)
-- [`backfill_schedule`](#backfill_schedule) and [`trigger_schedule`](#trigger_schedule)
-
-From an `async` workflow, use the `_async` variant of each method.
-The synchronous variants raise a `RuntimeError` there instead of blocking the event loop.
-
 ### Constructor
 
 ```python
@@ -50,24 +33,28 @@ DBOSClient(
     sharding: bool = False,
     external_stores: Optional[Sequence[ExternalStore]] = None,
     workflow_archive: Optional[WorkflowArchive] = None,
+    conductor_url: Optional[str] = None,
+    conductor_key: Optional[str] = None,
 )
 ```
 **Parameters:**
-- `system_database_url`: A connection string to your DBOS system database, with the same format as in [DBOSConfig](./configuration.md). Required unless `system_database_engine` is provided (raises `DBOSException` if neither is set).
+- `system_database_url`: A connection string to your DBOS system database, with the same format as in [DBOSConfig](./configuration.md). Required unless `system_database_engine` or `conductor_key` is provided (raises `DBOSException` if none is set).
 - `system_database_engine`: A custom SQLAlchemy engine to use to connect to your system database. If provided, the client will not create an engine but use this instead.
 - `dbos_system_schema`: Postgres schema name for DBOS system tables. Defaults to "dbos".
 - `serializer`: A custom [serializer](./contexts.md#custom-serialization) for workflow inputs and outputs. Must match the serializer used by the DBOS application.
 - `system_database_pool_size`: The maximum size of the client's system database connection pool. Defaults to 5.
 - `system_database_polling_concurrency`: The maximum number of concurrent database-backed polling reads from wait operations. See [`sys_db_polling_concurrency`](./configuration.md#database-connection-settings) in the configuration reference. Defaults to half the pool size (minimum 1).
 - `use_listen_notify`: Whether the client runs a background listener thread that uses PostgreSQL LISTEN, so wait operations such as [`get_event`](#get_event) and [`read_stream`](#read_stream) are woken by notifications instead of polling the database. Defaults to `False`. Only enable this if your DBOS application's system database is Postgres and was created with [`use_listen_notify`](./configuration.md#database-connection-settings) enabled (the Postgres default).
-- `lazy`: Whether to defer connecting to the system database until the client is first used. Defaults to `False`, meaning the connection is checked on construction and the constructor raises if the system database is unreachable. If `True`, the constructor does not connect; use [`check_connection`](#check_connection) to check the connection explicitly. Cannot be combined with `use_listen_notify`, whose listener thread connects immediately (raises `DBOSException` if both are set).
-- `retry_connection_errors`: Whether a client operation that loses its database connection blocks and retries until the connection recovers. Defaults to `True`. Set to `False` to raise connection errors instead, so an unreachable database surfaces as an error rather than a wait.
-- `application_name`: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database.
+- `lazy`: Whether to defer connecting to the system database until the client is first used. Defaults to `False`, meaning the connection is checked on construction and the constructor raises if the system database is unreachable. If `True`, the constructor does not connect; use [`check_connection`](#check_connection) to check the connection explicitly. With a `conductor_key`, this applies to the connection to Conductor. Cannot be combined with `use_listen_notify`, whose listener thread connects immediately (raises `DBOSException` if both are set).
+- `retry_connection_errors`: Whether a client operation that loses its database connection blocks and retries until the connection recovers. Defaults to `True`. Set to `False` to raise connection errors instead, so an unreachable database surfaces as an error rather than a wait. Has no effect with a `conductor_key`.
+- `application_name`: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database. Required with a `conductor_key`.
 - `observability_query_timeout_sec`: The statement timeout, in seconds, applied to the client's observability queries (such as listing workflows, queued workflows, and workflow steps) on a Postgres system database. A query that exceeds the timeout raises `DBOSQueryTimeoutError`. Defaults to 30 seconds. Set to zero or a negative value to disable the timeout. See [`observability_query_timeout_sec`](./configuration.md#database-connection-settings) in the configuration reference.
 - `sys_db_idle_transaction_timeout_sec`: The Postgres `idle_in_transaction_session_timeout`, in seconds, set on the system database connections the client creates. Defaults to 60 seconds.
 - `sharding`: Whether to connect to a [sharded system database](../tutorials/sharding.md). Defaults to `False`.
 - `external_stores`: The stores for [external objects](../tutorials/external-storage.md), matching your application's. Requires the DBOS Enterprise Extensions.
 - `workflow_archive`: Your application's [workflow archive](../tutorials/workflow-archiving.md). Set it so workflows the client cancels are archived, and to import archived workflows. Requires the DBOS Enterprise Extensions.
+- `conductor_key`: A [DBOS Conductor](../../conductor/overview.md) API key. If set, the client reaches your application [through Conductor](#connecting-through-conductor) instead of its system database. Requires `application_name` and the DBOS Enterprise Extensions, and can't be combined with `system_database_url`, `system_database_engine`, `use_listen_notify`, `sharding`, `external_stores`, or `workflow_archive`.
+- `conductor_url`: The websocket URL of Conductor, if you are self-hosting it. Requires `conductor_key`.
 
 **Example syntax:**
 
@@ -80,13 +67,68 @@ from dbos import DBOSClient
 client = DBOSClient(system_database_url=os.environ["DBOS_SYSTEM_DATABASE_URL"])
 ```
 
+### Connecting Through Conductor
+
+:::info
+Connecting a client through Conductor is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package: install `dbos[enterprise]`.
+:::
+
+Instead of connecting to your application's system database, a client can reach your application through [DBOS Conductor](../../conductor/overview.md).
+This is useful when the client can't or shouldn't connect to your database, for example when it runs outside your network.
+Pass a Conductor API key and the name of your application:
+
+```python
+import os
+from dbos import DBOSClient
+
+client = DBOSClient(
+    conductor_key=os.environ["DBOS_CONDUCTOR_KEY"],
+    application_name="my-app",
+)
+handle = client.enqueue({"queue_name": "example_queue", "workflow_name": "process_task"}, task)
+print(handle.get_result())
+```
+
+The client sends each request to Conductor, which relays it to one of your application's executors and returns the executor's answer.
+For this to work:
+
+- Your application must be [connected to Conductor](../../conductor/overview.md#connecting-to-conductor), with at least one executor running, and its executors must run a version of DBOS that supports Conductor clients.
+- The API key must have the `application.read` and `application.write` [permissions](../../conductor/permissions.md) on the application.
+- If you self-host Conductor, also pass its websocket URL as `conductor_url`.
+
+If your application runs in Conductor [metadata-only mode](../../conductor/overview.md#metadata-only-mode), its executors don't send workflow inputs, outputs, or errors to Conductor, so the client can't read them, and getting a workflow's result fails.
+
+A client connected through Conductor supports these methods and their `_async` versions:
+
+- [`enqueue`](#enqueue), [`retrieve_workflow`](#retrieve_workflow), and [`wait_first`](#wait_first), and the `get_result` and `get_status` methods of the handles they return
+- [`send`](#send), [`send_bulk`](#send_bulk), and [`get_event`](#get_event)
+- [`list_workflows`](#list_workflows), [`list_queued_workflows`](#list_queued_workflows), and [`list_workflow_steps`](#list_workflow_steps)
+- [`cancel_workflow`](#cancel_workflow), [`resume_workflow`](#resume_workflow), [`delete_workflow`](#delete_workflow), their plural versions, [`fork_workflow`](#fork_workflow), [`rewind_workflow`](#rewind_workflow), [`set_workflow_delay`](#set_workflow_delay), and [`update_workflow_attributes`](#update_workflow_attributes)
+- [`check_connection`](#check_connection) and [`destroy`](#destroy)
+
+If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call raises a `ConductorRequestError` (from `dbos_enterprise.conductor.client`), a subclass of `DBOSException`.
+Its `code` attribute is Conductor's error code, if any, and its `retriable` attribute says whether the same request may succeed later.
+The client never retries a request itself.
+
+### Using a Client in a Workflow
+
+A DBOS application can use a `DBOSClient` to interact with another DBOS application, including from its own workflows.
+When called from workflow code, a client method runs as a checkpointed [step](../tutorials/step-tutorial.md) of the calling workflow.
+If the workflow is recovered or replayed, the method returns its recorded result instead of running again.
+
+A workflow that the client [enqueues](#enqueue) from workflow code is recorded as a child of the calling workflow.
+If you don't set its workflow ID, it gets the ID `<application>:<parent workflow ID>-<step ID>`, where `<application>` is the name of the application running the calling workflow, so applications that use the same workflow IDs don't collide.
+Similarly, a message the client sends from workflow code with [`send`](#send) or [`send_bulk`](#send_bulk) without an idempotency key gets one derived from the calling workflow and step, so it's delivered exactly once even if the workflow is recovered.
+
+## Client Management Methods
+
 ### check_connection
 
 ```python
 client.check_connection() -> None
 ```
 
-Verify that the client can reach the system database, raising an exception if it cannot.
+Verify that the client can reach the system database (or, with a [`conductor_key`](#connecting-through-conductor), Conductor), raising an exception if it cannot.
 Useful for checking the connection of a client constructed with [`lazy=True`](#constructor), or for verifying at any time that the connection is still healthy.
 May be called from a step or outside a workflow, but not from workflow code.
 
@@ -128,6 +170,8 @@ class EnqueueOptions(TypedDict):
     serialization_type: NotRequired[WorkflowSerializationFormat]
     class_name: NotRequired[str]
     instance_name: NotRequired[str]
+    object_name: NotRequired[str]
+    object_id: NotRequired[str]
     attributes: NotRequired[Dict[str, Any]]
     otel_context: NotRequired[opentelemetry.context.Context]
     application_name: NotRequired[Optional[str]]
@@ -163,7 +207,7 @@ Please see [Workflow IDs and Idempotency](../tutorials/workflow-tutorial#workflo
 * `app_version`: The version of your application that should process this workflow. 
 If left undefined, the workflow is only dequeued by an executor running the latest application version, and its version is set to that executor's version when it is first dequeued.
 - `workflow_timeout`: Set a timeout for the enqueued workflow. When the timeout expires, the workflow **and all its children** are cancelled. The timeout does not begin until the workflow is dequeued and starts execution.
-- `deduplication_id`: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. If a workflow with a deduplication ID is currently delayed, enqueued, suspended, or actively executing (status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise a `DBOSQueueDeduplicatedError` exception.
+- `deduplication_id`: At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue. On a [partitioned](../tutorials/queue-tutorial.md#partitioning-queues) queue, deduplication IDs are unique across the whole queue, including all its partitions. If a workflow with a deduplication ID is currently delayed, enqueued, suspended, or actively executing (status `DELAYED`, `ENQUEUED`, `SUSPENDED`, or `PENDING`), subsequent workflow enqueue attempt with the same deduplication ID in the same queue will raise a `DBOSQueueDeduplicatedError` exception.
 - `duplication_policy`: How to handle a collision with another workflow that has the same `deduplication_id` on the same queue. Defaults to `"reject"`.
   - `"reject"`: raise `DBOSQueueDeduplicatedError`.
   - `"return-existing"`: return a handle to the existing workflow instead of raising. Requires `deduplication_id`. Arguments passed by the colliding caller are discarded and the returned handle resolves with the original workflow's result. See [Singleton Workflows](../tutorials/queue-tutorial.md#singleton-workflows).
@@ -173,14 +217,16 @@ If left undefined, the workflow is only dequeued by an executor running the late
 - `authenticated_user`: An authenticated user to associate with the workflow.
 - `authenticated_roles`: Authenticated roles to associate with the workflow.
 - `serialization_type`: The [serialization strategy](./contexts.md#serialization-strategy) for the workflow arguments.
-- `class_name`: If the workflow is a class method (`@classmethod`) or a method on a [configured instance](../tutorials/classes.md), the registered name of its class: the `class_name` passed to [`@DBOS.dbos_class`](./decorators.md#dbos_class), or by default the class's qualified name. Not needed for static methods.
-- `instance_name`: If the workflow is a method on a [configured instance](../tutorials/classes.md), the `config_name` of the instance that runs it. Requires `class_name`.
+- `class_name`: If the workflow is a class method (`@classmethod`) or a method on a [configured instance](../tutorials/workflow-tutorial.md#workflows-in-classes), the registered name of its class: the `class_name` passed to [`@DBOS.dbos_class`](./decorators.md#dbos_class), or by default the class's qualified name. Not needed for static methods.
+- `instance_name`: If the workflow is a method on a [configured instance](../tutorials/workflow-tutorial.md#workflows-in-classes), the `config_name` of the instance that runs it. Requires `class_name`.
+- `object_name`: If the workflow is a method on a [durable object](../tutorials/durable-objects.md), the object name of its type. Requires `object_id`, and can't be combined with `class_name` or `instance_name`.
+- `object_id`: If the workflow is a method on a durable object, the object ID of the instance to run it on. Requires `object_name`.
 - `attributes`: A dictionary of custom, JSON-serializable key-value [attributes](./contexts.md#setworkflowattributes) to attach to the workflow. Recorded in the workflow's [status](./contexts.md#workflow-status) and searchable via the `attributes` filter on [`list_workflows`](#list_workflows).
 - `otel_context`: An OpenTelemetry context to propagate to the enqueued workflow, so that when the workflow runs, its span joins that context's trace. The client-side equivalent of [`PropagateOtelContext`](./contexts.md#propagateotelcontext). Only the W3C trace context (`traceparent`/`tracestate`) is propagated, not baggage. See [the tracing tutorial](../tutorials/logging-and-tracing.md#keeping-enqueued-workflows-on-the-callers-trace) for details.
 - `application_name`: The application that owns and runs the enqueued workflow. Defaults to the client's own [`application_name`](#constructor). Always set `application_name` either here or in the client constructor if multiple applications share a system database.
 - `shard_key`: The workflow's [shard key](../tutorials/sharding.md).
 
-To enqueue a workflow that is a method on a [Python class](../tutorials/classes.md), also set `class_name` (for a class method) or both `class_name` and `instance_name` (for a method on a configured instance).
+To enqueue a workflow that is a method on a [Python class](../tutorials/workflow-tutorial.md#workflows-in-classes), also set `class_name` (for a class method) or both `class_name` and `instance_name` (for a method on a configured instance).
 The class and instance must be registered in the application that dequeues the workflow; otherwise, the workflow cannot run.
 
 **Example syntax:**
@@ -196,7 +242,7 @@ handle = client.enqueue(options, task)
 result = handle.get_result()
 ```
 
-To enqueue a method on a configured instance, such as `fetch_workflow` on the `URLFetcher("https://example.com")` instance from the [classes tutorial](../tutorials/classes.md):
+To enqueue a method on a configured instance, such as `fetch_workflow` on the `URLFetcher("https://example.com")` instance from the [workflow tutorial](../tutorials/workflow-tutorial.md#workflows-in-classes):
 
 ```python
 options: EnqueueOptions = {
@@ -206,6 +252,19 @@ options: EnqueueOptions = {
   "instance_name": "https://example.com",
 }
 handle = client.enqueue(options)
+```
+
+To enqueue a method on a [durable object](../tutorials/durable-objects.md), such as `on_message` on the `Agent` instance with object ID `user-42`:
+
+```python
+options: EnqueueOptions = {
+  "queue_name": "agent_mailbox",
+  "workflow_name": "Agent.on_message",
+  "object_name": "Agent",
+  "object_id": "user-42",
+  "queue_partition_key": "user-42",
+}
+handle = client.enqueue(options, "hello")
 ```
 
 ### enqueue_async
@@ -299,8 +358,9 @@ async with async_engine.connect() as conn:
 
 ```python
 client.retrieve_workflow(
-    workflow_id: str, 
+    workflow_id: str,
     *,
+    existing_workflow: bool = True,
     shard_key: Optional[str] = None,
 ) -> WorkflowHandle[R]
 ```
@@ -310,19 +370,23 @@ Similar to [`DBOS.retrieve_workflow`](contexts.md#retrieve_workflow).
 
 **Parameters:**
 - `workflow_id`: The identifier of the workflow whose handle to retrieve.
+- `existing_workflow`: Whether to raise `DBOSNonExistentWorkflowError` if the workflow does not yet exist. Defaults to `True`. If set to `False`, return a handle immediately without checking whether the workflow exists; calling `get_result` on the handle waits for the workflow to be created and complete.
 - `shard_key`: The workflow's [shard key](../tutorials/sharding.md).
 
 **Returns:**
 - The [WorkflowHandle](./workflow_handles.md#workflowhandle) of the workflow whose ID is `workflow_id`.
 
 **Raises:**
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
 
 ### retrieve_workflow_async
 
 ```python
 client.retrieve_workflow_async(
-    workflow_id: str, 
+    workflow_id: str,
+    *,
+    existing_workflow: bool = True,
+    shard_key: Optional[str] = None,
 ) -> WorkflowHandleAsync[R]
 ```
 
@@ -331,12 +395,14 @@ Similar to [`DBOS.retrieve_workflow`](contexts.md#retrieve_workflow).
 
 **Parameters:**
 - `workflow_id`: The identifier of the workflow whose handle to retrieve.
+- `existing_workflow`: Whether to raise `DBOSNonExistentWorkflowError` if the workflow does not yet exist. Defaults to `True`. If set to `False`, return a handle immediately without checking whether the workflow exists; calling `get_result` on the handle waits for the workflow to be created and complete.
+- `shard_key`: The workflow's [shard key](../tutorials/sharding.md).
 
 **Returns:**
 - The [WorkflowHandleAsync](./workflow_handles.md#workflowhandleasync) of the workflow whose ID is `workflow_id`.
 
 **Raises:**
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
 
 ### wait_first
 
@@ -1000,6 +1066,8 @@ client.list_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1037,6 +1105,8 @@ Similar to [`DBOS.list_workflows`](./contexts#list_workflows).
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, defaults to the client's own [`application_name`](#constructor) unless `workflow_ids` is set; a client with no application name retrieves every application's workflows.
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 ### list_workflows_async
 
@@ -1108,6 +1178,8 @@ client.list_queued_workflows(
     application_name: Optional[Union[str, List[str]]] = None,
     shard_key: Optional[Union[str, List[str]]] = None,
     parent_shard_key: Optional[Union[str, List[str]]] = None,
+    object_name: Optional[Union[str, List[str]]] = None,
+    object_id: Optional[Union[str, List[str]]] = None,
 ) -> List[WorkflowStatus]:
 ```
 
@@ -1142,6 +1214,8 @@ Similar to [`DBOS.list_queued_workflows`](./contexts.md#list_queued_workflows).
 - **application_name**: Retrieve workflows owned by this application (or one of these applications). Workflows owned by no application are always included. If unset, defaults to the client's own [`application_name`](#constructor) unless `workflow_ids` is set; a client with no application name retrieves every application's workflows.
 - **shard_key**: Retrieve workflows under this [shard key](../tutorials/sharding.md) (or one of these shard keys).
 - **parent_shard_key**: Retrieve workflows whose parent workflow is under this shard key (or one of these shard keys).
+- **object_name**: Retrieve workflows that ran on a [durable object](../tutorials/durable-objects.md) of this type (or one of these types).
+- **object_id**: Retrieve workflows that ran on a durable object with this object ID (or one of these IDs). Without `object_name`, matches objects of every type.
 
 ### list_queued_workflows_async
 
@@ -1512,7 +1586,8 @@ DebouncerClient(
 
 Similar to [`Debouncer.create`](./contexts.md#debouncercreate) but takes in a DBOSClient and `EnqueueOptions` instead of a workflow function.
 If `queue` (a queue or queue name) is set, it overrides the `queue_name` in `workflow_options`.
-`workflow_options` must not set `deduplication_id`, `delay_seconds`, `priority`, `queue_partition_key`, `duplication_policy="return-existing"`, or `workflow_id_reuse_policy="reject"`: `debounce` raises `DBOSException` if they are set.
+`workflow_options` must not set `deduplication_id`, `delay_seconds`, `priority`, `duplication_policy="return-existing"`, or `workflow_id_reuse_policy="reject"`: `debounce` raises `DBOSException` if they are set.
+To debounce a method of a configured instance or a [durable object](../tutorials/durable-objects.md), set `class_name` and `instance_name`, or `object_name` and `object_id`, in `workflow_options`.
 `application_name` debounces on behalf of that application; it defaults to the `application_name` in `workflow_options`, then to the client's own.
 
 ### debounce
@@ -1580,6 +1655,9 @@ client.create_schedule(
     queue_name: Optional[str] = None,
     application_name: Optional[str] = None,
     shard_key: Optional[str] = None,
+    object_name: Optional[str] = None,
+    object_id: Optional[str] = None,
+    queue_partition_key: Optional[str] = None,
 ) -> None
 ```
 
@@ -1591,12 +1669,15 @@ Similar to [`DBOS.create_schedule`](./contexts.md#create_schedule), but takes a 
 - **workflow_name**: Registered name of the workflow function to invoke.
 - **schedule**: A cron expression. Supports seconds as the first field with 6-field format.
 - **context**: An optional context object passed to the workflow function on each invocation. Must be serializable.
-- **workflow_class_name**: The registered class name if the workflow is a class method (`@classmethod`) on a [DBOS class](../tutorials/classes.md).
+- **workflow_class_name**: The registered class name if the workflow is a class method (`@classmethod`) on a [DBOS class](../tutorials/workflow-tutorial.md#workflows-in-classes).
 - **automatic_backfill**: If `True`, on startup the scheduler will automatically backfill missed executions since the last time the schedule fired. Defaults to `False`.
 - **cron_timezone**: [IANA timezone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. `"America/New_York"`) in which to evaluate the cron expression. Defaults to `None` (UTC).
 - **queue_name**: Optional name of a declared queue to enqueue scheduled workflows to. If `None`, uses an internal queue. Defaults to `None`.
 - **application_name**: The application that owns this schedule and runs its workflows. Defaults to the client's own [`application_name`](#constructor). Always set `application_name` either here or in the client constructor if multiple applications share a system database.
 - **shard_key**: The [shard key](../tutorials/sharding.md) of the schedule's workflows.
+- **object_name**: If the workflow is a [durable object](../tutorials/durable-objects.md) method, the object name of its type. Requires `object_id`, and can't be combined with `workflow_class_name`.
+- **object_id**: If the workflow is a durable object method, the object ID of the instance to run it on. Requires `object_name`.
+- **queue_partition_key**: The partition key under which to enqueue scheduled workflows, if `queue_name` is a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Required on a partitioned queue, and requires `queue_name`.
 
 ### create_schedule_async
 
@@ -1696,6 +1777,9 @@ class ClientScheduleInput(TypedDict):
     cron_timezone: Optional[str]  # Optional, defaults to None (UTC)
     queue_name: Optional[str]  # Optional, defaults to None (internal queue)
     application_name: Optional[str]  # Optional, defaults to the client's application_name
+    object_name: Optional[str]  # Optional, the durable object type of the workflow method
+    object_id: Optional[str]  # Optional, the durable object instance to run the workflow on
+    queue_partition_key: Optional[str]  # Optional, required on a partitioned queue
 ```
 
 Atomically apply a set of schedules.
@@ -1818,13 +1902,14 @@ class ApplicationRowCounts(TypedDict):
     versions: int
     workflows: int
     steps: int
+    object_state: int
 ```
 
-Every workflow, step, queue, schedule, and application version is owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that created it.
+Every workflow, step, queue, schedule, application version, and [durable object](../tutorials/durable-objects.md) state value is owned by the application (identified by its configured [`name`](./configuration.md#application-settings)) that created it.
 After renaming an application, use this method (or the [`dbos rename-application`](./cli.md#dbos-rename-application) CLI command) to transfer everything owned by the old name to the new name.
 Returns the number of rows transferred, by table.
 
-Queues, schedules, versions, and in-flight workflows are transferred in a single transaction; completed workflows and then all workflow steps are transferred in batches of `batch_size` workflows.
+Queues, schedules, versions, durable object state, and in-flight workflows are transferred in a single transaction; completed workflows and then all workflow steps are transferred in batches of `batch_size` workflows.
 The operation is idempotent: if interrupted, running it again resumes where it left off.
 
 :::warning

@@ -10,10 +10,6 @@ This guide explains how to migrate a Temporal application to DBOS, with a focus 
 For a high-level comparison of DBOS and Temporal's architectures, see [Comparing DBOS and Temporal](./comparing-temporal.md).
 :::
 
-:::tip
-Also check out [DBOSify](./dbosify.md), a drop-in replacement for the Temporal Python SDK backed by Postgres.
-:::
-
 ## Workflows
 
 The core feature of both DBOS and Temporal is durably executed workflows.
@@ -381,16 +377,154 @@ Learn more in the [workflows tutorial](../rust/tutorials/workflow-tutorial.md#du
 </TabItem>
 </Tabs>
 
-### Continue-as-New
+### Continue-as-New &rarr; Durable Objects
 
-A common pattern in Temporal is to use an extremely long-running workflow as a durable object.
-Applications interact with it via signals and queries and periodically refresh its state with `continue_as_new` to avoid Temporal's workflow size limits.
+A common pattern in Temporal is the "entity workflow": an extremely long-running workflow that acts as a durable object, such as a user session or an AI agent.
+Applications interact with it via signals and queries, and it periodically calls `continue_as_new` to stay under Temporal's workflow history limits.
 
-In DBOS, there are no workflow history limits beyond the underlying database column and storage limits. However, instead of maintaining extremely long-lived workflows, which can slow down replay during recovery, we generally recommend storing long-lived objects directly in your database and interacting with them through shorter-lived workflows.
+**Temporal:**
+```python
+@workflow.defn
+class AgentWorkflow:
+    def __init__(self) -> None:
+        self.history: list[str] = []
+        self.pending: list[str] = []
 
-To coordinate those interactions, you can use DBOS durable queues, especially partitioned queues, to control concurrency and ordering. This approach provides similar guarantees while avoiding the complexity of managing  extremely long-running workflows.
+    @workflow.run
+    async def run(self, history: list[str]) -> None:
+        self.history = history
+        while workflow.info().get_current_history_length() < 10_000:
+            await workflow.wait_condition(lambda: len(self.pending) > 0)
+            text = self.pending.pop(0)
+            reply = await workflow.execute_activity(
+                call_llm, self.history + [text], start_to_close_timeout=timedelta(minutes=1)
+            )
+            self.history += [text, reply]
+        workflow.continue_as_new(self.history)
 
-If you have workflows with many steps, another useful pattern is to use an outer control workflow that orchestrates smaller sub-workflows (child workflows). This improves observability (because you can easily isolate each sub-workflow) and can speed up recovery and replay.
+    @workflow.signal
+    def on_message(self, text: str) -> None:
+        self.pending.append(text)
+
+    @workflow.query
+    def get_history(self) -> list[str]:
+        return self.history
+```
+
+In DBOS, build these entities as durable objects instead.
+A durable object is addressed by an object ID, like the workflow ID of an entity workflow, but it isn't one long-running workflow.
+Its state is a set of keys and values stored in Postgres, and each of its methods is a separate, short-lived workflow.
+Because no workflow keeps running and its history never grows, you don't need `continue_as_new`.
+Signals become method calls, sent through a per-object mailbox (a partitioned queue) so each object processes one message at a time, and queries become reads of the object's state.
+
+**DBOS:**
+
+<Tabs groupId="language" queryString="language">
+<TabItem value="python" label="Python">
+
+```python
+@DBOS.durable_object("Agent")
+class Agent(DurableObject):
+    @DBOS.workflow()
+    def on_message(self, text: str) -> str:
+        history = self.state.get("history", default=[])
+        reply = call_llm(history + [text])
+        self.state.set("history", history + [text, reply])
+        return reply
+
+DBOS.register_queue("agent_mailbox", partition_concurrency=1)
+
+# Sending a message (formerly a signal)
+agent = Agent.ref("user-42")
+with SetEnqueueOptions(queue_partition_key=agent.object_id):
+    DBOS.enqueue_workflow("agent_mailbox", agent.on_message, "hello")
+
+# Reading state (formerly a query)
+history = Agent.ref("user-42").state.get("history", default=[])
+```
+
+Learn more in the [durable objects tutorial](../python/tutorials/durable-objects.md).
+
+</TabItem>
+<TabItem value="typescript" label="TypeScript">
+
+```typescript
+@DBOS.durableObject('Agent')
+class Agent extends DurableObject {
+  @DBOS.workflow()
+  async onMessage(text: string): Promise<string> {
+    const history = (await this.state.get<string[]>('history')) ?? [];
+    const reply = await callLlm([...history, text]);
+    await this.state.set('history', [...history, text, reply]);
+    return reply;
+  }
+}
+
+await DBOS.registerQueue('agent_mailbox', { partitionConcurrency: 1 });
+
+// Sending a message (formerly a signal)
+const agent = Agent.ref('user-42');
+await DBOS.startWorkflow(agent, {
+  queueName: 'agent_mailbox',
+  enqueueOptions: { queuePartitionKey: agent.objectID },
+}).onMessage('hello');
+
+// Reading state (formerly a query)
+const history = (await Agent.ref('user-42').state.get<string[]>('history')) ?? [];
+```
+
+Learn more in the [durable objects tutorial](../typescript/tutorials/durable-objects.md).
+
+</TabItem>
+<TabItem value="go" label="Go">
+
+```go
+type Agent struct {
+    dbos.DurableObject
+}
+
+func (a *Agent) OnMessage(ctx dbos.Context, text string) (string, error) {
+    history, _, err := dbos.GetObjectState[[]string](ctx, a, "history")
+    if err != nil {
+        return "", err
+    }
+    reply, err := dbos.RunAsStep(ctx, func(context.Context) (string, error) {
+        return callLLM(append(history, text))
+    })
+    if err != nil {
+        return "", err
+    }
+    return reply, dbos.SetObjectState(ctx, a, "history", append(history, text, reply))
+}
+
+// Before launch
+dbos.RegisterDurableObject[Agent](ctx, "Agent", nil)
+dbos.RegisterObjectWorkflow(ctx, (*Agent).OnMessage)
+mailbox, err := dbos.RegisterQueue(ctx, "agent_mailbox", dbos.WithPartitionConcurrency(1))
+if err != nil {
+    return err
+}
+
+// Sending a message (formerly a signal) after launch
+agent, err := dbos.Ref[Agent](ctx, "user-42")
+if err != nil {
+    return err
+}
+_, err = dbos.RunWorkflow(ctx, agent.OnMessage, "hello",
+    dbos.WithRunObject(agent), dbos.WithQueue(mailbox),
+    dbos.WithQueuePartitionKey(agent.ObjectID()))
+if err != nil {
+    return err
+}
+
+// Reading state (formerly a query)
+history, found, err := dbos.GetObjectState[[]string](ctx, agent, "history")
+```
+
+Learn more in the [durable objects tutorial](../golang/tutorials/durable-objects.md).
+
+</TabItem>
+</Tabs>
 
 ## Activities &rarr; Steps
 
@@ -1198,7 +1332,7 @@ However, if it is necessary to store sensitive data encrypted, you can use a cus
 ## Large Payloads
 
 Temporal limits the size of workflow and activity payloads, so large data is usually stored in blob storage and passed by reference (the "claim check" pattern), often implemented with a custom codec.
-In DBOS, use external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md)) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.
+In DBOS, use external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md), [Go](../golang/tutorials/external-storage.md)) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.
 
 ## What's Different in DBOS
 
@@ -1233,7 +1367,7 @@ Temporal does not have comparable queueing or flow control abstractions, making 
 With coding agents, you can largely automate a migration from Temporal to DBOS.
 To do this, we recommend using the DBOS agent skills to give your coding agent access to the latest information on DBOS:
 
-- [AI-assisted development in Python](../python/prompting.md)
-- [AI-assisted development in TypeScript](../typescript/prompting.md)
-- [AI-assisted development in Go](../golang/prompting.md)
-- [AI-assisted development in Java](../java/prompting.md)
+- [Develop with AI in Python](../python/prompting.md)
+- [Develop with AI in TypeScript](../typescript/prompting.md)
+- [Develop with AI in Go](../golang/prompting.md)
+- [Develop with AI in Java](../java/prompting.md)

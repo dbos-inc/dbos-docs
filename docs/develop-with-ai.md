@@ -73,21 +73,21 @@ add a scheduled workflow that cleans up expired records every night.
 
 ## Language-Specific Guides
 
-Each DBOS SDK has its own AI-assisted development page with language-specific setup notes and example prompts:
+Each DBOS SDK has its own Develop with AI page with language-specific setup notes and example prompts:
 
-- [AI-Assisted Python Development](./python/prompting.md)
-- [AI-Assisted TypeScript Development](./typescript/prompting.md)
-- [AI-Assisted Go Development](./golang/prompting.md)
-- [AI-Assisted Java Development](./java/prompting.md)
-- [AI-Assisted Rust Development](./rust/prompting.md)
+- [Develop with AI in Python](./python/prompting.md)
+- [Develop with AI in TypeScript](./typescript/prompting.md)
+- [Develop with AI in Go](./golang/prompting.md)
+- [Develop with AI in Java](./java/prompting.md)
+- [Develop with AI in Rust](./rust/prompting.md)
 
 ## Debug Applications with MCP
 
-The [DBOS MCP server](./integrations/mcp.md) gives your coding agent tools to inspect and manage the workflows of applications connected to [DBOS Conductor](./conductor/overview.md).
+The [DBOS MCP server](./conductor/mcp.md) gives your coding agent tools to inspect and manage the workflows of applications connected to [DBOS Conductor](./conductor/overview.md).
 With it, your agent can list workflows, look at the steps of a failed workflow and their outputs, and cancel, resume, or fork workflows.
 This helps your agent debug issues in development and production directly from real workflow data.
 
-For setup instructions and the full list of tools, see [DBOS MCP Server](./integrations/mcp.md).
+For setup instructions and the full list of tools, see [DBOS MCP Server](./conductor/mcp.md).
 
 ## Documentation for AI Agents
 
