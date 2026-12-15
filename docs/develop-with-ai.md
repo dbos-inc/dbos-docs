@@ -83,11 +83,11 @@ Each DBOS SDK has its own Develop with AI page with language-specific setup note
 
 ## Debug Applications with MCP
 
-The [DBOS MCP server](./integrations/mcp.md) gives your coding agent tools to inspect and manage the workflows of applications connected to [DBOS Conductor](./conductor/overview.md).
+The [DBOS MCP server](./conductor/mcp.md) gives your coding agent tools to inspect and manage the workflows of applications connected to [DBOS Conductor](./conductor/overview.md).
 With it, your agent can list workflows, look at the steps of a failed workflow and their outputs, and cancel, resume, or fork workflows.
 This helps your agent debug issues in development and production directly from real workflow data.
 
-For setup instructions and the full list of tools, see [DBOS MCP Server](./integrations/mcp.md).
+For setup instructions and the full list of tools, see [DBOS MCP Server](./conductor/mcp.md).
 
 ## Documentation for AI Agents
 

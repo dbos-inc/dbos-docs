@@ -193,7 +193,7 @@ import { TbTerminal2, TbBug, TbFileText, TbRobot } from "react-icons/tb";
   />
   <IndexCardLink
     label="Debug Workflows with MCP"
-    href="/integrations/mcp"
+    href="/conductor/mcp"
     description="Let your coding agent inspect, debug, and manage your workflows"
     index="2"
     icon={<TbBug color="var(--ifm-color-primary-lightest)" size={30}/>}

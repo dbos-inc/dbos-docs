@@ -148,6 +148,7 @@ Applications using the DBOS Enterprise Extensions in production connect to Condu
 - [**Cross-apps communication**](./conductor/cross-apps-communication.md): Use a DBOS client to *securely* enqueue workflows, retrieve results, exchange messages, and manage workflows in another DBOS application through Conductor without direct access to its database.
 - [**Managed Retention Policies**](./conductor/retention.md): From the Conductor dashboard, manage how much workflow history each of your applications should retain and for how long to retain it.
 - [**Autoscaling and version management**](./conductor/autoscaling.md): Conductor computes how many executors each version of your application needs from queue utilization, so autoscalers like KEDA can size a deployment per application version, drain old versions down to zero, and drive rollouts.
+- [**MCP server for AI agents**](./conductor/mcp.md): The DBOS MCP server gives your coding agents and LLMs tools to inspect, debug, and manage your applications' workflows through Conductor.
 - [**Observability Integrations**](./conductor/metrics.md): Conductor exposes metrics about your applications' workflows, steps, and executors from a Prometheus-compatible endpoint, so you can monitor your DBOS applications in Datadog, Grafana, or any other tool that understands the OpenMetrics format.
 
 ### Architecture

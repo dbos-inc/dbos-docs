@@ -65,7 +65,7 @@ function classify(id) {
     if (id.startsWith(`${lang.dir}/`)) return lang.name;
   }
   if (id === 'index' || id === 'quickstart' || id === 'why-dbos') return 'Get Started';
-  if (id === 'develop-with-ai' || id === 'integrations/mcp') return 'Develop with AI';
+  if (id === 'develop-with-ai') return 'Develop with AI';
   if (id === 'architecture' || id.startsWith('explanations/')) return 'Architecture and Core Concepts';
   if (id.startsWith('ai/')) return 'Building Durable AI Agents';
   if (id.startsWith('production/')) return 'Deploying to Production';
@@ -98,7 +98,7 @@ function labelFor(doc) {
   if (doc.id.startsWith('conductor/reference/dbos-cloud/')) {
     return /cloud/i.test(title) ? title : `DBOS Cloud: ${title}`;
   }
-  if (doc.id.startsWith('conductor/') && !/conductor/i.test(title)) {
+  if (doc.id.startsWith('conductor/') && !/conductor|\bDBOS\b/i.test(title)) {
     return `Conductor ${title}`;
   }
   return title;
@@ -188,7 +188,7 @@ function buildLlmsTxt(version) {
     if (doc.unlisted || doc.frontMatter?.draft) continue;
     bySection.get(classify(id)).push(doc);
   }
-  // List the central AI page first in its section, then the SDK pages and MCP.
+  // List the central AI page first in its section, then the SDK pages.
   const ai = bySection.get('Develop with AI');
   ai.sort((a, b) => (b.id === 'develop-with-ai') - (a.id === 'develop-with-ai'));
 

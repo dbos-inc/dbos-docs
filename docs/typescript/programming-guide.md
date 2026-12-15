@@ -8,7 +8,7 @@ pagination_prev: quickstart
 This guide shows you how to use DBOS to build TypeScript apps that are **resilient to any failure**.
 
 :::tip
-Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../integrations/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
+Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../conductor/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 :::
 
 ## 1. Setting Up Your App

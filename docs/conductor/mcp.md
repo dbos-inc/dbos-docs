@@ -7,7 +7,7 @@ toc_max_heading_level: 3
 
 You can use the [DBOS Model Context Protocol (MCP) server](https://github.com/dbos-inc/dbos-mcp) to augment your LLM or agent with tools that can analyze and manage your DBOS workflows.
 This enables your LLM or agent to retrieve information on your applications' workflows and steps, for example to help you debug issues in development or production.
-To use the server, your application should be connected to [Conductor](../conductor/overview.md).
+To use the server, your application should be connected to [Conductor](./overview.md).
 
 You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
 For an overview of developing DBOS applications with AI coding agents, see [Develop with AI](../develop-with-ai.md).
@@ -68,7 +68,7 @@ The DBOS MCP server provides the following tools:
 - `trigger_schedule` - Manually trigger a schedule to run its workflow immediately
 
 #### Self-Hosted Conductor
-- `create_license_key` - Create a limited-time trial license key for a [self-hosted Conductor](../conductor/self-hosting/hosting-conductor.md), which you pass to Conductor as `DBOS_CONDUCTOR_LICENSE_KEY`. It needs only a login to your DBOS account, not a connected application.
+- `create_license_key` - Create a limited-time trial license key for a [self-hosted Conductor](./self-hosting/hosting-conductor.md), which you pass to Conductor as `DBOS_CONDUCTOR_LICENSE_KEY`. It needs only a login to your DBOS account, not a connected application.
 
 #### Authentication
 - `login` - Start login flow (returns URL to login page)
