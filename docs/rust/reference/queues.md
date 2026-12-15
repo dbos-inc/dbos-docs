@@ -33,7 +33,7 @@ Each queue belongs to the application that registers it, and only that applicati
 - **name**: The queue's name.
 - **options**: Its [`QueueOptions`](#queueoptions).
 - **on_conflict**: What to do if the queue exists. [`QueueConflict`](https://docs.rs/dbos/latest/dbos/enum.QueueConflict.html):
-  - `UpdateIfLatestVersion`: overwrite the stored options only if this process runs the application's latest version, so an old version still running during a rolling deploy doesn't revert the new one's settings. The usual choice at startup. A `Client` can't use it.
+  - `UpdateIfLatestVersion`: overwrite the stored options only if this process runs the application's latest version, so an old version still running during a rolling deploy doesn't revert the new one's settings. `dbos.launch()` registers new application versions. The usual choice at startup. A `Client` can't use it.
   - `AlwaysUpdate`: always overwrite them.
   - `NeverUpdate`: keep what is stored.
 

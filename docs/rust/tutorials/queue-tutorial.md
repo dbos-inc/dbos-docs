@@ -220,6 +220,9 @@ async fn reconfigure(dbos: &DBOS) -> dbos::Result<()> {
 :::warning
 If your application calls `register_queue` on startup with `AlwaysUpdate`, or with `UpdateIfLatestVersion` from the latest version, the next process to start overwrites settings you applied at runtime.
 Either update the `register_queue` call to match the new configuration, or register with `NeverUpdate` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `dbos.launch()`.
+From then on, older versions that call `register_queue` with [`UpdateIfLatestVersion`](../reference/queues.md#register_queue) leave existing queues unchanged.
 :::
 
 ## Deduplication

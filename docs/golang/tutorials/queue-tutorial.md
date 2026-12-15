@@ -14,7 +14,7 @@ queue, err := dbos.RegisterQueue(dbosContext, "example_queue")
 ```
 
 `RegisterQueue` persists the queue's configuration to the system database.
-It can be called at any time, including after [`Launch`](../reference/dbos-context.md#launch), and the queue's configuration can be [changed at runtime](#reconfiguring-queues).
+It can be called at any time and the queue's configuration can be [changed at runtime](#reconfiguring-queues).
 If multiple applications [share a system database](../../explanations/sharing-a-system-database.md), each queue is owned by the application that registers it, and only that application dequeues workflows from it.
 
 `RegisterQueue` returns a `Queue` handle. You can then enqueue any workflow by passing the handle to [`WithQueue`](../reference/workflows-steps#withqueue) when calling `RunWorkflow`.
@@ -37,7 +37,7 @@ func example(dbosContext dbos.Context, queue dbos.Queue) error {
     if err != nil {
         return err
     }
-    
+
     // Get the result
     result, err := handle.GetResult()
     if err != nil {
@@ -313,6 +313,8 @@ err = queue.SetGlobalConcurrency(dbosContext, &concurrency)
 :::warning
 If your application calls [`RegisterQueue`](../reference/queues.md#registerqueue) on startup, the next process to start can overwrite settings you applied at runtime via `Set*` methods.
 Either update the `RegisterQueue` call to match the new configuration, or pass `WithQueueOnConflict(dbos.QueueConflictNeverUpdate)` to preserve the runtime changes.
+
+Further, when you deploy a new application version, the previous version remains the latest until the first process of the new version calls `Launch`. If that process calls `RegisterQueue` before `Launch`, the [default conflict policy](../reference/queues.md#withqueueonconflict) leaves an existing queue unchanged.
 :::
 
 ### Deduplication

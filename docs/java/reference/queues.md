@@ -178,7 +178,7 @@ Controls how `dbos.registerQueue` behaves when a queue with the same name alread
 
 - **`ALWAYS_UPDATE`** — overwrite the existing configuration unconditionally. Default for [`DBOSClient.registerQueue`](./client.md#registerqueue).
 - **`NEVER_UPDATE`** — leave the existing configuration unchanged; no-op if the queue already exists.
-- **`UPDATE_IF_LATEST_VERSION`** — overwrite the existing configuration only if the current application version is the latest registered version. Default for `dbos.registerQueue`. Not available on `DBOSClient`.
+- **`UPDATE_IF_LATEST_VERSION`** — overwrite the existing configuration only if the current application version is the latest registered version. `dbos.launch()` registers new application versions. Default for `dbos.registerQueue`. Not available on `DBOSClient`.
 
 ## Field\<T\>
 
