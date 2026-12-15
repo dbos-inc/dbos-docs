@@ -1021,8 +1021,8 @@ Next:
 <LargeTabItem value="rust" label="Rust">
 
 :::caution Pre-production release
-DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-Its API may still change in breaking ways between releases.
+DBOS Transact for Rust 0.7 is a pre-production release, and isn't yet supported for production use.
+It is expected to be the final release before 1.0, and we don't expect to make further breaking changes before then.
 :::
 
 #### 1. Download an Application
@@ -1093,6 +1093,8 @@ Next:
 
 - Check out the [**DBOS programming guide**](./rust/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./rust/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 </article>
 
 </section>

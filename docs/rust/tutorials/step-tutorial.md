@@ -31,6 +31,9 @@ Name each step for what it does, and don't change a step's name while executions
 The closure is `FnMut`, not `FnOnce`, because DBOS calls it again for each [retry](#configurable-retries).
 Capture arguments by reference, or clone them inside the closure, so it can run more than once.
 
+A step's result is recorded in your database, so don't return large objects such as files or datasets from a step.
+Keep them in [external storage](./external-storage.md) and return a reference instead.
+
 You should make a function a step if you're using it in a DBOS workflow and it performs a [**nondeterministic**](./workflow-tutorial.md#determinism) operation.
 A nondeterministic operation is one that may return different outputs given the same inputs.
 Common nondeterministic operations include:
@@ -43,7 +46,7 @@ Common nondeterministic operations include:
 A step's body is ordinary async Rust: it can spawn tasks, race futures, and use timeouts, because only its result is recorded.
 The [determinism rules](./workflow-tutorial.md#concurrency-in-workflows) apply to the workflow body around it.
 
-You **cannot** start or enqueue workflows from within a step, and you cannot call `recv`, `set_event`, `patch`, or a debouncer's `debounce` there: each returns `Error::InsideStep`.
+You **cannot** start or enqueue workflows from within a step, and you cannot call `recv`, `set_event`, `patch`, a [suspending wait](./workflow-tutorial.md#suspending-workflows), or a debouncer's `debounce` there: each returns `Error::InsideStep`.
 These operations should be performed from workflow functions.
 You can call one step from another step, but the called step runs as a plain function call, as part of the calling step's execution, rather than as a separate step.
 Calls like `send`, `get_event`, `write_stream` and [`list_workflows`](./workflow-management.md#listing-workflows) also work inside a step, recorded as part of that step.
@@ -105,7 +108,7 @@ async fn fetch_workflow(url: String) -> dbos::Result<String, FetchError> {
 
 If a step exhausts all retry attempts, it returns `Error::MaxStepRetriesExceeded`, carrying every attempt's error, to the calling workflow.
 
-Cancellations, shutdowns and database failures are never retried, and never reach `should_retry`.
+Cancellations, shutdowns and temporary failures of the system database are never retried, and never reach `should_retry`.
 
 ## Step Timeouts
 

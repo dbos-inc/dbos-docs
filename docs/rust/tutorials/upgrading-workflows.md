@@ -17,23 +17,39 @@ In patching, the result of a call to [`dbos::patch`](https://docs.rs/dbos/latest
 Therefore, if `patch` returns `true`, the workflow should follow the new code path, otherwise it must follow the prior code path.
 
 When using patching, processes running your new code must be able to recover workflows started on your old code.
-To do this, **pin the application version**: set a fixed application version in your configuration, so every deployment of your code shares the same version:
+There are two ways to do this:
 
-```rust
-fn config() -> dbos::Config {
-    let mut config = dbos::Config::from_env("my-app");
-    // Every deployment shares this version, so new code recovers old workflows.
-    config.app_version = Some("1.0.0".to_owned());
-    config
-}
-```
+1. **Pin the application version.** Set a fixed application version in your configuration, so every deployment of your code shares the same version:
+
+   ```rust
+   fn config() -> dbos::Config {
+       let mut config = dbos::Config::from_env("my-app");
+       // Every deployment shares this version, so new code recovers old workflows.
+       config.app_version = Some("1.0.0".to_owned());
+       config
+   }
+   ```
+
+2. **Enable auto-upgrade.** Give each deployment its own application version, and let DBOS automatically move workflows from older versions to the latest version:
+
+   ```rust
+   let config = dbos::Config {
+       enterprise: Some(dbos_enterprise::enterprise()),
+       conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+       app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+       auto_upgrade: true,
+       ..dbos::Config::from_env("my-app")
+   };
+   ```
+
+   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
 
 :::warning
 Patching protects old workflows from new code, not new workflows from old code.
 Under a pinned version, a process still running the old code can dequeue or recover a workflow the new code started.
-Where the new code recorded a patch marker, the old code expects one of its own steps, so the workflow fails with `UnexpectedStep` there: it stays `PENDING`, and recovery retries it until it is parked.
+Where the new code recorded a patch marker, the old code expects one of its own steps, so the workflow fails with `UnexpectedStep` there and ends with status `ERROR`.
 So don't let processes running old code pick up new workflows: stop them all before starting processes running the new code, rather than rolling the new code out alongside them.
-If old and new code have to run side by side, use [versioning](#versioning) instead.
+If old and new code have to run side by side, use [auto-upgrade](#auto-upgrading-workflows) or [versioning](#versioning) instead.
 :::
 
 For example, let's say our original workflow is:
@@ -109,7 +125,8 @@ async fn workflow(_: ()) -> dbos::Result<String> {
 }
 ```
 
-If any mistakes happen during the process (a breaking change is not patched, or a patch is deprecated or removed prematurely), recovery refuses to replay the workflow past the step where the problem occurred. The workflow isn't marked `ERROR`: it stays `PENDING`, recovery keeps retrying it, and after 100 attempts it is parked as `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, so fix the code and [resume](./workflow-management.md#resuming-workflows) it.
+If any mistakes happen during the process (a breaking change is not patched, or a patch is deprecated or removed prematurely), the workflow fails with `dbos::sysdb::Error::UnexpectedStep` at the step where the problem occurred, and ends with status `ERROR`.
+Fix the code, then [rewind](./workflow-management.md#rewinding-workflows) or [fork](./workflow-management.md#forking-workflows) the workflow from that step.
 
 ### How Patching Works
 
@@ -123,6 +140,48 @@ However, if a workflow contains the patch marker in its history, it continues pa
 Once all workflows with patch markers are complete, the patch may be safely removed.
 
 `patch` and `deprecate_patch` take a step position like any other durable call, so call them only from the workflow body, never from inside a step.
+
+### Auto-Upgrading Workflows
+
+:::info
+Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
+:::
+
+With auto-upgrade, each deployment of your code has its own [application version](#versioning), and DBOS automatically moves workflows left on older versions to the latest version, where your patched code completes them.
+This way, processes running old code never pick up workflows started on new code, which their code can't handle.
+Meanwhile, workflows started on old code are upgraded to new code, so you don't have to keep old processes running until those workflows complete.
+**Only enable auto-upgrade for a workflow if every breaking change you make to it is [patched](#patching).**
+
+To enable auto-upgrade for all workflows in your application, add the [`dbos-enterprise`](../../enterprise-extensions.md#installation) crate and set [`auto_upgrade`](../reference/configuration.md#dbos-enterprise-extensions-settings) in your configuration:
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    auto_upgrade: true,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
+You can also enable or disable auto-upgrade for individual workflows with the `auto_upgrade` field of [`WorkflowOptions`](../reference/workflows-steps.md#register_workflow_with).
+A workflow registered with `Some(true)` is auto-upgraded even if `auto_upgrade` isn't set in your configuration, and a workflow registered with `Some(false)` is never auto-upgraded:
+
+```rust
+let options = WorkflowOptions {
+    auto_upgrade: Some(false),
+    ..WorkflowOptions::default()
+};
+let unpatched = dbos.register_workflow_with("workflow_without_patches", options, workflow)?;
+```
+
+Auto-upgrade runs in the background on processes running the latest application version.
+When auto-upgrade runs:
+
+- **`ENQUEUED`, `DELAYED`, and `SUSPENDED` workflows** are upgraded immediately, so they are dequeued by processes running the latest version.
+- **`PENDING` workflows** are re-enqueued on the latest version, which then recovers them from their last completed step, just as it would recover a workflow interrupted by a crash.
+If a process running old code is still executing such a workflow, DBOS [detects the concurrent execution](../../explanations/concurrent-executions.md) and ensures only one outcome is recorded.
+To give processes running old code time to complete their `PENDING` workflows first, set `auto_upgrade_grace_period`: DBOS then only upgrades `PENDING` workflows once the latest version has been the latest for that long.
 
 ## Versioning
 

@@ -38,12 +38,15 @@ pub async fn launch(&self) -> dbos::Result<()>;
 
 Start the instance:
 
-1. Resolve the application's identity: its name, its version (from `Config::app_version` or `DBOS__APPVERSION`; launch fails if neither gives one), and its executor ID.
+1. Check the configuration, and resolve the application's identity: its name, its version (from `Config::app_version` or `DBOS__APPVERSION`; launch fails if neither gives one), and its executor ID. If a [DBOS Enterprise Extensions](./configuration.md#dbos-enterprise-extensions-settings) feature is on, check that your key is entitled to it.
 2. Connect to the system database, creating the database if it doesn't exist.
 3. Create and migrate the DBOS tables, unless `Config::migrate` is off.
 4. Register the application version.
-5. Recover the workflows left `PENDING` under this executor's ID and this application version, by a previous run.
-6. Start the background tasks: queue polling, the scheduler, and the workflow-timeout sweep.
+5. Recover the workflows left `PENDING` under this executor's ID and this application version, by a previous run. With a `conductor_key`, Conductor recovers them instead.
+6. Start the background tasks: queue polling, the scheduler, the periodic jobs that time out workflows, release delayed ones and wake suspended ones, and the connection to Conductor, if there is one.
+
+The periodic jobs run in one process at a time for each application version, whichever holds a lock in the database, so every process keeps a connection for it.
+A `max_connections` too small for the background tasks is refused with `Error::Config` before connecting; see [`max_connections`](./configuration.md#config).
 
 Launching an instance that is already launched logs a warning and does nothing.
 DBOS logs `DBOS launched` through `tracing`.
@@ -75,6 +78,43 @@ The timeout trades shutdown time for work redone, never for work lost.
 dbos.shutdown_with(dbos::ShutdownOptions {
     workflow_completion_timeout: Duration::from_secs(30),
 }).await;
+```
+
+### recover_workflows
+
+```rust
+pub async fn recover_workflows(&self, executor_ids: &[&str]) -> dbos::Result<Vec<String>>;
+```
+
+Re-enqueue the `PENDING` workflows of executors that have stopped, and return their IDs.
+Workflows of every application version are re-enqueued, and each is dequeued by an executor running its own version.
+Call it only for executors that are no longer running: a workflow taken from a live executor starts again elsewhere.
+You don't need it if your application is connected to [Conductor](../../conductor/distributed-recovery.md), which recovers workflows automatically.
+Refused inside a workflow with `Error::InsideWorkflow`.
+
+### set_alert_handler
+
+```rust
+pub fn set_alert_handler<F, Fut>(&self, handler: F) -> dbos::Result<()>
+where
+    F: Fn(Alert) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<(), Box<dyn std::error::Error + Send + Sync>>> + Send + 'static;
+```
+
+Register the function that receives [Conductor alerts](../../conductor/alerting.md).
+Call it before `launch`, at most once: after launch it returns `Error::AlreadyLaunched`, and a second handler is refused with `Error::Config`.
+With no handler, alerts are logged.
+
+An [`Alert`](https://docs.rs/dbos/latest/dbos/struct.Alert.html) has `name` (the type of the alert rule), `message` and `metadata`, a map of strings.
+The handler is called for one alert at a time, so keep it short.
+If it returns an error or panics, Conductor delivers the alert to another executor.
+Don't capture the `DBOS` instance in it; to start a workflow from a handler, capture the workflow's `WorkflowRef`.
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    tracing::warn!("Alert received: {} - {}", alert.name, alert.message);
+    Ok(())
+})?;
 ```
 
 ### is_launched

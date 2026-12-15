@@ -63,8 +63,8 @@ Unlike forking, rewinding modifies the original workflow instead of creating a c
 Rewinding can't be undone, and steps that re-execute repeat their side effects.
 
 You can only rewind a workflow that has completed (`SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); cancel a running workflow before rewinding it.
-Rewinding requires DBOS Transact Python 3.1.0, TypeScript 5.1.0, or Go 1.5.0 or later.
-For more on rewinding, see Workflow Management for [Python](../python/tutorials/workflow-management.md#rewinding-workflows), [TypeScript](../typescript/tutorials/workflow-management.md#rewinding-workflows), or [Go](../golang/tutorials/workflow-management.md#rewinding-workflows).
+Rewinding requires DBOS Transact Python 3.1.0, TypeScript 5.1.0, Go 1.5.0, or Rust 0.7 or later.
+For more on rewinding, see Workflow Management for [Python](../python/tutorials/workflow-management.md#rewinding-workflows), [TypeScript](../typescript/tutorials/workflow-management.md#rewinding-workflows), [Go](../golang/tutorials/workflow-management.md#rewinding-workflows), or [Rust](../rust/tutorials/workflow-management.md#rewinding-workflows).
 
 ## Exporting Workflows
 

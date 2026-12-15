@@ -5,8 +5,8 @@ pagination_prev: quickstart
 ---
 
 :::caution Pre-production release
-DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-Its API may still change in breaking ways between releases.
+DBOS Transact for Rust 0.7 is a pre-production release, and isn't yet supported for production use.
+It is expected to be the final release before 1.0, and we don't expect to make further breaking changes before then.
 :::
 
 This guide shows you how to use DBOS to build Rust apps that are **resilient to any failure**.
