@@ -121,16 +121,17 @@ const sidebars = {
               type: 'doc',
               id: 'integrations/vercel-ai',
             },
-            {
-              type: 'doc',
-              id: 'integrations/mcp',
-            },
           ],
         },
         {
           type: 'category',
           label: 'Examples',
           items: [
+            {
+              type: 'link',
+              label: 'Durable Scouts',
+              href: '/python/examples/scouts',
+            },
             {
               type: 'link',
               label: 'Deep Research Agent',

@@ -148,12 +148,16 @@ Each returned [`WorkflowStatus`](../reference/methods.md#workflow-status) includ
 
 [Scheduled workflows](./scheduled-workflows.md) run under the shard key of their schedule, which you set with the `ShardKey` field of [`ScheduleSpec`](../reference/methods.md#schedulespec).
 
+For [external storage](./external-storage.md), pass `dbos.WithExternalObjectShardKey(key)` when storing an object for a workflow on another shard or from a standalone client. Use the owning workflow's shard key.
+
 ## Limitations
 
 The following features are not supported on a sharded system database:
 
 - [Queue deduplication](./queue-tutorial.md#deduplication) and [debouncing](./workflow-tutorial.md#debouncing).
 - [Auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows).
+- [Durable objects](./durable-objects.md) and [Kafka consumers](./kafka-integration.md).
+- [Suspending while waiting for another workflow](./workflow-tutorial.md#suspending-while-waiting-for-another-workflow).
 - The `WorkflowIDReusePolicyReject` [workflow ID reuse policy](../reference/workflows-steps.md#withworkflowidreusepolicy), for workflows started from inside another workflow.
 - [Renaming an application](../reference/methods.md#renameapplication) and resetting the system database with `dbos reset`.
 - SQLite and CockroachDB: a sharded system database must be Postgres.

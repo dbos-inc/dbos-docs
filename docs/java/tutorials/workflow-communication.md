@@ -8,6 +8,7 @@ You can:
 
 - [Send messages to workflows](#workflow-messaging-and-notifications)
 - [Publish events from workflows for clients to read](#workflow-events)
+- [Stream values from workflows to clients](#workflow-streaming)
 
 
 ## Workflow Messaging and Notifications
@@ -144,6 +145,15 @@ If the event does not yet exist, this call waits for it to be published, returni
 
 You can also call [`getEvent`](../reference/client.md#getevent) from outside of your DBOS application with [DBOS Client](../reference/client.md).
 
+#### getAllEvents
+
+```java
+Map<String, Object> getAllEvents(String workflowId)
+```
+
+You can call [`dbos.getAllEvents`](../reference/methods.md#getallevents) to retrieve the latest values of all events published by a workflow, as a map from event key to value.
+Unlike `getEvent`, it doesn't wait: it returns whatever events the workflow has published so far.
+
 #### Events Example
 
 Events are especially useful for writing interactive workflows that communicate information to their caller.
@@ -197,3 +207,62 @@ app.post("/checkout/{idempotency_key}", ctx -> {
 
 All events are persisted to the database, so the latest version of an event is always retrievable.
 Additionally, if `getEvent` is called in a workflow, the retrieved value is persisted in the database so workflow recovery can use that value, even if the event is later updated.
+
+## Workflow Streaming
+
+Workflows can stream data in real time to clients.
+This is useful for streaming results from a long-running workflow or LLM call or for monitoring or progress reporting.
+
+<img src={require('@site/static/img/workflow-communication/workflow-streams.png').default} alt="DBOS Steps" width="750" className="custom-img"/>
+
+#### Writing to Streams
+
+```java
+void writeStream(String key, Object value)
+```
+
+You can write values to a stream from a workflow or its steps using [`dbos.writeStream`](../reference/methods.md#writestream).
+A workflow may have any number of streams, each identified by a unique key.
+
+When you are done writing to a stream, you should close it with [`dbos.closeStream`](../reference/methods.md#closestream), which must be called from a workflow, not a step.
+Otherwise, readers stop when the workflow terminates.
+
+```java
+void closeStream(String key)
+```
+
+DBOS streams are immutable and append-only.
+Writes to a stream from a workflow happen exactly-once.
+Writes to a stream from a step happen at-least-once; if a step fails and is retried, it may write to the stream multiple times.
+Readers will see all values written to the stream from all tries of the step in the order in which they were written.
+
+**Example syntax:**
+
+```java
+@Workflow
+public void producerWorkflow() {
+    dbos.writeStream(EXAMPLE_KEY, "value1");
+    dbos.writeStream(EXAMPLE_KEY, "value2");
+    dbos.closeStream(EXAMPLE_KEY); // Signal completion
+}
+```
+
+#### Reading from Streams
+
+```java
+Iterator<Object> readStream(String workflowId, String key)
+```
+
+You can read values from a stream using [`dbos.readStream`](../reference/methods.md#readstream).
+It returns a blocking iterator that yields each value in the stream identified by a workflow ID and key, in order, until the stream is closed or the workflow terminates.
+
+You can also read from a stream from outside a DBOS application with a [DBOS Client](../reference/client.md#readstream).
+
+**Example syntax:**
+
+```java
+Iterator<Object> values = dbos.readStream(workflowId, EXAMPLE_KEY);
+while (values.hasNext()) {
+    System.out.println("Received: " + values.next());
+}
+```

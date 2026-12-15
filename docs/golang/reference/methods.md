@@ -4,7 +4,7 @@ title: DBOS Methods & Variables
 toc_max_heading_level: 3
 ---
 
-This page documents the package-level functions for interacting with workflows: communication, streams, management, schedules, and application versions.
+Use these package-level functions to enqueue and manage workflows, exchange messages, work with streams and external storage, and manage schedules and application versions.
 
 The first parameter of each function tells you who can call it — see [Who can do what](./dbos-context.md#who-can-do-what):
 - A function taking a **`Client`** accepts a [standalone client](./dbos-context.md#newclient) or any [`Context`](./dbos-context.md#context) (launched or not).
@@ -20,7 +20,7 @@ func Enqueue[R any, P any](
     queueName string,
     workflowName string,
     input P,
-    opts ...EnqueueOption
+    opts ...EnqueueOption,
 ) (WorkflowHandle[R], error)
 ```
 
@@ -179,8 +179,17 @@ func WithEnqueueConfigName(configName string) EnqueueOption
 ```
 
 The config/instance name for the target workflow.
-Required when enqueueing to a workflow registered on a configured instance: a Go workflow registered with [`WithInstance`](./workflows-steps.md#withinstance), or a Python, TypeScript, or Java class instance workflow (e.g., Python's [`DBOSConfiguredInstance`](../../python/tutorials/classes.md), TypeScript's [`ConfiguredInstance`](../../typescript/tutorials/instantiated-objects.md)).
+Required when enqueueing to a workflow registered on a configured instance: a Go workflow registered with [`WithInstance`](./workflows-steps.md#withinstance), or a Python, TypeScript, or Java class instance workflow (e.g., Python's [`DBOSConfiguredInstance`](../../python/tutorials/workflow-tutorial.md#workflows-in-classes), TypeScript's [`ConfiguredInstance`](../../typescript/tutorials/workflow-tutorial.md#workflows-in-classes)).
 The value must match the instance name used by the target application.
+
+#### WithEnqueueObject
+
+```go
+func WithEnqueueObject(objectName, objectID string) EnqueueOption
+```
+
+Enqueue a [durable object's workflow method](../tutorials/durable-objects.md#finding-an-objects-workflows) by its registered workflow name.
+Supply both the object name and ID. This option is incompatible with `WithEnqueueClassName` and `WithEnqueueConfigName`.
 
 #### WithEnqueueDelay
 
@@ -501,6 +510,69 @@ if err != nil {
 }
 ```
 
+## External Storage
+
+[External storage](../tutorials/external-storage.md) requires the [DBOS Enterprise Extensions](./configuration.md#dbos-transact-enterprise) and `ExternalStores` on your `Config` or `ClientConfig`.
+A client must connect directly to the system database.
+
+### StoreExternalObject
+
+```go
+func StoreExternalObject[P any](ctx Client, value P, opts ...StoreExternalObjectOption) (ExternalObjectRef, error)
+```
+
+Upload a value and return a small reference. In a workflow body the upload is a durable step. Inside a step it is part of that step.
+DBOS stores `[]byte` as raw bytes. Other values use the calling workflow's serialization format or the configured serializer.
+
+| Option | Description |
+| --- | --- |
+| `WithExternalObjectOwner(workflowID)` | Set the owning workflow. Defaults to the current workflow and is required outside a workflow or on a standalone client. |
+| `WithExternalObjectShardKey(key)` | Specify the owner's shard key on a [sharded system database](../tutorials/sharding.md). |
+| `WithExternalObjectKey(key)` | Overwrite the object under this key in the owner's namespace. Defaults to a random key. |
+| `WithExternalStoreID(id)` | Choose a store. Required if more than one store is configured. |
+| `WithStoreCache(false)` | Skip caching the uploaded bytes for the calling workflow. |
+| `WithPortableExternalObject()` | Serialize the value using [portable JSON](../../explanations/portable-workflows.md). |
+
+### LoadExternalObject
+
+```go
+func LoadExternalObject[R any](ctx Client, ref ExternalObjectRef, opts ...LoadExternalObjectOption) (R, error)
+```
+
+Load and verify an object, then decode it as `R`. Call this inside a step or outside workflows.
+Pass `WithLoadCache(false)` to avoid caching newly downloaded bytes.
+See [Caching](../tutorials/external-storage.md#caching) and [Error codes](./workflows-steps.md#error-codes).
+
+### ExternalObjectRef
+
+```go
+type ExternalObjectRef struct {
+    Version       int    `json:"version"`
+    Store         string `json:"store"`
+    Key           string `json:"key"`
+    Size          int64  `json:"size"`
+    SHA256        string `json:"sha256"`
+    Serialization string `json:"serialization"`
+    Encoding      string `json:"encoding"`
+}
+```
+
+Pass the reference unchanged to `LoadExternalObject`. It identifies the store and key and records the size in bytes, SHA-256 digest, and format needed to verify and decode the object.
+
+### ExternalStore
+
+```go
+type ExternalStore interface {
+    StoreID() string
+    Put(ctx context.Context, key string, data []byte) error
+    Get(ctx context.Context, key string) ([]byte, error)
+    Delete(ctx context.Context, keys []string) error
+}
+```
+
+To use a custom store, implement this interface and add the store to `ExternalStores`.
+Keep `StoreID` stable, retry transient failures within each method, return `dbos.ErrExternalObjectMissing` for a missing key in `Get`, and ignore missing keys in `Delete`.
+
 ## Streams
 
 Workflows can stream data to clients in real time.
@@ -740,6 +812,22 @@ func WithFilterName(names ...string) ListWorkflowsOption
 ```
 
 Filter workflows by the specified workflow function name.
+
+#### WithFilterObjectName
+
+```go
+func WithFilterObjectName(objectName ...string) ListWorkflowsOption
+```
+
+List workflows run on any of the specified [durable object](../tutorials/durable-objects.md) types.
+
+#### WithFilterObjectID
+
+```go
+func WithFilterObjectID(objectID ...string) ListWorkflowsOption
+```
+
+List workflows run on any of the specified object IDs. Combine with [`WithFilterObjectName`](#withfilterobjectname) to limit the results to one type.
 
 #### WithFilterOffset
 
@@ -1008,6 +1096,7 @@ type GetWorkflowAggregatesInput struct {
     GroupByExecutorID         bool
     GroupByApplicationVersion bool
     GroupByApplicationName    bool
+    GroupByObjectName         bool
 
     // Select* flags choose which aggregates to compute. At least one must be true.
     SelectCount             bool
@@ -1036,14 +1125,18 @@ type GetWorkflowAggregatesInput struct {
     ForkedFrom         []string
     ParentWorkflowID   []string
     ApplicationName    []string
+    ObjectName         []string
+    ObjectID           []string
     WasForkedFrom      *bool
+    IsFork             *bool
     HasParent          *bool
     Attributes         map[string]any
 }
 ```
 
 The result is one [`WorkflowAggregateRow`](#workflowaggregaterow) per non-empty group.
-The `Group` map contains an entry per enabled grouping column (`"status"`, `"name"`, `"queue_name"`, `"executor_id"`, `"application_version"`, `"application_name"`, `"time_bucket"`).
+The `Group` map contains an entry per enabled grouping column (`"status"`, `"name"`, `"queue_name"`, `"executor_id"`, `"application_version"`, `"application_name"`, `"object_name"`, `"time_bucket"`).
+Use `ObjectName` and `ObjectID` to filter by [durable object](../tutorials/durable-objects.md) type and instance. `GroupByObjectName` groups by type.
 Like [`ListWorkflows`](#listworkflows), when the `ApplicationName` filter is unset, only workflows owned by the calling context's application (plus workflows owned by no application) are aggregated.
 `Count`, `MinCreatedAt`, `MaxQueueWaitMs`, and `MaxTotalLatencyMs` are populated only for the corresponding enabled `Select*` flag.
 
@@ -1196,13 +1289,29 @@ Accepts the same options as [`CancelWorkflow`](#cancelworkflow) (e.g., [`WithCan
 - **workflowIDs**: The IDs of the workflows to cancel.
 - **opts**: Optional configuration.
 
+### RecoverWorkflows
+
+```go
+func RecoverWorkflows[R any](ctx Context, executorIDs []string) ([]WorkflowHandle[R], error)
+```
+
+Re-enqueue the specified executors' `PENDING` workflows across all application versions and return handles to the workflows recovered.
+Use this when you know an executor has stopped and need to [recover its workflows](../tutorials/workflow-management.md#recovering-workflows).
+Call it on a launched `Context` outside workflows and steps.
+
+```go
+handles, err := dbos.RecoverWorkflows[any](ctx, []string{"worker-1", "worker-2"})
+```
+
 ### ResumeWorkflow
 
 ```go
 func ResumeWorkflow[R any](ctx Client, workflowID string, opts ...ResumeWorkflowOption) (WorkflowHandle[R], error)
 ```
 
-Resume a workflow. This immediately starts it from its last completed step. You can use this to resume workflows that are cancelled or have exceeded their maximum recovery attempts. You can also use this to start an enqueued workflow immediately, bypassing its queue.
+Resume a workflow from its last completed step, for example after cancellation or exceeding its maximum recovery attempts.
+DBOS re-enqueues the workflow on its original queue with its original partition key. If it had no queue, DBOS uses the internal queue.
+Resuming a workflow with status `SUCCESS` or `ERROR` has no effect.
 
 **Parameters:**
 - **ctx**: The DBOS client or context.
@@ -1215,7 +1324,15 @@ Resume a workflow. This immediately starts it from its last completed step. You 
 func WithResumeQueue(queueName string) ResumeWorkflowOption
 ```
 
-Re-enqueue the resumed workflow on the specified queue instead of starting it immediately.
+Override the original queue. To bypass it, pass `dbos.WithResumeQueue("_dbos_internal_queue")`.
+
+#### WithResumeQueuePartitionKey
+
+```go
+func WithResumeQueuePartitionKey(partitionKey string) ResumeWorkflowOption
+```
+
+Override the original partition key. You can set this independently of [`WithResumeQueue`](#withresumequeue).
 
 ### ResumeWorkflows
 
@@ -1224,11 +1341,11 @@ func ResumeWorkflows[R any](ctx Client, workflowIDs []string, opts ...ResumeWork
 ```
 
 Resume multiple workflows in a single database round-trip.
-Each workflow that exists and is not in a terminal state is re-enqueued; completed or missing workflows are skipped.
+DBOS skips missing workflows and workflows with status `SUCCESS` or `ERROR`. It re-enqueues the rest, including cancelled workflows.
 Unlike [`ResumeWorkflow`](#resumeworkflow), this function does not return an error when some IDs are missing.
 On a [sharded system database](../tutorials/sharding.md), one call only acts on workflows under a single shard key.
 
-Accepts the same options as [`ResumeWorkflow`](#resumeworkflow) (e.g., [`WithResumeQueue`](#withresumequeue)).
+Each workflow keeps its own queue and partition key unless you override them with [`WithResumeQueue`](#withresumequeue) or [`WithResumeQueuePartitionKey`](#withresumequeuepartitionkey).
 
 **Parameters:**
 - **ctx**: The DBOS client or context.
@@ -1337,8 +1454,8 @@ type ForkWorkflowInput struct {
     ForkedWorkflowID    string            // Optional: Custom workflow ID for the forked workflow (auto-generated if empty)
     StartStep           uint              // Optional: Step to start the forked workflow from (default: 0)
     ApplicationVersion  string            // Optional: Application version for the forked workflow (inherits from original if empty)
-    QueueName           string            // Optional: Queue to enqueue the forked workflow on (defaults to starting immediately)
-    QueuePartitionKey   string            // Optional: Partition key when enqueueing onto a partitioned queue (requires QueueName)
+    QueueName           string            // Optional: Override the original queue
+    QueuePartitionKey   string            // Optional: Override the original partition key
     Timeout             time.Duration     // Optional: Maximum execution time for the forked workflow (default: no timeout)
     ReplacementChildren map[string]string // Optional: Maps original child workflow IDs to replacement child workflow IDs
 }
@@ -1346,8 +1463,8 @@ type ForkWorkflowInput struct {
 
 On a [sharded system database](../tutorials/sharding.md), the forked workflow lives under its original's shard key.
 
-If `QueueName` is set, the forked workflow is enqueued on the specified queue instead of starting immediately.
-Set `QueuePartitionKey` together with `QueueName` to enqueue the forked workflow onto a specific partition of a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues).
+The fork inherits the original workflow's queue, partition key, and priority. If the original had no queue, DBOS uses the internal queue.
+You can override `QueueName` and `QueuePartitionKey` independently.
 
 If `Timeout` is set, the forked workflow is cancelled if it runs longer than that duration; the clock starts when the fork begins executing (when it is dequeued, if enqueued).
 The original workflow's timeout is not inherited.
@@ -1389,8 +1506,8 @@ On a [sharded system database](../tutorials/sharding.md), one call only forks wo
 type ForkWorkflowsInput struct {
     Workflows           []ForkWorkflowSpec // Required: The workflows to fork
     ApplicationVersion  string             // Optional: Application version for the forked workflows (inherits from originals if empty)
-    QueueName           string             // Optional: Queue to enqueue the forked workflows on (defaults to the internal queue)
-    QueuePartitionKey   string             // Optional: Partition key when enqueueing the forked workflows onto a partitioned queue
+    QueueName           string             // Optional: Override each original's queue
+    QueuePartitionKey   string             // Optional: Override each original's partition key
     Timeout             time.Duration      // Optional: Maximum execution time for each forked workflow (default: no timeout)
     ReplacementChildren map[string]string  // Optional: Maps original child workflow IDs to replacement child workflow IDs
 }
@@ -1489,6 +1606,16 @@ Merging a `nil` map is an error, and merging an empty map leaves the existing at
 err := dbos.SetWorkflowAttributes(ctx, "my-workflow-id", map[string]any{"tier": 2}, dbos.WithMergeAttributes())
 ```
 
+### DeleteWorkflow
+
+```go
+func DeleteWorkflow(ctx Client, workflowID string, opts ...DeleteWorkflowOption) error
+```
+
+Permanently delete a workflow and its associated data, just like calling [`DeleteWorkflows`](#deleteworkflows) with one ID.
+Pass [`WithDeleteChildren`](#withdeletechildren) to recursively delete its child workflows.
+Deleting a workflow doesn't delete [durable object state](../tutorials/durable-objects.md#durable-object-state). [External objects](../tutorials/external-storage.md#object-lifetime) are cleaned up separately.
+
 ### DeleteWorkflows
 
 ```go
@@ -1553,6 +1680,8 @@ type WorkflowStatus struct {
     Input              any                `json:"input"`                // Input parameters passed to the workflow
     Priority           int                `json:"priority"`             // Execution priority (lower numbers have higher priority)
     QueuePartitionKey  string             `json:"queue_partition_key"`  // Queue partition key for partitioned queues
+    ObjectName         string             `json:"object_name,omitempty"` // Durable object type, if any
+    ObjectID           string             `json:"object_id,omitempty"`   // Durable object instance ID
     ClassName          string             `json:"class_name"`           // Class/namespace name for cross-language dispatch
     ConfigName         *string            `json:"config_name"`          // Instance/config name for cross-language dispatch
     Serialization      string             `json:"serialization"`        // Serialization format used for inputs/outputs (e.g., "portable_json")
@@ -1577,7 +1706,7 @@ const (
     WorkflowStatusPending                     WorkflowStatusType = "PENDING"                        // Workflow is running or ready to run
     WorkflowStatusEnqueued                    WorkflowStatusType = "ENQUEUED"                       // Workflow is queued and waiting for execution
     WorkflowStatusDelayed                     WorkflowStatusType = "DELAYED"                        // Workflow is delayed and will transition to ENQUEUED after the delay expires
-    WorkflowStatusSuspended                   WorkflowStatusType = "SUSPENDED"                      // Workflow is suspended by Recv or Sleep until a message or its timer re-enqueues it
+    WorkflowStatusSuspended                   WorkflowStatusType = "SUSPENDED"                      // Workflow is suspended by Recv, Sleep, or GetResult
     WorkflowStatusSuccess                     WorkflowStatusType = "SUCCESS"                        // Workflow completed successfully
     WorkflowStatusError                       WorkflowStatusType = "ERROR"                          // Workflow completed with an error
     WorkflowStatusCancelled                   WorkflowStatusType = "CANCELLED"                      // Workflow was cancelled (manually or due to timeout)
@@ -1632,6 +1761,9 @@ type WorkflowSchedule struct {
     ScheduleID        string          // Unique ID assigned to this schedule revision
     ScheduleName      string          // User-supplied unique name
     WorkflowName      string          // Fully-qualified or custom name of the workflow
+    ObjectName        string          // Durable object type, if any
+    ObjectID          string          // Durable object instance ID
+    QueuePartitionKey string          // Partition for scheduled runs
     WorkflowClassName string          // Class/namespace (used for cross-language dispatch)
     Schedule          string          // Cron expression
     Status            ScheduleStatus  // ACTIVE or PAUSED
@@ -1666,6 +1798,9 @@ type ScheduleSpec struct {
     Schedule          string // Required: cron expression driving the schedule
     WorkflowName      string // Name of the target workflow (required unless Workflow is set)
     Workflow          any    // Registered scheduled workflow function (Context only; takes precedence over WorkflowName)
+    ObjectName        string // Durable object type, if any
+    ObjectID          string // Durable object instance ID
+    QueuePartitionKey string // Partition for scheduled runs
     WorkflowClassName string // Optional class/namespace name for cross-language dispatch
     Context           any    // Optional user-defined context (serialized as JSON) passed to each scheduled invocation; decode with DecodeScheduleContext
     AutomaticBackfill bool   // Backfill missed ticks when the schedule is reloaded after downtime
@@ -1684,6 +1819,8 @@ Field notes:
 - **AutomaticBackfill**: backfill missed ticks whenever the schedule is reloaded after downtime, or when a paused schedule is resumed. Missed ticks are computed with the schedule's **current** cron expression, over the window from the last fire to now. If you change a schedule's cron expression (e.g. with [`ApplySchedules`](#applyschedules)) while it is not running, the backfill generates one execution per tick of the *new* expression across that entire window—including times the old expression would never have matched.
 - **CronTimezone**: an [IANA timezone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) name (e.g. `"America/New_York"`) in which to interpret the cron expression. Defaults to UTC.
 - **QueueName**: route each scheduled invocation to the named [queue](./queues.md) instead of the default internal queue.
+- **QueuePartitionKey** specifies the partition for a [partitioned queue](../tutorials/queue-tutorial.md#partitioning-queues). Set it together with `QueueName`.
+- **ObjectName** and **ObjectID** identify the [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing) to run the method on. Set both and omit `WorkflowClassName`. Use the method expression for `Workflow` on a `Context` or its registered `WorkflowName` on a client.
 - **ApplicationName**: the application that owns this schedule and runs its workflows. Defaults to the creating context's own application (for a [standalone client](./dbos-context.md#newclient), its `AppName`). Always set an application name either here or in the client's configuration if multiple applications [share a system database](../../explanations/sharing-a-system-database.md).
 - **ShardKey**: the [shard key](../tutorials/sharding.md) under which the schedule's workflows run. Required on a sharded system database, and an error on an unsharded one.
 

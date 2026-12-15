@@ -456,7 +456,7 @@ func onUserTaskSubmission(dbosContext dbos.Context, userID string, task Task) er
 :::info
 - Partition keys are required when enqueueing to a partitioned queue.
 - Partition keys cannot be used with non-partitioned queues.
-- Partition keys and deduplication IDs cannot be used together.
+- You can combine a partition key and a deduplication ID. Deduplication IDs are unique across the entire queue, including all partitions.
 :::
 
 :::warning

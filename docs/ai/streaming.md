@@ -121,4 +121,6 @@ for await (const token of DBOS.readStream<string>(handle.workflowID, "tokens")) 
 
 You can also read streams from outside your application using a [DBOS Client](../python/reference/client.md#read_stream).
 
+The methods of a [durable object](./stateful-agents.md) are workflows too, so a long-lived agent can stream its replies the same way.
+
 To learn more, see the workflow streaming tutorial ([Python](../python/tutorials/workflow-communication.md#workflow-streaming), [TypeScript](../typescript/tutorials/workflow-communication.md#workflow-streaming)).

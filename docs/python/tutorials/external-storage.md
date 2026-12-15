@@ -98,6 +98,25 @@ A store's ID defaults to its location, such as `s3://my-bucket/dbos`.
 Don't change the ID of a store while references to it exist.
 To be able to move a store's data to a new location, set `store_id` to a name that doesn't depend on the location.
 
+### Caching
+
+When a workflow stores or loads an object, DBOS keeps the object in memory until the workflow finishes.
+Later loads of that object in the same process read it from memory instead of downloading it again.
+For example, in the `pipeline` workflow [above](#storing-and-loading-objects), `summarize` reads the readings that `generate` stored without downloading them.
+
+Each load returns its own copy of the value, so changing a loaded value doesn't affect later loads.
+Outside a workflow, and in a [`DBOSClient`](../reference/client.md), DBOS never caches objects.
+
+Caching is on by default.
+For a value too large to keep in memory, pass `cache=False`:
+
+```python
+ref = DBOS.store_external_object(huge_dataset, cache=False)
+value = DBOS.load_external_object(ref, cache=False)
+```
+
+With `cache=False`, a store or load doesn't keep the object in memory, but a load still reads an object that is already cached.
+
 ## Storing Objects Outside a Workflow
 
 Outside a workflow, you must name the workflow that owns the object.

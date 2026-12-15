@@ -92,8 +92,20 @@ const config = {
       {
         redirects: [
           {
+            from: '/explanations/dbosify',
+            to: '/explanations/migrating-from-temporal',
+          },
+          {
             from: '/explanations/transact-enterprise',
             to: '/enterprise-extensions',
+          },
+          {
+            from: '/python/tutorials/classes',
+            to: '/python/tutorials/workflow-tutorial',
+          },
+          {
+            from: '/typescript/tutorials/instantiated-objects',
+            to: '/typescript/tutorials/workflow-tutorial',
           },
           {
             from: '/getting-started/quickstart',
@@ -148,8 +160,8 @@ const config = {
             to: '/why-dbos',
           },
           {
-            from: '/production/mcp',
-            to: '/integrations/mcp',
+            from: ['/production/mcp', '/integrations/mcp'],
+            to: '/conductor/mcp',
           },
           {
             from: '/explanations/why-dbos-agents',
@@ -339,7 +351,7 @@ const config = {
               },
               {
                 label: 'DBOS MCP Server',
-                to: '/integrations/mcp',
+                to: '/conductor/mcp',
               },
               {
                 label: 'Documentation Index (llms.txt)',

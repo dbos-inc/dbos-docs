@@ -7,7 +7,7 @@ toc_max_heading_level: 3
 
 You can use the [DBOS Model Context Protocol (MCP) server](https://github.com/dbos-inc/dbos-mcp) to augment your LLM or agent with tools that can analyze and manage your DBOS workflows.
 This enables your LLM or agent to retrieve information on your applications' workflows and steps, for example to help you debug issues in development or production.
-To use the server, your application should be connected to [Conductor](../conductor/overview.md).
+To use the server, your application should be connected to [Conductor](./overview.md).
 
 You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
 For an overview of developing DBOS applications with AI coding agents, see [Develop with AI](../develop-with-ai.md).
@@ -48,16 +48,23 @@ The DBOS MCP server provides the following tools:
 - `list_steps` - Get execution steps for a workflow
 - `get_workflow_events` - Get the events a workflow published
 - `get_workflow_notifications` - Get the notifications a workflow received
+- `get_workflow_streams` - Get the streams a workflow has written
 - `get_workflow_aggregates` - Aggregate workflow counts, grouped by status, name, queue, executor, version, or application
+
+#### Queue Introspection
+- `list_queues` - List an application's queues
+- `get_queue` - Get the settings of a specific queue
 
 #### Workflow Management
 - `cancel_workflow` - Cancel a running workflow
 - `resume_workflow` - Resume a pending or failed workflow
 - `fork_workflow` - Fork a workflow from a specific step
+- `rewind_workflow` - Rewind a workflow in place, re-running it from a specific step while keeping its ID
 - `delete_workflow` - Delete a workflow and its history
 - `bulk_cancel_workflows` - Cancel multiple workflows at once
 - `bulk_resume_workflows` - Resume multiple workflows at once
 - `bulk_delete_workflows` - Delete multiple workflows at once
+- `bulk_rewind_workflows` - Rewind multiple workflows in place at once, all or nothing
 - `fork_from_failure` - Fork multiple failed workflows from the point at which they failed
 
 #### Schedule Management
@@ -68,7 +75,7 @@ The DBOS MCP server provides the following tools:
 - `trigger_schedule` - Manually trigger a schedule to run its workflow immediately
 
 #### Self-Hosted Conductor
-- `create_license_key` - Create a limited-time trial license key for a [self-hosted Conductor](../conductor/self-hosting/hosting-conductor.md), which you pass to Conductor as `DBOS_CONDUCTOR_LICENSE_KEY`. It needs only a login to your DBOS account, not a connected application.
+- `create_license_key` - Create a limited-time trial license key for a [self-hosted Conductor](./self-hosting/hosting-conductor.md), which you pass to Conductor as `DBOS_CONDUCTOR_LICENSE_KEY`. It needs only a login to your DBOS account, not a connected application.
 
 #### Authentication
 - `login` - Start login flow (returns URL to login page)
