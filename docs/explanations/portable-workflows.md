@@ -6,7 +6,7 @@ description: DBOS applications and clients in different languages can interopera
 
 A DBOS client in one language can enqueue workflows, send messages, and read events in an application written in another language.
 The client can connect directly to the application's [system database](./system-tables.md).
-With Python, TypeScript, Go, and Rust, it can also [connect through Conductor](../conductor/cross-apps-communication.md) using the application's name and an API key.
+With Python, TypeScript, Go, and Rust, it can also [connect through Conductor](../conductor/cross-app-communication.md) using the application's name and an API key.
 Applications in different languages can also [share a single system database](./sharing-a-system-database.md).
 However, each language has a native serialization format that the other languages can't read.
 The **portable JSON** serialization format solves this by providing a common data representation that all SDKs can read and write, and can even be read and written from the database without any DBOS code at all.

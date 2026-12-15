@@ -292,7 +292,7 @@ If the two applications are written in different languages, use [portable JSON](
 The client and every executor of the target application open outbound WebSocket connections to Conductor.
 When the client makes a request, Conductor forwards it to a healthy executor of the target application, which carries it out against its own system database, and Conductor relays the response back to the client.
 
-<img src="/img/architecture/cross-apps-communication.svg" alt="The storefront's DBOS client and the fulfillment service's executor communicate through Conductor over WebSockets. Only the executor connects to the fulfillment service's system database." width="800" className="custom-img"/>
+<img src="/img/architecture/cross-app-communication.svg" alt="The storefront's DBOS client and the fulfillment service's executor communicate through Conductor over WebSockets. Only the executor connects to the fulfillment service's system database." width="800" className="custom-img"/>
 
 Conductor relays workflow inputs, results, and messages exactly as DBOS serializes them, without decoding them.
 To ensure Conductor never sees the plaintext, configure both the client and the target application to use a custom serializer that encrypts payloads before sending them and decrypts them on receipt.

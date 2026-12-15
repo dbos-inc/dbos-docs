@@ -36,7 +36,7 @@ When using DBOS in a distributed setting, you often want to implement durable wo
 For example, you may want your API server to enqueue and monitor durable jobs on your data processing service.
 You can use the DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md), [Rust](./rust/reference/client.md)) to programmatically interact with your application from external code.
 Your API server can use the client to enqueue a job, monitor its status, and retrieve its result.
-The client can connect directly to the data processing service's system database, as shown below, or [through Conductor](./conductor/cross-apps-communication.md) using the service's application name and an API key.
+The client can connect directly to the data processing service's system database, as shown below, or [through Conductor](./conductor/cross-app-communication.md) using the service's application name and an API key.
 
 <img src={require('@site/static/img/architecture/api-worker.png').default} alt="DBOS Architecture" width="750" className="custom-img"/>
 
@@ -145,7 +145,7 @@ Applications using the DBOS Enterprise Extensions in production connect to Condu
 - [**High availability**](./production/workflow-recovery.md): In a distributed environment with many executors running durable workflows, Conductor automatically detects when the execution of a durable workflow is interrupted (for example, if its executor is restarted, interrupted, or crashes) and recovers the workflow to another healthy executor.
 - [**Workflow and queue observability**](./conductor/workflow-management.md): Conductor provides dashboards of all active and past workflows and all queued tasks as well as real-time workflow visualization, scaling to billions of workflows.
 - [**Workflow and queue management**](./conductor/workflow-management.md): From the Conductor dashboard, you can pause any workflow execution, start any stopped or enqueued workflow, or restart any workflow from a specific step. This is useful for rapidly responding to incidents or debugging.
-- [**Cross-app communication**](./conductor/cross-apps-communication.md): Use a DBOS client to *securely* enqueue workflows, retrieve results, exchange messages, and manage workflows in another DBOS application through Conductor without direct access to its database.
+- [**Cross-app communication**](./conductor/cross-app-communication.md): Use a DBOS client to *securely* enqueue workflows, retrieve results, exchange messages, and manage workflows in another DBOS application through Conductor without direct access to its database.
 - [**Managed Retention Policies**](./conductor/retention.md): From the Conductor dashboard, manage how much workflow history each of your applications should retain and for how long to retain it.
 - [**Autoscaling and version management**](./conductor/autoscaling.md): Conductor computes how many executors each version of your application needs from queue utilization, so autoscalers like KEDA can size a deployment per application version, drain old versions down to zero, and drive rollouts.
 - [**MCP server for AI agents**](./conductor/mcp.md): The DBOS MCP server gives your coding agents and LLMs tools to inspect, debug, and manage your applications' workflows through Conductor.

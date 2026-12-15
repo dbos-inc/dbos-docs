@@ -28,7 +28,7 @@ Connect to the system database or Conductor as specified by [`ClientConfig`](./c
 
 ### Connecting Through Conductor
 
-To [reach another application through Conductor](../../conductor/cross-apps-communication.md), add the `dbos-enterprise` crate at the same version as `dbos`.
+To [reach another application through Conductor](../../conductor/cross-app-communication.md), add the `dbos-enterprise` crate at the same version as `dbos`.
 Pass the target application's registered name and an API key with `application.read` and `application.write` permissions on that application.
 
 ```rust
@@ -48,7 +48,7 @@ client.close().await;
 
 If you self-host Conductor, set the WebSocket URL on [`ClientConductor`](./configuration.md#clientconnectionconductor).
 A failed request returns `Error::ConductorRequest` with an optional error code and a `retriable` flag. The client does not retry the request automatically.
-Operations [unavailable through Conductor](../../conductor/cross-apps-communication.md#supported-operations-and-limitations), including `fork_all`, return `Error::NotSupportedThroughConductor`.
+Operations [unavailable through Conductor](../../conductor/cross-app-communication.md#supported-operations-and-limitations), including `fork_all`, return `Error::NotSupportedThroughConductor`.
 
 ### Using a Client in a Workflow
 

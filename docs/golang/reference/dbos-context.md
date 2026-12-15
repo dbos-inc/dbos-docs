@@ -261,7 +261,7 @@ defer dbos.Shutdown(client, 5*time.Second)
 
 ### Connecting Through Conductor
 
-To [reach another application through Conductor](../../conductor/cross-apps-communication.md), install `go.dbos.dev/dbos-enterprise-go` at the same minor version as `github.com/dbos-inc/dbos-transact-golang` and import it once.
+To [reach another application through Conductor](../../conductor/cross-app-communication.md), install `go.dbos.dev/dbos-enterprise-go` at the same minor version as `github.com/dbos-inc/dbos-transact-golang` and import it once.
 Set `AppName` to the registered application name and `ConductorAPIKey` to a key with `application.read` and `application.write` permissions on that application.
 If you self-host Conductor, also set `ConductorURL` to its WebSocket URL.
 Leave `Sharding` and `ExternalStores` unset on a Conductor client.
@@ -304,7 +304,7 @@ func main() {
 ```
 
 `NewClient` checks the connection to Conductor. To check it again, call `dbos.CheckConnection(client)`.
-See [Supported Operations and Limitations](../../conductor/cross-apps-communication.md#supported-operations-and-limitations) for the subset of client operations available through Conductor.
+See [Supported Operations and Limitations](../../conductor/cross-app-communication.md#supported-operations-and-limitations) for the subset of client operations available through Conductor.
 If Conductor cannot relay a request or the executor rejects it, the call returns a `*dbos.ConductorRequestError`.
 Its `Code` field holds Conductor's error code and `Retriable` indicates whether the request may succeed later.
 The client does not retry the request automatically.

@@ -9,7 +9,7 @@ Conductor is the control plane for your durable workflows, providing:
 - [**High availability**](./distributed-recovery.md): In a distributed environment with many executors running durable workflows, Conductor automatically detects when a workflow is interrupted (for example, if its executor disconnects or crashes) and recovers the workflow to another healthy executor.
 - [**Workflow and queue observability**](./workflow-management.md): Conductor provides dashboards of all active and past workflows and all queued tasks as well as real-time workflow visualization, scaling to billions of workflows.
 - [**Workflow and queue management**](./workflow-management.md): From the Conductor dashboard, you can pause any workflow execution, start any stopped workflow, or restart any workflow from a specific step. This is useful for rapidly responding to incidents or debugging.
-- [**Cross-app communication**](./cross-apps-communication.md): Use a DBOS client to *securely* enqueue workflows, retrieve results, exchange messages, and manage workflows in another DBOS application through Conductor without direct access to its database.
+- [**Cross-app communication**](./cross-app-communication.md): Use a DBOS client to *securely* enqueue workflows, retrieve results, exchange messages, and manage workflows in another DBOS application through Conductor without direct access to its database.
 - [**Managed Retention Policies**](./retention.md): From the Conductor dashboard, manage how much workflow history each of your applications should retain and for how long to retain it.
 - [**Autoscaling and version management**](./autoscaling.md): Conductor computes how many executors each version of your application needs from queue utilization, so autoscalers like KEDA can size a deployment per application version, drain old versions down to zero, and drive rollouts.
 - [**MCP server for AI agents**](./mcp.md): The DBOS MCP server gives your coding agents and LLMs tools to inspect, debug, and manage your applications' workflows through Conductor.
@@ -170,7 +170,7 @@ dbos.launch().await?;
 ### Connecting a DBOS Client Through Conductor
 
 A DBOS client can reach your application through Conductor using its registered application name and an API key.
-See [Cross-App Communication](./cross-apps-communication.md#connecting-to-another-application) for setup instructions and examples in Python, TypeScript, Go, and Rust.
+See [Cross-App Communication](./cross-app-communication.md#connecting-to-another-application) for setup instructions and examples in Python, TypeScript, Go, and Rust.
 
 ## Managing Conductor Applications
 
