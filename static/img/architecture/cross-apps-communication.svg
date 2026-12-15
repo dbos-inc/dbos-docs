@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 170" font-family="Arial, sans-serif" text-anchor="middle" fill="white">
-  <title>Cross-apps communication through DBOS Conductor</title>
+  <title>Cross-app communication through DBOS Conductor</title>
   <defs>
     <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
       <path d="M0 0 6 3 0 6Z" fill="#9eecef"/>
