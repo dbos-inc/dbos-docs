@@ -106,7 +106,7 @@ A client connected through Conductor supports these methods and their `_async` v
 - [`cancel_workflow`](#cancel_workflow), [`resume_workflow`](#resume_workflow), [`delete_workflow`](#delete_workflow), their plural versions, [`fork_workflow`](#fork_workflow), [`rewind_workflow`](#rewind_workflow), [`set_workflow_delay`](#set_workflow_delay), and [`update_workflow_attributes`](#update_workflow_attributes)
 - [`check_connection`](#check_connection) and [`destroy`](#destroy)
 
-If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call raises a `ConductorRequestError`, a subclass of `DBOSException`.
+If Conductor refuses a request or can't relay it, for example because no executor of your application is connected, the call raises a `ConductorRequestError` (from `dbos_enterprise.conductor.client`), a subclass of `DBOSException`.
 Its `code` attribute is Conductor's error code, if any, and its `retriable` attribute says whether the same request may succeed later.
 The client never retries a request itself.
 
@@ -725,7 +725,7 @@ When called from workflow code, each value read is checkpointed to the database 
 
 **Raises:**
 - `DBOSStreamTimeoutError`: If `timeout_seconds` passes without a value arriving.
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
 
 **Example syntax:**
 ```python
@@ -784,7 +784,7 @@ Similar to [`DBOS.read_stream_offset`](contexts.md#read_stream_offset).
 
 **Raises:**
 - `DBOSStreamTimeoutError`: If `timeout_seconds` passes, or if the stream ends before reaching `offset` (no value will ever arrive at that offset).
-- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists and `existing_workflow` is `True`.
+- `DBOSNonExistentWorkflowError`: If no workflow with ID `workflow_id` exists.
 
 **Example syntax:**
 ```python

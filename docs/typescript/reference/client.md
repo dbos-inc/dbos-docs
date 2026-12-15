@@ -20,6 +20,8 @@ interface ClientEnqueueOptions {
     workflowName: string;
     workflowClassName?: string;
     workflowConfigName?: string;
+    objectName?: string;
+    objectID?: string;
     queueName: string;
     workflowID?: string;
     appVersion?: string;
@@ -513,7 +515,7 @@ interface ReadStreamOptions {
 Read values from a stream as an async generator from outside the DBOS application.
 This function reads values from a stream identified by the workflowID and key,
 yielding each value in order until the stream is closed or the workflow terminates.
-Similar to [`DBOS.readStream`](./methods.md#dbosreadstream), except that client reads are never checkpointed.
+Similar to [`DBOS.readStream`](./methods.md#dbosreadstream). Called from a workflow, each value read is checkpointed as a step.
 
 **Parameters:**
 - **workflowID**: The workflow instance ID that owns the stream.
@@ -577,7 +579,7 @@ const value = await client.readStreamOffset(workflowID, "example_key", 5, { time
 #### `storeExternalObject`
 
 ```typescript
-interface ClientStoreExternalObjectOptions extends StoreExternalObjectOptions {
+interface ClientStoreExternalObjectOptions extends Omit<StoreExternalObjectOptions, 'cache'> {
   ownerWorkflowID: string;
 }
 

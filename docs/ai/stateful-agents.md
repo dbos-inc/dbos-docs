@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Long-Lived, Stateful Agents
+description: Build long-lived AI agents that remember everything across conversations and process their messages one at a time, using DBOS durable objects.
 hide_table_of_contents: false
 ---
 

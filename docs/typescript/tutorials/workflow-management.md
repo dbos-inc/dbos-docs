@@ -33,7 +33,7 @@ const handle = await DBOS.startWorkflow(processOrder, {
 })(order);
 ```
 
-Attributes must be a key-value object (not a scalar or array), are recorded at creation time, and are not inherited by child workflows.
+Attributes must be a key-value object (not a scalar or array) and are not inherited by child workflows.
 They are stored in Postgres as GIN-indexed JSONB, so you can efficiently search for workflows by attribute by passing the `attributes` filter to [`DBOS.listWorkflows`](../reference/methods.md#dboslistworkflows).
 A workflow matches if its attributes contain all the key-value pairs you provide:
 

@@ -18,7 +18,7 @@ All source code is [available on GitHub](https://github.com/dbos-inc/dbos-demo-a
 
 ## The Scout Object
 
-A scout is a [durable object](../tutorials/durable-objects.md#defining-a-durable-object) with five workflow methods:
+A scout is a [durable object](../tutorials/durable-objects.md#defining-a-durable-object) with six workflow methods:
 
 ```python
 @DBOS.durable_object("Scout")
@@ -32,7 +32,13 @@ class Scout(DurableObject):
     def find_stories(
         self, scheduled_at: datetime, context: Any
     ) -> Optional[dict[str, int]]:
-        """Look for new stories and report them. Runs on the scout's schedule."""
+        """Look for new stories. Reads state but leaves changing it to file_report."""
+
+    @DBOS.workflow()
+    def file_report(
+        self, checked_at: datetime, stories: list[Story], entries: list[Entry]
+    ) -> int:
+        """Save what a check found. Returns how many stories were reported."""
 
     @DBOS.workflow()
     def on_message(self, text: str, now: datetime) -> None:

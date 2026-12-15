@@ -1075,7 +1075,7 @@ export interface WorkflowStatus {
   // If this workflow was started by another workflow, that workflow's ID.
   readonly parentWorkflowID?: string;
 
-  // Custom key-value attributes attached to the workflow at creation, if any.
+  // Custom key-value attributes attached to the workflow, if any.
   readonly attributes?: Record<string, unknown>;
 
   // If this workflow was enqueued by a scheduled workflow, that schedule's name.
