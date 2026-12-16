@@ -579,7 +579,7 @@ async fn checkout(cart: u32) -> dbos::Result<u32, CheckoutError> {
 | `AlreadyRegistered` / `NotRegistered` | A workflow name is already registered, or isn't. |
 | `Serialization` / `Deserialization` / `UnknownSerialization` | A payload couldn't be encoded or decoded, or was written by a serializer this process doesn't have. A workflow whose input doesn't decode ends `ERROR` with `Deserialization`; [rewind](./methods.md#rewind) it once the code can read the input. |
 | `WorkflowNotFound` | No workflow has the ID. |
-| `Interrupted` | Shutdown interrupted the workflow; it stays `PENDING`. |
+| `Interrupted` | The workflow was interrupted, usually by shutdown. It stays `PENDING` and is recovered later. |
 | `WorkflowFailed` | A workflow failed with an error this process can't rebuild as its type. |
 | `WorkflowPanic` | The workflow, or a step it ran, [panicked](../tutorials/workflow-tutorial.md#workflow-guarantees). The workflow ends `ERROR`. |
 | `Portable` | A workflow failed with a [portable error](../../explanations/portable-workflows.md#portable-errors) (`name`, `message`, `code`, `data`) this process has no type for. |
@@ -608,7 +608,7 @@ The variants you're most likely to match on:
 
 | Variant | Raised when |
 |---|---|
-| `WorkflowIdInUse` | A start with `WorkflowIdReusePolicy::Reject`, or a fork, named an ID that exists. |
+| `WorkflowIdInUse` | A start with `WorkflowIdReusePolicy::Reject` named an ID that exists. |
 | `QueueDeduplicated` | An enqueue's deduplication ID is held by a workflow on the queue. |
 | `ConflictingWorkflow` | A workflow ID is already used by a different workflow. |
 | `WorkflowCancelled` | The workflow has been cancelled. A workflow's own calls report this as `Error::WorkflowCancelled`, so you see this one only by calling `SystemDatabase` directly. |
