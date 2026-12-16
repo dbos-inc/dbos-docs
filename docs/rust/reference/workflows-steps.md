@@ -65,6 +65,7 @@ impl DBOS {
 
 - **serialization**: A [`SerializationFormat`](#serializationformat) for the workflow's input, output and error, unless a start chooses otherwise. `Portable` for a workflow other languages start or await. Default: `Default`, the configured serializer.
 - **auto_upgrade**: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) the workflow: `Some(true)` or `Some(false)`. Default: `None`, which follows [`Config::auto_upgrade`](./configuration.md#dbos-enterprise-extensions-settings).
+- **max_recovery_attempts**: How many times an interrupted workflow is [recovered](../tutorials/workflow-tutorial.md#limiting-recoveries) before DBOS gives up on it and sets its status to `MAX_RECOVERY_ATTEMPTS_EXCEEDED`. `Some(0)` never recovers it, and `None` is no limit. Default: `Some(100)`.
 
 ```rust
 let greet = dbos.register_workflow_with(
@@ -583,7 +584,7 @@ async fn checkout(cart: u32) -> dbos::Result<u32, CheckoutError> {
 | `WorkflowCancelled` | Outside a workflow, the workflow a handle awaited was cancelled or timed out. Inside a workflow, that workflow was cancelled: its step in progress couldn't record its result, a later call that checkpoints was refused, or a `preemptible` step was stopped. Return it. |
 | `WorkflowSuspended` | The workflow [suspended](../tutorials/workflow-tutorial.md#suspending-workflows), so this execution of it is over. Return it. |
 | `AwaitedWorkflowCancelled` | Inside a workflow, a workflow it awaited was cancelled. |
-| `MaxRecoveryAttemptsExceeded` | The workflow was recovered too many times and was parked. |
+| `MaxRecoveryAttemptsExceeded` | The workflow passed its [recovery limit](../tutorials/workflow-tutorial.md#limiting-recoveries), so DBOS stopped recovering it. |
 | `StepFailed` | A recorded step error couldn't be rebuilt as its type. |
 | `StepBuiltElsewhere` | A durable call was awaited somewhere other than where it was built. |
 | `PatchNondeterminism` | Another durable call took the position a patch was built at. |

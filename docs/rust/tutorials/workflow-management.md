@@ -151,7 +151,7 @@ When the awaiter is itself a workflow, this outcome is checkpointed like any oth
 ## Resuming Workflows
 
 You can resume a workflow from its last completed step with [`resume`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.resume).
-You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
+You can use this to resume workflows that are cancelled or that have passed their [recovery limit](./workflow-tutorial.md#limiting-recoveries).
 You can also use this to run a delayed or [suspended](./workflow-tutorial.md#suspending-workflows) workflow without waiting for its delay or wait to end.
 `resume` returns a handle to the resumed workflow; its type parameters state the workflow's result and error types.
 

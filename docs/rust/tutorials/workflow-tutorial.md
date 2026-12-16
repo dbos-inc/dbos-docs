@@ -592,6 +592,29 @@ DBOS provides [tooling](./workflow-management.md) to help you identify failed wo
 A **panic** in a workflow is not an error: DBOS logs it with the workflow's ID and records nothing, so the workflow stays `PENDING`, exactly as if the process had crashed, and is recovered from its last completed step the next time the application launches.
 If your application is connected to [Conductor](../../conductor/distributed-recovery.md), Conductor recovers workflows instead of `launch`.
 
+### Limiting Recoveries
+
+A workflow that is interrupted again and again may be what is crashing your application, for example by running it out of memory.
+So that it doesn't do so forever, DBOS recovers a workflow at most 100 times.
+The next recovery sets its status to `MAX_RECOVERY_ATTEMPTS_EXCEEDED` instead of running it.
+After fixing the problem, [resume the workflow](./workflow-management.md#resuming-workflows) to start it again.
+
+To change the limit for a workflow, set `max_recovery_attempts` when you [register it](../reference/workflows-steps.md#register_workflow_with):
+
+```rust
+let options = WorkflowOptions {
+    max_recovery_attempts: Some(10),
+    ..WorkflowOptions::default()
+};
+let process_order = dbos.register_workflow_with("process_order", options, process_order)?;
+```
+
+`Some(10)` allows the first run and 10 recoveries, `Some(0)` never recovers the workflow, and `None` removes the limit.
+
+Every interruption counts, not only a crash: a restart or an [auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows) that stops the workflow before it finishes uses up a recovery.
+Set the limit higher than the number of deployments you expect the workflow to run through.
+The count starts again when a workflow is resumed or rewound, and when it wakes from being [suspended](#suspending-workflows).
+
 ### Database Failures
 
 A DBOS call in a workflow body waits out failures of the system database, such as a lost connection, a statement timeout or a missing permission.
