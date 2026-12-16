@@ -50,8 +50,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Print DBOS's logs, including "DBOS launched".
     tracing_subscriber::fmt::init();
 
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+    let config = Config {
+        app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     // Register your workflows here, before launch.

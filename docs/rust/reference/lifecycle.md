@@ -8,8 +8,10 @@ A [`DBOS`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html) instance is your a
 It is cheap to clone (an `Arc` inside): a clone is another handle to the same instance, so clone it into whatever holds your application's state.
 
 ```rust
-let mut config = dbos::Config::from_env("my-app");
-config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+let config = dbos::Config {
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    ..dbos::Config::from_env("my-app")
+};
 let dbos = dbos::DBOS::new(config);
 
 let workflow = dbos.register_workflow("workflow", workflow)?; // before launch

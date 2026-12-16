@@ -748,8 +748,10 @@ DBOSConfig config = DBOSConfig.defaults("my-app")
 <TabItem value="rust" label="Rust">
 
 ```rust
-let mut config = dbos::Config::from_env("my-app");
-config.migrate = false;
+let config = dbos::Config {
+    migrate: false,
+    ..dbos::Config::from_env("my-app")
+};
 ```
 
 </TabItem>

@@ -23,10 +23,11 @@ There are two ways to do this:
 
    ```rust
    fn config() -> dbos::Config {
-       let mut config = dbos::Config::from_env("my-app");
-       // Every deployment shares this version, so new code recovers old workflows.
-       config.app_version = Some("1.0.0".to_owned());
-       config
+       dbos::Config {
+           // Every deployment shares this version, so new code recovers old workflows.
+           app_version: Some("1.0.0".to_owned()),
+           ..dbos::Config::from_env("my-app")
+       }
    }
    ```
 
@@ -191,7 +192,10 @@ DBOS for Rust doesn't compute a version: set one with [`Config::app_version`](ht
 To version each release, use your crate's version:
 
 ```rust
-config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+let config = dbos::Config {
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    ..dbos::Config::from_env("my-app")
+};
 ```
 
 When DBOS tries to recover workflows, it only recovers workflows whose version matches the current application version.

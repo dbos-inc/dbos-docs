@@ -49,8 +49,10 @@ async fn workflow(_: ()) -> dbos::Result<String> {
 
 fn main() -> dbos::Result<()> {
     smol::block_on(async {
-        let mut config = Config::from_env("dbos-starter");
-        config.app_version = Some("0.1.0".to_owned());
+        let config = Config {
+            app_version: Some("0.1.0".to_owned()),
+            ..Config::from_env("dbos-starter")
+        };
         let dbos = DBOS::new(config);
 
         let workflow = dbos.register_workflow("workflow", workflow)?;

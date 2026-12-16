@@ -4,12 +4,14 @@ title: Configuration
 ---
 
 A DBOS application is configured with a [`Config`](https://docs.rs/dbos/latest/dbos/struct.Config.html), and a client with a [`ClientConfig`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html).
-Both are plain structs: build one with `new` or `from_env`, then set fields directly or with struct update syntax.
+Both are plain structs: list the fields you want to set, and take the rest from `new` or `from_env` with struct update syntax (`..`).
 
 ```rust
-let mut config = dbos::Config::from_env("my-app");
-config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
-config.max_connections = 20;
+let config = dbos::Config {
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    max_connections: 20,
+    ..dbos::Config::from_env("my-app")
+};
 let dbos = dbos::DBOS::new(config);
 ```
 

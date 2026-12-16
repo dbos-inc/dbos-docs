@@ -381,10 +381,11 @@ To have a process dequeue only from some queues (for example, to run GPU-heavy w
 
 ```rust
 fn listen_config() -> dbos::Config {
-    let mut config = dbos::Config::from_env("dbos-starter");
-    // This process dequeues only from these queues.
-    config.listen_queues = Some(vec!["gpu_queue".to_owned()]);
-    config
+    dbos::Config {
+        // This process dequeues only from these queues.
+        listen_queues: Some(vec!["gpu_queue".to_owned()]),
+        ..dbos::Config::from_env("dbos-starter")
+    }
 }
 ```
 
