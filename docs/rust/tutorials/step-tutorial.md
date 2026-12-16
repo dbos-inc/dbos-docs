@@ -108,7 +108,8 @@ async fn fetch_workflow(url: String) -> dbos::Result<String, FetchError> {
 
 If a step exhausts all retry attempts, it returns `Error::MaxStepRetriesExceeded`, carrying every attempt's error, to the calling workflow.
 
-Cancellations, shutdowns and temporary failures of the system database are never retried, and never reach `should_retry`.
+Cancellations, shutdowns, panics and temporary failures of the system database are never retried, and never reach `should_retry`.
+A panic in a step [ends the whole workflow](./workflow-tutorial.md#workflow-guarantees).
 
 ## Step Timeouts
 

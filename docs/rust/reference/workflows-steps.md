@@ -326,7 +326,7 @@ Build with `..StepOptions::default()`.
 - **max_interval**: The longest the wait may grow to. Default: 1 hour.
 - **timeout**: The longest one attempt may run. Default: `None`. An attempt that runs past it is dropped and fails with `Error::StepTimeout`, which counts as a failed attempt and is offered to `should_retry`.
 - **preemptible**: Whether to stop the step as soon as its workflow is seen to be cancelled. Default: `false`, so a running step finishes. DBOS checks by polling the workflow's status while the step runs.
-- **should_retry**: Decides whether a failure is retried; one it declines ends the step at once, whatever attempts are left. Default: `None` (retry every failure). Set it with `StepOptions::should_retry`. Cancellations, shutdowns and temporary failures of the system database are never retried and never reach it.
+- **should_retry**: Decides whether a failure is retried; one it declines ends the step at once, whatever attempts are left. Default: `None` (retry every failure). Set it with `StepOptions::should_retry`. Cancellations, shutdowns, panics and temporary failures of the system database are never retried and never reach it.
 
 With `max_attempts` above 1, a step that fails every attempt, or whose `should_retry` declines a failure after earlier failed attempts, returns `Error::MaxStepRetriesExceeded`, carrying every attempt's error. A step that fails its only attempt (the default of 1, or a failure declined on the first attempt) returns its own error unwrapped.
 
@@ -449,6 +449,7 @@ Requires the `macros` Cargo feature (on by default).
 - Branches are polled in source order. `if` guards, `else` arms, `biased;` and fewer than two branches are refused at compile time.
 - A losing step is dropped and records nothing; its cancellation token fires. A losing `result()` stops waiting, but the child keeps running.
 - A branch that ends in a cancellation or a temporary database failure is not recorded as the winner: the error is returned, and a recovery races every branch again.
+- A branch can win with another [database failure](../tutorials/workflow-tutorial.md#database-failures) that it didn't record. A recovery then runs that branch again, without the others. Give a branch that can wait, such as `recv`, its own timeout, so that it can't wait forever.
 - The value is a `dbos::Result` of the arm's type, because the race itself can fail.
 
 ```rust
@@ -580,11 +581,12 @@ async fn checkout(cart: u32) -> dbos::Result<u32, CheckoutError> {
 | `WorkflowNotFound` | No workflow has the ID. |
 | `Interrupted` | Shutdown interrupted the workflow; it stays `PENDING`. |
 | `WorkflowFailed` | A workflow failed with an error this process can't rebuild as its type. |
+| `WorkflowPanic` | The workflow, or a step it ran, [panicked](../tutorials/workflow-tutorial.md#workflow-guarantees). The workflow ends `ERROR`. |
 | `Portable` | A workflow failed with a [portable error](../../explanations/portable-workflows.md#portable-errors) (`name`, `message`, `code`, `data`) this process has no type for. |
 | `WorkflowCancelled` | Outside a workflow, the workflow a handle awaited was cancelled or timed out. Inside a workflow, that workflow was cancelled: its step in progress couldn't record its result, a later call that checkpoints was refused, or a `preemptible` step was stopped. Return it. |
 | `WorkflowSuspended` | The workflow [suspended](../tutorials/workflow-tutorial.md#suspending-workflows), so this execution of it is over. Return it. |
 | `AwaitedWorkflowCancelled` | Inside a workflow, a workflow it awaited was cancelled. |
-| `MaxRecoveryAttemptsExceeded` | The workflow passed its [recovery limit](../tutorials/workflow-tutorial.md#limiting-recoveries), so DBOS stopped recovering it. |
+| `MaxRecoveryAttemptsExceeded` | The workflow passed its [recovery limit](../tutorials/workflow-tutorial.md#limiting-recoveries), so DBOS stopped recovering it. A workflow that awaits it records this, so a recovery gets the same answer even if the awaited workflow has since been resumed. |
 | `StepFailed` | A recorded step error couldn't be rebuilt as its type. |
 | `StepBuiltElsewhere` | A durable call was awaited somewhere other than where it was built. |
 | `PatchNondeterminism` | Another durable call took the position a patch was built at. |
@@ -615,7 +617,7 @@ The variants you're most likely to match on:
 | `NonExistentWorkflow` | A call named a workflow that doesn't exist. |
 | `NotRegistered` | A schedule named a queue that isn't registered. |
 | `WorkflowNotRewindable` | A rewind named a workflow that hasn't finished. |
-| `Backend` | A query failed. Durable calls in a workflow body [wait out most database failures](../tutorials/workflow-tutorial.md#database-failures) instead of returning this. |
+| `Backend` | A query failed, for example with a statement timeout or a missing permission. Lost connections and transaction conflicts are [retried](../tutorials/workflow-tutorial.md#database-failures) instead of returned. |
 
 ```rust
 match process_order.start_with(order, options).await {

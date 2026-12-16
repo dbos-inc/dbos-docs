@@ -146,4 +146,5 @@ The identity `launch` resolved from the configuration and the environment. Each 
 ## Panics
 
 A panic in a workflow body, or in a step it runs, doesn't crash the process.
-DBOS logs it with the workflow's ID and records nothing, so the workflow stays `PENDING`, as if the process had crashed, and is recovered from its last completed step the next time an executor with its executor ID and application version launches.
+DBOS logs it with the workflow's ID, and the workflow ends with status `ERROR` and the error `Error::WorkflowPanic`.
+If you build with `panic = "abort"`, the process ends instead, and the workflow is recovered as after any crash.

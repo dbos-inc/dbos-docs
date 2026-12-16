@@ -589,8 +589,9 @@ This is because errors returned from a workflow are assumed to be nonrecoverable
 If your workflow performs operations that may transiently fail (for example, sending HTTP requests to unreliable services), those should be performed in [steps with configured retries](./step-tutorial.md#configurable-retries).
 DBOS provides [tooling](./workflow-management.md) to help you identify failed workflows and examine their errors.
 
-A **panic** in a workflow is not an error: DBOS logs it with the workflow's ID and records nothing, so the workflow stays `PENDING`, exactly as if the process had crashed, and is recovered from its last completed step the next time the application launches.
-If your application is connected to [Conductor](../../conductor/distributed-recovery.md), Conductor recovers workflows instead of `launch`.
+A **panic** in a workflow, or in a step it runs, also terminates it: DBOS sets the workflow's status to `ERROR` and records the panic's message as `Error::WorkflowPanic`.
+A step that panics isn't retried, and nothing is recorded for it, so if you [rewind or fork](./workflow-management.md#rewinding-workflows) the workflow after fixing the bug, the step runs again.
+If you build with `panic = "abort"`, a panic ends the process instead, and the workflow is recovered as after any crash.
 
 ### Limiting Recoveries
 
@@ -617,15 +618,19 @@ The count starts again when a workflow is resumed or rewound, and when it wakes 
 
 ### Database Failures
 
-A DBOS call in a workflow body waits out failures of the system database, such as a lost connection, a statement timeout or a missing permission.
-It retries until the database recovers, logging a warning each time, and then the workflow carries on.
-A step whose result can't be recorded doesn't run again: only the record is retried.
-To end the wait, [cancel the workflow](./workflow-management.md#cancelling-workflows).
+If DBOS loses its connection to the system database, or can't log in to it (for example, while a password is being rotated), its calls wait until the database is available again, and then your workflow carries on.
+DBOS also retries transactions that fail because they conflict with another one.
 
-Outside a workflow or inside a step, DBOS still waits out lost connections, but returns other database failures as `dbos::Error::SystemDatabase`.
+Any other database failure, such as a statement timeout, a lock timeout or a missing permission, is returned as `dbos::Error::SystemDatabase`.
+Return it from your workflow, which is what `?` does: the workflow ends with status `ERROR`, and you can [rewind or fork it](./workflow-management.md#rewinding-workflows) once the problem is fixed.
+Not every call records such a failure, so if your workflow handles it and carries on instead, a recovery may make the call again and get a different answer.
 
-If you use CockroachDB, keep step results under its message size limit (16 MiB by default).
-CockroachDB never accepts a larger result, so the workflow waits until you cancel it.
+Two failures happen after your code has already run:
+
+- **A step's result can't be saved.** The step returns the database's error and nothing is recorded, so the step runs again if the workflow is rewound, forked or recovered.
+- **A workflow's result can't be saved.** The workflow stays `PENDING` and is recovered later.
+
+If you use CockroachDB, keep step and workflow results under its message size limit (16 MiB by default), because it refuses to save larger ones.
 Put large values in [external storage](./external-storage.md) and return a reference instead.
 
 ## Workflow Versioning and Recovery
