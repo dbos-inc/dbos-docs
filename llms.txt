@@ -119,8 +119,8 @@ DBOS supports Python, TypeScript, Go, Java, and Rust. Every page linked below is
 
 ## Rust
 
-- [Learn DBOS Rust](https://docs.dbos.dev/rust/programming-guide.md): DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-- [Add DBOS to an Existing Rust App](https://docs.dbos.dev/rust/integrating-dbos.md): DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
+- [Learn DBOS Rust](https://docs.dbos.dev/rust/programming-guide.md): DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.
+- [Add DBOS to an Existing Rust App](https://docs.dbos.dev/rust/integrating-dbos.md): DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.
 - [Rust Durable Workflows](https://docs.dbos.dev/rust/tutorials/workflow-tutorial.md): Workflows provide durable execution so you can write programs that are resilient to any failure.
 - [Rust Workflow Steps and Retries](https://docs.dbos.dev/rust/tutorials/step-tutorial.md): When using DBOS workflows, you should call any function that performs complex operations or accesses external APIs or services as a step.
 - [Rust Durable Task Queues](https://docs.dbos.dev/rust/tutorials/queue-tutorial.md): You can use queues to run many workflows at once with managed concurrency.
@@ -129,6 +129,7 @@ DBOS supports Python, TypeScript, Go, Java, and Rust. Every page linked below is
 - [Rust Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/rust/tutorials/scheduled-workflows.md): You can schedule DBOS workflows to run on a cron schedule.
 - [Upgrading Rust Workflow Code](https://docs.dbos.dev/rust/tutorials/upgrading-workflows.md): A challenge encountered when operating long-running durable workflows in production is how to deploy breaking changes without disrupting in-progress workflows.
 - [Serialization in Rust](https://docs.dbos.dev/rust/tutorials/serialization.md): DBOS records workflow inputs and results, step results, events, messages and stream values in the system database.
+- [External Storage in Rust](https://docs.dbos.dev/rust/tutorials/external-storage.md): Keep large objects in S3 or on disk and pass small references between Rust workflows and steps.
 - [Async Runtimes in Rust](https://docs.dbos.dev/rust/tutorials/async-runtimes.md): DBOS for Rust runs on Tokio by default, and also on smol and async-global-executor.
 - [Testing Rust DBOS Apps](https://docs.dbos.dev/rust/tutorials/testing.md): A DBOS workflow is an ordinary async fn, so you can test it at two levels: as plain code, without a database, and as a durable workflow, against a real Postgres.
 - [DBOS Rust SDK on GitHub](https://github.com/dbos-inc/dbos-transact-rust): Source code for DBOS Transact Rust.

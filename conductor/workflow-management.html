@@ -15,8 +15,8 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.80ffdf00.css">
-<script src="/assets/js/runtime~main.c6469887.js" defer="defer"></script>
-<script src="/assets/js/main.43f1b10a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.7c98ab22.js" defer="defer"></script>
+<script src="/assets/js/main.e24871eb.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -58,8 +58,8 @@ The workflow then re-executes from the selected step, replaying the recorded out
 Unlike forking, rewinding modifies the original workflow instead of creating a copy, so other code that refers to the workflow by its ID keeps working.
 Rewinding can&#x27;t be undone, and steps that re-execute repeat their side effects.</p>
 <p>You can only rewind a workflow that has completed (<code>SUCCESS</code>, <code>ERROR</code>, <code>CANCELLED</code>, or <code>MAX_RECOVERY_ATTEMPTS_EXCEEDED</code>); cancel a running workflow before rewinding it.
-Rewinding requires DBOS Transact Python 3.1.0, TypeScript 5.1.0, or Go 1.5.0 or later.
-For more on rewinding, see Workflow Management for <a class="" href="/python/tutorials/workflow-management#rewinding-workflows">Python</a>, <a class="" href="/typescript/tutorials/workflow-management#rewinding-workflows">TypeScript</a>, or <a class="" href="/golang/tutorials/workflow-management#rewinding-workflows">Go</a>.</p>
+Rewinding requires DBOS Transact Python 3.1.0, TypeScript 5.1.0, Go 1.5.0, or Rust 0.7 or later.
+For more on rewinding, see Workflow Management for <a class="" href="/python/tutorials/workflow-management#rewinding-workflows">Python</a>, <a class="" href="/typescript/tutorials/workflow-management#rewinding-workflows">TypeScript</a>, <a class="" href="/golang/tutorials/workflow-management#rewinding-workflows">Go</a>, or <a class="" href="/rust/tutorials/workflow-management#rewinding-workflows">Rust</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="exporting-workflows">Exporting Workflows<a href="#exporting-workflows" class="hash-link" aria-label="Direct link to Exporting Workflows" title="Direct link to Exporting Workflows" translate="no">​</a></h2>
 <p>You can export a workflow from one application to another by clicking the &quot;Export&quot; button in the workflow details panel.
 This copies all information on that workflow (and optionally its children) to the other application&#x27;s system database.

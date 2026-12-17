@@ -15,8 +15,8 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.80ffdf00.css">
-<script src="/assets/js/runtime~main.c6469887.js" defer="defer"></script>
-<script src="/assets/js/main.43f1b10a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.7c98ab22.js" defer="defer"></script>
+<script src="/assets/js/main.e24871eb.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -132,10 +132,10 @@ Learn more in the <a class="" href="/typescript/tutorials/scheduled-workflows">s
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="codecs-and-encryption">Codecs and Encryption<a href="#codecs-and-encryption" class="hash-link" aria-label="Direct link to Codecs and Encryption" title="Direct link to Codecs and Encryption" translate="no">​</a></h2>
 <p>In Temporal, you can define a codec to encrypt workflow information before it is stored on a Temporal server to limit Temporal&#x27;s access to sensitive data.
 In DBOS, this is rarely necessary because data is stored <strong>only</strong> in your own database.
-However, if it is necessary to store sensitive data encrypted, you can use a custom serializer (<a class="" href="/python/reference/contexts#custom-serialization">Python</a>, <a class="" href="/typescript/reference/configuration#custom-serialization">TypeScript</a>) to encrypt your data before storing it and decrypt it before retrieving it.</p>
+However, if it is necessary to store sensitive data encrypted, you can use a custom serializer (<a class="" href="/python/reference/contexts#custom-serialization">Python</a>, <a class="" href="/typescript/reference/configuration#custom-serialization">TypeScript</a>, <a class="" href="/rust/tutorials/serialization#custom-serializers">Rust</a>) to encrypt your data before storing it and decrypt it before retrieving it.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="large-payloads">Large Payloads<a href="#large-payloads" class="hash-link" aria-label="Direct link to Large Payloads" title="Direct link to Large Payloads" translate="no">​</a></h2>
 <p>Temporal limits the size of workflow and activity payloads, so large data is usually stored in blob storage and passed by reference (the &quot;claim check&quot; pattern), often implemented with a custom codec.
-In DBOS, use external storage (<a class="" href="/python/tutorials/external-storage">Python</a>, <a class="" href="/typescript/tutorials/external-storage">TypeScript</a>, <a class="" href="/golang/tutorials/external-storage">Go</a>) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.</p>
+In DBOS, use external storage (<a class="" href="/python/tutorials/external-storage">Python</a>, <a class="" href="/typescript/tutorials/external-storage">TypeScript</a>, <a class="" href="/golang/tutorials/external-storage">Go</a>, <a class="" href="/rust/tutorials/external-storage">Rust</a>) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="whats-different-in-dbos">What&#x27;s Different in DBOS<a href="#whats-different-in-dbos" class="hash-link" aria-label="Direct link to What&#x27;s Different in DBOS" title="Direct link to What&#x27;s Different in DBOS" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="no-orchestration-server">No Orchestration Server<a href="#no-orchestration-server" class="hash-link" aria-label="Direct link to No Orchestration Server" title="Direct link to No Orchestration Server" translate="no">​</a></h3>
 <p>DBOS has no central server to manage, operate, or scale. Your workflows run in your application process and checkpoint directly to your database. This eliminates a major source of operational complexity and latency.</p>

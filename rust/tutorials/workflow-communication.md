@@ -51,6 +51,8 @@ Workflows can call [`dbos::recv`](https://docs.rs/dbos/latest/dbos/fn.recv.html)
 Each call waits for and consumes the next message to arrive on the topic, returning `None` if the wait times out.
 If the topic is `None`, it receives messages sent with no topic.
 
+If your workflows wait a long time for messages, use [`dbos::recv_suspend`](../reference/methods.md#recv_suspend) to [suspend](./workflow-tutorial.md#suspending-workflows) them while they wait, so they use no memory or queue capacity.
+
 #### Messages Example
 
 Messages are especially useful for sending notifications to a workflow.

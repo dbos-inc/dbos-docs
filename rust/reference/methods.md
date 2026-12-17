@@ -8,7 +8,7 @@
 Don't capture the `DBOS` instance in a workflow to call its methods: the instance owns the workflow, so the two would keep each other alive.
 To start a child workflow, capture the child's `WorkflowRef` instead: it doesn't keep the instance alive.
 
-Most free functions and methods return a [`PendingStep`](./workflows-steps.md#pendingstep), which takes its step ID when it is built, or a [`PendingStart`](./workflows-steps.md#pendingstart) for calls that start a workflow. The exceptions are noted below: `patch`, `join_workflows`, the stream readers and `retrieve_workflow`.
+Most free functions and methods return a [`PendingStep`](./workflows-steps.md#pendingstep), which takes its step ID when it is built, or a [`PendingStart`](./workflows-steps.md#pendingstart) for calls that start a workflow. The exceptions are noted below: `patch`, `join_workflows`, the stream readers, `load_external_object`, `retrieve_workflow`, and the `_suspend` waits, which return a [`PendingSuspend`](./workflows-steps.md#pendingsuspend).
 The free functions take the calling workflow's error type `E`, so `?` works on them in any workflow.
 
 Full API documentation is on [docs.rs](https://docs.rs/dbos/latest/dbos/).
@@ -65,6 +65,17 @@ Durations too long to store are refused with `Error::InvalidArgument`.
 ```rust
 dbos::sleep(Duration::from_secs(24 * 60 * 60)).await?;
 ```
+
+### sleep_suspend
+
+```rust
+pub fn sleep_suspend<E: DurableError>(duration: Duration) -> PendingSuspend<'static, (), E>;
+```
+
+[`sleep`](#sleep), but [suspending the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the wake time, so it uses no memory or queue capacity while it sleeps.
+A sleep with one second or less left waits in memory.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
+When it suspends, it returns `Error::WorkflowSuspended`: return that from the workflow with `?`.
 
 ## Messages
 
@@ -136,6 +147,17 @@ Workflow body only: it returns `Error::InsideStep` inside a step and `Error::Not
 ```rust
 let status: Option<String> = dbos::recv(Some("payment_status"), Duration::from_secs(3600)).await?;
 ```
+
+### recv_suspend
+
+```rust
+pub fn recv_suspend<'a, T: DeserializeOwned, E: DurableError>(topic: Option<&'a str>, timeout: Duration) -> PendingSuspend<'a, Option<T>, E>;
+```
+
+[`recv`](#recv), but [suspending the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until a message arrives on the topic or the timeout passes.
+If a message is already waiting, it returns it without suspending.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
+When it suspends, it returns `Error::WorkflowSuspended`: return that from the workflow with `?`.
 
 ## Events
 
@@ -248,30 +270,31 @@ A [`WorkflowHandle`](./workflows-steps.md#workflowhandle) to an existing workflo
 
 ```rust
 impl DBOS {
-    pub fn list_workflows<'a>(&self, filter: &'a WorkflowFilter<'a>) -> PendingStep<'a, Vec<WorkflowRecord>>;
+    pub fn list_workflows<'a>(&self, filter: &'a WorkflowFilter<'a>) -> PendingStep<'a, Vec<WorkflowStatus>>;
 }
 // Free function: dbos::list_workflows(filter)
 ```
 
 The workflows matching a [`WorkflowFilter`](https://docs.rs/dbos/latest/dbos/sysdb/types/struct.WorkflowFilter.html), oldest first unless `sort_desc` is set.
-Build a filter with `..WorkflowFilter::default()`; every field narrows the result, and an empty one doesn't filter:
+Build a filter with `..WorkflowFilter::default()`; every field narrows the result, and a field left at its default doesn't filter:
 
 - **workflow_ids**, **workflow_id_prefixes**: By ID, or ID prefix.
 - **names**: Registered workflow names.
-- **status**: [`WorkflowStatus`](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.WorkflowStatus.html) values.
+- **status**: [`WorkflowState`](./workflows-steps.md#workflowstate) values.
 - **app_versions**, **executor_ids**, **authenticated_users**: By version, executor, or user.
-- **queue_names**, **queues_only**: By queue, or only workflows that were enqueued.
+- **queue_names**: By queue.
+- **queues_only**: Only workflows on a queue. With no `status`, it also returns only unfinished ones: `ENQUEUED`, `DELAYED`, `PENDING` and `SUSPENDED`. To include finished ones, name their statuses too.
 - **schedule_names**: Workflows started by these schedules.
 - **deduplication_ids**, **is_debounced**: By deduplication ID, or whether a debouncer created them.
 - **parent_workflow_ids**, **has_parent**: By parent, or whether there is one.
 - **forked_from**, **is_fork**, **was_forked_from**: Fork lineage.
 - **created_after**/**created_before**, **started_after**/**started_before**, **completed_after**/**completed_before**: Time ranges.
-- **attributes**: JSON the workflow's attributes must contain, such as `r#"{"customer": "acme"}"#`.
+- **attributes**: A JSON object the workflow's attributes must contain, such as `r#"{"customer": "acme"}"#`.
 - **app_scope**: Whose workflows: [`AppScope`](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.AppScope.html)`::Unset` (default: this application's and unclaimed ones for a search, every application's for a lookup by ID), `Any`, or `Named(names)`.
 - **limit**, **offset**, **sort_desc**: Paging and order.
 - **load_input**, **load_output**: Whether to read the encoded input and output.
 
-Each [`WorkflowRecord`](https://docs.rs/dbos/latest/dbos/sysdb/types/struct.WorkflowRecord.html) carries the workflow's ID, status, name, encoded input, output and error, executor, app version, recovery attempts, queue, timestamps, parent and fork lineage, deduplication ID, priority, partition key, schedule, timeout and deadline, delay, and attributes.
+Each [`WorkflowStatus`](./workflows-steps.md#workflowstatus) carries the workflow's ID, state, name, encoded input, output and error, executor, app version, recovery attempts, queue, timestamps, parent and fork lineage, deduplication ID, priority, partition key, schedule, timeout and deadline, delay, and attributes.
 
 ### list_workflow_steps
 
@@ -297,7 +320,8 @@ impl DBOS {
 // Free functions: dbos::cancel_workflow(id), dbos::cancel_workflows(ids, children)
 ```
 
-Mark workflows `CANCELLED` and remove enqueued ones from their queues.
+Mark workflows `CANCELLED`, so that enqueued ones aren't dequeued.
+A cancelled workflow keeps its queue, which [`resume`](#resume) returns it to.
 A running workflow isn't interrupted: the execution running it loses ownership, and its step in progress runs to its end but fails when it tries to record its result. That step, any later call that checkpoints, and a preemptible step all fail with `Error::WorkflowCancelled`.
 `cancel_all` returns the IDs it cancelled.
 [`Children`](https://docs.rs/dbos/latest/dbos/enum.Children.html)`::Include` also cancels every descendant; `Skip` only the workflows named.
@@ -314,8 +338,16 @@ impl DBOS {
 // Free functions: dbos::resume_workflow(id), dbos::resume_workflow_with(id, options), dbos::resume_workflows(ids, options)
 ```
 
-Resume workflows from their last recorded step: a cancelled workflow, one that exceeded its recovery attempts, or an enqueued one, bypassing its queue.
-The workflow is put on DBOS's internal queue, or the queue named by [`ResumeOptions`](https://docs.rs/dbos/latest/dbos/struct.ResumeOptions.html)`::queue_name`, and its recovery-attempt count is reset.
+Resume workflows from their last recorded step: a cancelled workflow, one that exceeded its recovery attempts, or a delayed one, without waiting for its delay to end.
+A suspended workflow is resumed too, but suspends again on the same wait unless that wait is over.
+Resuming a finished workflow (`SUCCESS` or `ERROR`) leaves it as it is.
+Each workflow is enqueued and its recovery-attempt count is reset.
+
+[`ResumeOptions`](https://docs.rs/dbos/latest/dbos/struct.ResumeOptions.html) fields:
+- **queue_name**: The queue to resume on. Default: the workflow's own queue, under that queue's limits, or DBOS's internal queue for a workflow that has none.
+- **queue_partition_key**: Its partition on that queue. Default: the workflow's own.
+
+If the workflow's queue has been deleted, or no process listens to it, the workflow stays `ENQUEUED`; name another queue, such as `dbos::sysdb::INTERNAL_QUEUE`, to run it.
 Returns a handle to each.
 A workflow can't resume itself.
 
@@ -334,7 +366,7 @@ Start a new workflow that copies the original's input and its steps before `star
 [`Fork`](https://docs.rs/dbos/latest/dbos/struct.Fork.html): `original_id`, `start_step`, and `forked_id` (default: generated).
 [`ForkOptions`](https://docs.rs/dbos/latest/dbos/struct.ForkOptions.html), shared by every fork of a call:
 - **app_version**: The version that runs the fork. Default: the original's.
-- **queue_name**, **queue_partition_key**: The queue the fork is enqueued on. Default: DBOS's internal queue. A partitioned queue needs a key.
+- **queue_name**, **queue_partition_key**: The queue the fork is enqueued on. Default: the original's queue and partition key, or DBOS's internal queue if it has none. A partitioned queue needs a key. The fork also keeps the original's priority.
 - **timeout**: The fork's timeout. Default: `None`, no deadline.
 - **replacement_children**: `(original_child_id, new_child_id)` pairs, pointing the fork's recorded child starts at children that were forked too.
 
@@ -349,8 +381,9 @@ impl DBOS {
 ```
 
 Re-run a finished workflow (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`) under the same ID: its steps from `start_step` on are discarded, its outcome cleared, and it is re-enqueued.
-[`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html): `start_step` (default 0, the whole workflow), `app_version`, `queue_name`, `queue_partition_key`.
-Rewinding an unfinished workflow returns `dbos::sysdb::Error::WorkflowNotRewindable`; cancel it first.
+[`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html): `start_step` (default 0, the whole workflow), and `app_version`, `queue_name` and `queue_partition_key`, each of which the workflow keeps unless you set it.
+Rewinding an unfinished workflow (`PENDING`, `ENQUEUED`, `DELAYED` or `SUSPENDED`) returns `dbos::sysdb::Error::WorkflowNotRewindable`; cancel it first.
+An unknown ID returns `dbos::sysdb::Error::NonExistentWorkflow`.
 
 ### delete
 
@@ -363,7 +396,7 @@ impl DBOS {
 ```
 
 Remove workflows and everything recorded for them: steps, input, outcome, events, messages and streams.
-A running workflow is deleted too, and its execution fails at its next step; cancel it first.
+A running workflow is deleted too: its execution stops at its next durable call, and code awaiting its result gets `Error::WorkflowNotFound`, except through a handle from [`retrieve_workflow`](#retrieve_workflow), which keeps waiting for the workflow to appear. Cancel it first.
 An unknown ID is not an error.
 `delete_all` returns how many workflows it deleted.
 
@@ -394,6 +427,69 @@ An unknown workflow ID fails with `dbos::sysdb::Error::NonExistentWorkflow`.
 ### select_workflow and join_workflows
 
 `DBOS::select_workflow(ids)` and `DBOS::join_workflows(ids)` are the outside-a-workflow forms of [`select_workflow`](./workflows-steps.md#select_workflow) and [`join_workflows`](./workflows-steps.md#join_workflows).
+
+## External Storage
+
+Store large objects outside the system database; see the [external storage tutorial](../tutorials/external-storage.md).
+Requires [`Config::external_stores`](./configuration.md#dbos-enterprise-extensions-settings).
+
+### store_external_object
+
+```rust
+pub fn store_external_object<V: ExternalObject, E: DurableError>(value: V) -> PendingStep<'static, ExternalObjectRef<V::Stored>, E>;
+pub fn store_external_object_with<V: ExternalObject, E: DurableError>(value: V, options: StoreExternalObjectOptions) -> PendingStep<'static, ExternalObjectRef<V::Stored>, E>;
+
+impl DBOS {
+    pub fn store_external_object<V: ExternalObject>(&self, value: V) -> PendingStep<'static, ExternalObjectRef<V::Stored>>;
+    pub fn store_external_object_with<V: ExternalObject>(&self, value: V, options: StoreExternalObjectOptions) -> PendingStep<'static, ExternalObjectRef<V::Stored>>;
+}
+```
+
+Store `value` and return an [`ExternalObjectRef`](#externalobjectref) to it.
+Pass a reference to a serializable value (`&report`), or [`ExternalBytes`](https://docs.rs/dbos/latest/dbos/struct.ExternalBytes.html)`(bytes)` to store bytes as they are.
+From a workflow body it is recorded as a step; inside a step it runs plainly.
+Outside a workflow, call the method and set `owner`.
+
+[`StoreExternalObjectOptions`](https://docs.rs/dbos/latest/dbos/struct.StoreExternalObjectOptions.html) fields:
+- **owner**: The ID of the workflow that owns the object. Default: the calling workflow. Required outside a workflow.
+- **key**: The object's key among its owner's objects. Storing under the same key again overwrites it. Default: a random key. A key is up to 512 characters, in segments separated by `/`, each starting with a letter or digit and containing only letters, digits, `.`, `_`, `=` and `-`.
+- **store_id**: The store to use. Required if several are configured.
+- **cache**: Whether to keep the object in memory while the calling workflow runs in this process. Default: `true`.
+- **serialization**: A [`SerializationFormat`](./workflows-steps.md#serializationformat) for the value.
+
+### load_external_object
+
+```rust
+pub async fn load_external_object<T: Loadable + ?Sized>(object: &ExternalObjectRef<T>) -> dbos::Result<T::Value>;
+pub async fn load_external_object_with<T: Loadable + ?Sized>(object: &ExternalObjectRef<T>, options: LoadExternalObjectOptions) -> dbos::Result<T::Value>;
+```
+
+Load the value a reference refers to, checking it against the size and SHA-256 hash in the reference.
+Call it from a step: a workflow body is refused with `Error::InWorkflowBody`.
+Outside a workflow, call the `DBOS` method of the same name.
+[`LoadExternalObjectOptions`](https://docs.rs/dbos/latest/dbos/struct.LoadExternalObjectOptions.html) has `cache` (default `true`).
+
+It fails with `Error::ExternalObjectMissing` if the store no longer has the object, and `Error::ExternalObjectIntegrity` if it has changed.
+
+### ExternalObjectRef
+
+A small, serializable reference to a stored object, which you can return from a step or workflow or pass as a workflow input.
+[`ExternalObjectRef<T>`](https://docs.rs/dbos/latest/dbos/struct.ExternalObjectRef.html) is typed by the value it loads; `cast::<U>()` changes the type.
+Bytes stored with `ExternalBytes` load as a `Vec<u8>`.
+
+### ExternalStore
+
+```rust
+#[async_trait]
+pub trait ExternalStore: Send + Sync + 'static {
+    fn store_id(&self) -> &str;
+    async fn put(&self, key: &str, data: Bytes) -> Result<(), Box<dyn Error + Send + Sync>>;
+    async fn get(&self, key: &str) -> Result<Option<Bytes>, Box<dyn Error + Send + Sync>>;
+    async fn delete(&self, keys: &[String]) -> Result<(), Box<dyn Error + Send + Sync>>;
+}
+```
+
+A place to keep external objects. The `dbos-enterprise` crate provides two, and you can [write your own](../tutorials/external-storage.md#custom-stores).
 
 ## Schedules
 
@@ -437,7 +533,7 @@ The scheduled workflow takes a [`ScheduledWorkflowInput<C>`](https://docs.rs/dbo
 pub fn create_schedule<'a>(&self, spec: &'a ScheduleSpec) -> PendingStep<'a, ()>;
 ```
 
-Create a schedule. Fails if the name is taken, the cron expression or timezone is invalid, this process hasn't registered the workflow, or the queue isn't registered.
+Create a schedule. Fails if the name is taken, the cron expression or timezone is invalid, this process hasn't registered the workflow, or the queue isn't registered (`dbos::sysdb::Error::NotRegistered`).
 
 ### apply_schedules
 
@@ -541,3 +637,4 @@ impl<'a> DebouncerClient<'a> {
 ```
 
 A debouncer for a [`Client`](./client.md). Its fields are `client`, `workflow` (a `QualifiedWorkflowName`), `queue` (required, a `&str`), `serialization`, `timeout`, `attributes`, `app_version`, `app_name` and `debounce_timeout`.
+Unlike other client calls, a `DebouncerClient`'s `debounce` isn't recorded when called from a workflow, so call it from a step. It needs a client connected to the system database.

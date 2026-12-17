@@ -140,7 +140,7 @@ async fn backfill(dbos: &DBOS) -> dbos::Result<()> {
 ```
 
 To have an executor backfill the ticks it missed whenever it starts (after a restart or a deploy), set `automatic_backfill: true` on the `ScheduleSpec`.
-`apply_schedules`, `backfill_schedule` and `trigger_schedule` can't be called from inside a workflow, because none of them is recorded as a step.
+`apply_schedules`, `backfill_schedule` and `trigger_schedule` can't be called on `DBOS` from inside a workflow, because none of them is recorded as a step.
 
 ### Scheduling to Queues
 
@@ -156,6 +156,7 @@ fn on_a_queue(spec: &mut ScheduleSpec) {
 ### Managing Schedules from Another Application
 
 A [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) has the same schedule operations.
+It must be connected to the system database, not through Conductor.
 It has no registered workflows, so build the spec with [`ScheduleSpec::for_workflow`](https://docs.rs/dbos/latest/dbos/struct.ScheduleSpec.html#method.for_workflow), which names the workflow instead:
 
 ```rust

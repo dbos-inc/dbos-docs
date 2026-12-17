@@ -15,8 +15,8 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.80ffdf00.css">
-<script src="/assets/js/runtime~main.c6469887.js" defer="defer"></script>
-<script src="/assets/js/main.43f1b10a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.7c98ab22.js" defer="defer"></script>
+<script src="/assets/js/main.e24871eb.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -443,7 +443,7 @@ If called from within a workflow, the operation is recorded as a step.</p>
 <li class=""><code>polling_interval_sec</code>: The minimum interval at which DBOS polls the database for new workflows on this queue. The actual interval includes random jitter and increases with backoff under contention, then scales back down when contention clears.</li>
 <li class=""><code>on_conflict</code>: How to behave when a queue with this name already exists in the system database:<!-- -->
 <ul>
-<li class=""><code>&quot;update_if_latest_version&quot;</code> (default): overwrite the existing configuration only if the running application is the latest registered <a href="#version-management" class="">application version</a>. This prevents older versions in a rolling deploy from overwriting a newer configuration.</li>
+<li class=""><code>&quot;update_if_latest_version&quot;</code> (default): overwrite the existing configuration only if the running application is the latest registered <a href="#version-management" class="">application version</a>. This prevents older versions in a rolling deploy from overwriting a newer configuration. <code>DBOS.launch()</code> registers new application versions.</li>
 <li class=""><code>&quot;always_update&quot;</code>: always overwrite the existing configuration.</li>
 <li class=""><code>&quot;never_update&quot;</code>: leave the existing configuration unchanged.</li>
 </ul>
@@ -850,7 +850,7 @@ May not be called from within a workflow.</p>
 <p>Enqueue (on the schedule&#x27;s <code>queue_name</code>, or an internal queue if it has none) all executions of a schedule that would have run between <code>start</code> and <code>end</code> (both exclusive).
 Each execution uses the same deterministic workflow ID as the live scheduler, so already-executed times are skipped.
 May not be called from within a workflow.</p>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="trigger_schedule">trigger_schedule<a href="#trigger_schedule" class="hash-link" aria-label="Direct link to trigger_schedule" title="Direct link to trigger_schedule" translate="no">  ​</a></h3>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="trigger_schedule">trigger_schedule<a href="#trigger_schedule" class="hash-link" aria-label="Direct link to trigger_schedule" title="Direct link to trigger_schedule" translate="no">​</a></h3>
 <div class="language-python codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#f8f8f2;--prism-background-color:#272822"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-python codeBlock_bY9V thin-scrollbar" style="color:#f8f8f2;background-color:#272822"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#f8f8f2"><span class="token plain">DBOS</span><span class="token punctuation" style="color:rgb(199, 146, 234)">.</span><span class="token plain">trigger_schedule</span><span class="token punctuation" style="color:rgb(199, 146, 234)">(</span><span class="token plain">schedule_name</span><span class="token punctuation" style="color:rgb(199, 146, 234)">:</span><span class="token plain"> </span><span class="token builtin" style="color:#e6db74">str</span><span class="token punctuation" style="color:rgb(199, 146, 234)">)</span><span class="token plain"> </span><span class="token operator" style="color:#66d9ef">-</span><span class="token operator" style="color:#66d9ef">&gt;</span><span class="token plain"> WorkflowHandle</span><span class="token punctuation" style="color:rgb(199, 146, 234)">[</span><span class="token boolean" style="color:#ae81ff">None</span><span class="token punctuation" style="color:rgb(199, 146, 234)">]</span><br></div></code></pre></div></div>
 <p>Immediately enqueue (on the schedule&#x27;s <code>queue_name</code>, or an internal queue if it has none) the scheduled workflow at the current time.
 May not be called from within a workflow.</p>

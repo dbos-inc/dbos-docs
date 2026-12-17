@@ -20,13 +20,14 @@ Don't capture the `DBOS` instance in a workflow to call its methods: the free fu
 
 ## Listing Workflows
 
-You can list your application's workflows with [`list_workflows`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.list_workflows), which takes a [`WorkflowFilter`](https://docs.rs/dbos/latest/dbos/sysdb/types/struct.WorkflowFilter.html).
-The filter can select workflows by ID or ID prefix, name, status, queue, application version, creation and completion time, parent, and more:
+You can list your application's workflows with [`list_workflows`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.list_workflows), which takes a [`WorkflowFilter`](https://docs.rs/dbos/latest/dbos/struct.WorkflowFilter.html).
+The filter can select workflows by ID or ID prefix, name, status, queue, application version, creation and completion time, parent, and more.
+It returns a [`WorkflowStatus`](../reference/workflows-steps.md#workflowstatus) for each:
 
 ```rust
 async fn list_errors(dbos: &DBOS) -> dbos::Result<()> {
     let filter = WorkflowFilter {
-        status: vec![WorkflowStatus::Error],
+        status: vec![WorkflowState::Error],
         limit: Some(20),
         sort_desc: true,
         ..WorkflowFilter::default()
@@ -37,6 +38,33 @@ async fn list_errors(dbos: &DBOS) -> dbos::Result<()> {
             workflow.workflow_id, workflow.name, workflow.error
         );
     }
+    Ok(())
+}
+```
+
+To list the work that is waiting or running on your queues, set `queues_only: true`.
+With no `status`, that returns only workflows that haven't finished; to see finished ones, name their statuses too:
+
+```rust
+async fn show_queues(dbos: &DBOS) -> dbos::Result<()> {
+    let filter = WorkflowFilter {
+        queues_only: true,
+        ..WorkflowFilter::default()
+    };
+    for workflow in dbos.list_workflows(&filter).await? {
+        println!("{:?}: {}", workflow.queue_name, workflow.workflow_id);
+    }
+    Ok(())
+}
+```
+
+To check on one workflow, use its handle's [`status`](../reference/workflows-steps.md#workflowhandlestatus):
+
+```rust
+async fn show_status(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
+    let handle = dbos.retrieve_workflow::<(), dbos::EngineOnly>(workflow_id)?;
+    let workflow = handle.status().await?;
+    println!("{} is {}", workflow.workflow_id, workflow.status.as_str());
     Ok(())
 }
 ```
@@ -103,7 +131,7 @@ async fn cancel_tree(dbos: &DBOS, workflow_ids: &[&str]) -> dbos::Result<()> {
 }
 ```
 
-If the workflow is enqueued, cancelling removes it from the queue.
+If the workflow is enqueued, delayed or [suspended](./workflow-tutorial.md#suspending-workflows), cancelling it means it never starts or wakes.
 If the workflow is currently executing, cancelling sets its status to `CANCELLED` and takes the workflow away from the execution running it. That execution isn't interrupted: a step in progress runs to its end, but its result is no longer recorded, so the step runs again if the workflow is resumed. The step in progress fails with `Error::WorkflowCancelled` when it tries to record its result, and so does any later call that checkpoints.
 Don't ignore that error to continue execution: return it, which is what `?` does.
 A step marked [`preemptible`](./step-tutorial.md#step-timeouts) stops as soon as DBOS sees the cancellation, instead of running to its end, and fails with the same error.
@@ -120,8 +148,9 @@ When the awaiter is itself a workflow, this outcome is checkpointed like any oth
 ## Resuming Workflows
 
 You can resume a workflow from its last completed step with [`resume`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.resume).
-You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
-You can also use this to start an enqueued workflow immediately, bypassing its queue.
+You can use this to resume workflows that are cancelled or that have passed their [recovery limit](./workflow-tutorial.md#limiting-recoveries).
+You can also use this to run a delayed workflow without waiting for its delay to end.
+A [suspended](./workflow-tutorial.md#suspending-workflows) workflow is resumed at once too, but it suspends again on the same wait unless that wait is over: a sleep keeps its recorded wake time, and a receive or an await still needs its message or the awaited workflow's result.
 `resume` returns a handle to the resumed workflow; its type parameters state the workflow's result and error types.
 
 ```rust
@@ -134,7 +163,9 @@ async fn resume_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 
 Resuming restarts the workflow function from the beginning, but every checkpointed step replays its recorded result instead of re-executing, so only unfinished work runs again.
 Resuming also resets the workflow's recovery-attempt counter.
-`resume_with` puts the workflow on a queue of your choice instead of DBOS's internal queue, so a resumed backlog can run under that queue's limits.
+A resumed workflow returns to the queue it was enqueued on, with the same partition key, and waits there for capacity under that queue's limits.
+A workflow that wasn't enqueued runs on DBOS's internal queue, which has no limits.
+To choose another queue, use [`resume_with`](../reference/methods.md#resume).
 
 Resuming, like cancelling, rewinding, or recovering a workflow, takes ownership of it away from any execution still running it, so a stale execution can no longer checkpoint over the current owner.
 See [Concurrent Executions](../../explanations/concurrent-executions.md).
@@ -146,7 +177,8 @@ When you fork a workflow, DBOS generates a new workflow with a new workflow ID, 
 
 Forking a workflow is useful for recovering from outages in downstream services (by forking from the step that failed after the outage is resolved) or for "patching" workflows that failed due to a bug in a previous application version (by forking from the bugged step to an application version on which the bug is fixed).
 
-You can fork a workflow with [`fork`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork), or with [`fork_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork_with) and [`ForkOptions`](https://docs.rs/dbos/latest/dbos/struct.ForkOptions.html) to choose the fork's application version, queue, timeout, and ID (the `forked_id` field of `Fork`):
+You can fork a workflow with [`fork`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork), or with [`fork_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork_with) and [`ForkOptions`](https://docs.rs/dbos/latest/dbos/struct.ForkOptions.html) to choose the fork's application version, queue, timeout, and ID (the `forked_id` field of `Fork`).
+By default, the fork runs on the original's version and on its queue, with the same partition key and priority:
 
 ```rust
 async fn fork_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
@@ -176,10 +208,11 @@ The difference between rewind and fork is that fork creates a copy of the workfl
 Because the rewound workflow keeps its original ID, other workflows and clients can keep sending messages to it and reading its events and streams, and its child workflows keep the same IDs.
 Rewinding is useful when other code refers to a workflow by its ID, for example when the ID is an idempotency key derived from an order or request ID.
 
-You can only rewind a workflow that has finished (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); cancel a running workflow before rewinding it.
+You can only rewind a workflow that has finished (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); cancel any other workflow before rewinding it.
 Like forking, you can rewind a workflow onto a new application version to "patch" a workflow that failed due to a bug.
 
-You can rewind a workflow with [`rewind`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind), or with [`rewind_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind_with) and [`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html) to choose the step:
+You can rewind a workflow with [`rewind`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind), or with [`rewind_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind_with) and [`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html) to choose the step.
+By default, the workflow keeps its application version and its queue:
 
 ```rust
 async fn rewind_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
@@ -200,11 +233,29 @@ async fn rewind_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 
 [`delete`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.delete) removes a workflow and everything recorded for it: its steps, inputs, outcome, events, messages and streams.
 `delete_all` deletes many at once, and takes `Children::Include` to delete their descendants too.
-Deleting a running workflow makes its execution fail at its next step, so cancel it first.
+Deleting a running workflow stops its execution at its next step, so cancel it first.
+Code awaiting its result gets `Error::WorkflowNotFound`, except through a handle from `retrieve_workflow`, which keeps waiting: to that handle, a workflow with no row may be one that hasn't been created yet.
+To delete old workflows automatically, set a [retention policy](../../conductor/retention.md) in Conductor.
 
 ```rust
 async fn delete_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
     dbos.delete(workflow_id).await?;
+    Ok(())
+}
+```
+
+## Recovering Workflows
+
+When DBOS launches, it recovers the workflows that a previous run with the same executor ID and application version left `PENDING`.
+In a distributed application, connect to [Conductor](../../conductor/distributed-recovery.md), which detects when an executor stops and recovers its workflows on another one.
+
+Without Conductor, you can recover a stopped executor's workflows yourself with [`recover_workflows`](../reference/lifecycle.md#recover_workflows), which re-enqueues them and returns their IDs.
+Only name executors that have stopped:
+
+```rust
+async fn recover_example(dbos: &DBOS) -> dbos::Result<()> {
+    let recovered = dbos.recover_workflows(&["worker-3"]).await?;
+    println!("Recovered {} workflows", recovered.len());
     Ok(())
 }
 ```

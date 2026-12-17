@@ -65,7 +65,7 @@ For example, let's say you have an API server and a data processing service.
 You're using DBOS to build a durable data pipeline in the data processing service.
 When the API server receives a request, it should enqueue the data pipeline for execution on the data processing service.
 
-You can use the DBOS [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) to enqueue workflows from outside your DBOS application by connecting directly to your DBOS application's system database.
+You can use the DBOS [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) to enqueue workflows from outside your DBOS application, by connecting directly to its system database or [through Conductor](../reference/client.md#connecting-through-conductor).
 Since the client is designed to be used from outside your DBOS application, workflow and queue names must be specified explicitly, and the handle's type parameters state what the workflow returns.
 For example, this code enqueues the `data_pipeline` workflow on the `pipeline_queue` queue with a `ProcessInput` argument:
 
@@ -216,13 +216,16 @@ async fn reconfigure(dbos: &DBOS) -> dbos::Result<()> {
 :::warning
 If your application calls `register_queue` on startup with `AlwaysUpdate`, or with `UpdateIfLatestVersion` from the latest version, the next process to start overwrites settings you applied at runtime.
 Either update the `register_queue` call to match the new configuration, or register with `NeverUpdate` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `dbos.launch()`.
+From then on, older versions that call `register_queue` with [`UpdateIfLatestVersion`](../reference/queues.md#register_queue) leave existing queues unchanged.
 :::
 
 ## Deduplication
 
 You can set a deduplication ID for an enqueued workflow with the `deduplication_id` field of its `QueueRequest`.
 At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue.
-If a workflow with a deduplication ID is currently enqueued or actively executing (status `ENQUEUED` or `PENDING`), subsequent attempts to enqueue a workflow with the same deduplication ID in the same queue fail with `dbos::sysdb::Error::QueueDeduplicated`.
+If a workflow with a deduplication ID is currently enqueued, delayed, suspended, or actively executing (status `ENQUEUED`, `DELAYED`, `SUSPENDED`, or `PENDING`), subsequent attempts to enqueue a workflow with the same deduplication ID in the same queue fail with `dbos::sysdb::Error::QueueDeduplicated`.
 
 For example, this is useful if you only want to have one workflow active at a time per user&mdash;set the deduplication ID to the user's ID.
 
@@ -374,12 +377,14 @@ To have a process dequeue only from some queues (for example, to run GPU-heavy w
 
 ```rust
 fn listen_config() -> dbos::Config {
-    let mut config = dbos::Config::from_env("dbos-starter");
-    // This process dequeues only from these queues.
-    config.listen_queues = Some(vec!["gpu_queue".to_owned()]);
-    config
+    dbos::Config {
+        // This process dequeues only from these queues.
+        listen_queues: Some(vec!["gpu_queue".to_owned()]),
+        ..dbos::Config::from_env("dbos-starter")
+    }
 }
 ```
 
 `Some(vec![])` listens to none of the application's queues, for a process that enqueues workflows but doesn't run queued ones.
-DBOS's internal queue, where resumed and forked workflows run, is always dequeued from.
+DBOS's internal queue, where recovered, resumed, forked and rewound workflows run if they aren't on a queue of their own, is always dequeued from.
+A resumed, forked or rewound workflow that does have a queue waits there until a process listening to that queue dequeues it.

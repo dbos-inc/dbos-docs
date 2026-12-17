@@ -1006,7 +1006,7 @@ If called from within a workflow, the operation is recorded as a step.
 - `partition_limiter`: A limit on the maximum number of functions which may be started from any one partition in a given period.
 - `polling_interval_sec`: The minimum interval at which DBOS polls the database for new workflows on this queue. The actual interval includes random jitter and increases with backoff under contention, then scales back down when contention clears.
 - `on_conflict`: How to behave when a queue with this name already exists in the system database:
-  - `"update_if_latest_version"` (default): overwrite the existing configuration only if the running application is the latest registered [application version](#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration.
+  - `"update_if_latest_version"` (default): overwrite the existing configuration only if the running application is the latest registered [application version](#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration. `DBOS.launch()` registers new application versions.
   - `"always_update"`: always overwrite the existing configuration.
   - `"never_update"`: leave the existing configuration unchanged.
 

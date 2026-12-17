@@ -334,6 +334,70 @@ dbos.registerAlertHandler((ruleType, message, metadata) -> {
 
 See the [Java reference](../java/reference/methods.md#registeralerthandler) for more details.
 
+**Rust**
+
+In Rust, the handler receives one argument, an `Alert`, whose `name` field is the rule type.
+If the handler returns an error, the alert is treated as undelivered.
+
+Example logging alerts:
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    tracing::warn!("Alert received: {} - {}", alert.name, alert.message);
+    for (key, value) in &alert.metadata {
+        tracing::warn!("  {key}: {value}");
+    }
+    Ok(())
+})?;
+```
+
+Example forwarding alerts to Slack using [incoming webhooks](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/)
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    let webhook_url = std::env::var("SLACK_WEBHOOK_URL")?;
+    let mut text = format!("*Alert: {}*\n{}", alert.name, alert.message);
+    for (key, value) in &alert.metadata {
+        text.push_str(&format!("\n• {key}: {value}"));
+    }
+
+    reqwest::Client::new()
+        .post(webhook_url)
+        .json(&serde_json::json!({ "text": text }))
+        .send()
+        .await?
+        .error_for_status()?;
+    Ok(())
+})?;
+```
+
+Example forwarding alerts to PagerDuty using the [Events API](https://developer.pagerduty.com/docs/events-api-v2-overview):
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    let payload = serde_json::json!({
+        "routing_key": std::env::var("PAGERDUTY_ROUTING_KEY")?,
+        "event_action": "trigger",
+        "payload": {
+            "summary": format!("{}: {}", alert.name, alert.message),
+            "severity": "error",
+            "source": "my-app",
+            "custom_details": alert.metadata,
+        },
+    });
+
+    reqwest::Client::new()
+        .post("https://events.pagerduty.com/v2/enqueue")
+        .json(&payload)
+        .send()
+        .await?
+        .error_for_status()?;
+    Ok(())
+})?;
+```
+
+See the [Rust reference](../rust/reference/lifecycle.md#set_alert_handler) for more details.
+
 ### Metrics-Based Alerts
 
 If you scrape [Conductor metrics](./metrics.md) into a monitoring system such as Prometheus (with [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/)), Datadog, or Grafana, you can define alerts directly on DBOS metrics.

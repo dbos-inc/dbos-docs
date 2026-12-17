@@ -69,9 +69,10 @@ impl CustomSerializer for EnvelopeJson {
 }
 
 fn configure() -> Config {
-    let mut config = Config::from_env("dbos-starter");
-    config.serializer = Serializer::custom(EnvelopeJson);
-    config
+    Config {
+        serializer: Serializer::custom(EnvelopeJson),
+        ..Config::from_env("dbos-starter")
+    }
 }
 ```
 

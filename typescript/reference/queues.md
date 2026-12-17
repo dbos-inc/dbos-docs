@@ -56,7 +56,7 @@ If called from within a workflow, the operation is recorded as a step.
 - **partitionRateLimit**: A limit on the maximum number of workflows which may be started from any one partition in a given period. Takes the same fields as `rateLimit`.
 - **minPollingIntervalMs**: The minimum interval, in milliseconds, between dequeue attempts for this queue. Defaults to 1000ms. The actual polling interval includes random jitter and increases with backoff under contention, then scales back down when contention clears.
 - **onConflict**: How to behave when a queue with this name already exists in the system database:
-  - `'update_if_latest_version'` (default): overwrite the existing configuration only if the running application is the latest registered [application version](./methods.md#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration.
+  - `'update_if_latest_version'` (default): overwrite the existing configuration only if the running application is the latest registered [application version](./methods.md#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration. `DBOS.launch()` registers new application versions.
   - `'always_update'`: always overwrite the existing configuration.
   - `'never_update'`: leave the existing configuration unchanged. The returned queue reflects the persisted configuration, not the supplied parameters.
 

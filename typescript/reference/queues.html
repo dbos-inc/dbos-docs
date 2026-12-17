@@ -15,8 +15,8 @@
 <script async defer="defer" id="hs-script-loader" src="//js.hs-scripts.com/45237820.js"></script>
 <script>window._paq=window._paq||[],window.posthog=window.posthog||[],window.posthog.capture||(window.posthog.capture=function(){})</script>
 <script src="/scripts/reb2b.js"></script><link rel="stylesheet" href="/assets/css/styles.80ffdf00.css">
-<script src="/assets/js/runtime~main.c6469887.js" defer="defer"></script>
-<script src="/assets/js/main.43f1b10a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.7c98ab22.js" defer="defer"></script>
+<script src="/assets/js/main.e24871eb.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -49,7 +49,7 @@ If called from within a workflow, the operation is recorded as a step.</p>
 <li class=""><strong>minPollingIntervalMs</strong>: The minimum interval, in milliseconds, between dequeue attempts for this queue. Defaults to 1000ms. The actual polling interval includes random jitter and increases with backoff under contention, then scales back down when contention clears.</li>
 <li class=""><strong>onConflict</strong>: How to behave when a queue with this name already exists in the system database:<!-- -->
 <ul>
-<li class=""><code>&#x27;update_if_latest_version&#x27;</code> (default): overwrite the existing configuration only if the running application is the latest registered <a class="" href="/typescript/reference/methods#version-management">application version</a>. This prevents older versions in a rolling deploy from overwriting a newer configuration.</li>
+<li class=""><code>&#x27;update_if_latest_version&#x27;</code> (default): overwrite the existing configuration only if the running application is the latest registered <a class="" href="/typescript/reference/methods#version-management">application version</a>. This prevents older versions in a rolling deploy from overwriting a newer configuration. <code>DBOS.launch()</code> registers new application versions.</li>
 <li class=""><code>&#x27;always_update&#x27;</code>: always overwrite the existing configuration.</li>
 <li class=""><code>&#x27;never_update&#x27;</code>: leave the existing configuration unchanged. The returned queue reflects the persisted configuration, not the supplied parameters.</li>
 </ul>

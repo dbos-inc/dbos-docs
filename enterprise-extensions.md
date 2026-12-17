@@ -13,12 +13,12 @@ The DBOS Enterprise Extensions provide the features below.
 
 | Feature | Description | Available in |
 | --- | --- | --- |
-| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | [Python](/conductor/overview?language=python#connecting-to-conductor), [TypeScript](/conductor/overview?language=typescript#connecting-to-conductor), [Go](/conductor/overview?language=golang#connecting-to-conductor), [Java](/conductor/overview?language=java#connecting-to-conductor) |
-| **Conductor client** | Connect a [DBOS Client](./python/reference/client.md) to your application through Conductor instead of its system database. | [Python](./python/reference/client.md#connecting-through-conductor), [TypeScript](./typescript/reference/client.md#connecting-through-conductor), [Go](./golang/reference/dbos-context.md#connecting-through-conductor) |
-| **Workflow retention** | Set a retention policy for how long to retain workflow data. | Python, TypeScript, Go, Java (set in the [DBOS Console](./conductor/retention.md)) |
-| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | [Python](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [TypeScript](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Go](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows) |
-| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | [Python](./python/tutorials/workflow-tutorial.md#suspending-workflows), [TypeScript](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [Go](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [Java](./java/tutorials/workflow-tutorial.md#suspending-workflows) |
-| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | [Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md) |
+| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | [Python](/conductor/overview?language=python#connecting-to-conductor), [TypeScript](/conductor/overview?language=typescript#connecting-to-conductor), [Go](/conductor/overview?language=golang#connecting-to-conductor), [Java](/conductor/overview?language=java#connecting-to-conductor), [Rust](/conductor/overview?language=rust#connecting-to-conductor) |
+| **Conductor client** | Connect a [DBOS Client](./python/reference/client.md) to your application through Conductor instead of its system database. | [Python](./python/reference/client.md#connecting-through-conductor), [TypeScript](./typescript/reference/client.md#connecting-through-conductor), [Go](./golang/reference/dbos-context.md#connecting-through-conductor), [Rust](./rust/reference/client.md#connecting-through-conductor) |
+| **Workflow retention** | Set a retention policy for how long to retain workflow data. | Python, TypeScript, Go, Java, Rust (set in the [DBOS Console](./conductor/retention.md)) |
+| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | [Python](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [TypeScript](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Go](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Rust](./rust/tutorials/upgrading-workflows.md#auto-upgrading-workflows) |
+| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | [Python](./python/tutorials/workflow-tutorial.md#suspending-workflows), [TypeScript](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [Go](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [Java](./java/tutorials/workflow-tutorial.md#suspending-workflows), [Rust](./rust/tutorials/workflow-tutorial.md#suspending-workflows) |
+| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | [Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md), [Rust](./rust/tutorials/external-storage.md) |
 | **Kafka consumers** | Run a durable workflow for each Kafka message, optionally in order by partition or topic. | [Go](./golang/tutorials/kafka-integration.md) |
 | **Workflow archiving** | Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3. | [Python](./python/tutorials/workflow-archiving.md), [TypeScript](./typescript/tutorials/workflow-archiving.md) |
 | **Sharding** | Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. | [Python](./python/tutorials/sharding.md), [TypeScript](./typescript/tutorials/sharding.md), [Go](./golang/tutorials/sharding.md) |
@@ -87,6 +87,26 @@ dependencies {
 </dependencies>
 ```
 
+**Rust**
+
+Add the `dbos-enterprise` crate, at exactly the same version as `dbos`, and register it in your DBOS configuration:
+
+```toml
+[dependencies]
+dbos = "0.7"
+dbos-enterprise = "0.7"
+```
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    ..dbos::Config::from_env("my-app-name")
+};
+```
+
+Upgrade the two crates together: if their versions differ, your application doesn't build.
+If it runs on smol or async-global-executor, enable the same [runtime feature](./rust/reference/features.md#dbos-enterprise) on both.
+
 ## Testing Without a DBOS Conductor Connection
 
 Your [DBOS Conductor API key](./conductor/permissions.md#api-keys) also unlocks the features in DBOS Enterprise Extensions included in your plan.
@@ -139,6 +159,17 @@ DBOSConfig config = DBOSConfig.defaults("my-app-name")
 
 With the Spring Boot starter, set the `dbos.transact-enterprise-key` property.
 DBOS Java checks entitlements from version 1.4 on.
+
+**Rust**
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    transact_enterprise_key: Some(std::env::var("DBOS_TRANSACT_ENTERPRISE_KEY")?),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env("my-app-name")
+};
+```
 
 If you [self-host DBOS Conductor](./conductor/self-hosting/hosting-conductor.md#connecting-applications), also configure your Conductor URL so that feature entitlements are verified by your own DBOS Conductor instance.
 

@@ -18,7 +18,7 @@ To use another runtime, turn off the default features and turn on that runtime's
 
 ```toml
 [dependencies]
-dbos = { version = "0.6", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
 smol = "2"
 ```
 
@@ -46,8 +46,10 @@ async fn workflow(_: ()) -> dbos::Result<String> {
 
 fn main() -> dbos::Result<()> {
     smol::block_on(async {
-        let mut config = Config::from_env("dbos-starter");
-        config.app_version = Some("0.1.0".to_owned());
+        let config = Config {
+            app_version: Some("0.1.0".to_owned()),
+            ..Config::from_env("dbos-starter")
+        };
         let dbos = DBOS::new(config);
 
         let workflow = dbos.register_workflow("workflow", workflow)?;
@@ -61,6 +63,8 @@ fn main() -> dbos::Result<()> {
     })
 }
 ```
+
+If you use the [DBOS Enterprise Extensions](../../enterprise-extensions.md), enable the same runtime on `dbos-enterprise`, with its default features off; see [Cargo features](../reference/features.md#dbos-enterprise).
 
 The crate still depends on the `tokio` crate for its synchronization primitives, which run on any executor, but it doesn't start a Tokio runtime.
 

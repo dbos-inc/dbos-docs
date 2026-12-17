@@ -262,6 +262,9 @@ You can also do this from a [`DBOSClient`](../reference/client.md), which is use
 :::warning
 If your application calls [`DBOS.registerQueue`](../reference/queues.md#dbosregisterqueue) on startup, the next process to start can overwrite settings you applied at runtime via `set` methods.
 Either update the `registerQueue` call to match the new configuration, or pass `onConflict: "never_update"` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `DBOS.launch()`.
+From then on, older versions that call `DBOS.registerQueue` with the [default conflict policy](../reference/queues.md#dbosregisterqueue) leave existing queues unchanged.
 :::
 
 ### Setting Timeouts

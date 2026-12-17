@@ -64,4 +64,4 @@ For example, if a large number of billing workflows fail overnight due to an out
 DBOS provides durable workflow queues with managed flow control.
 Using queues, you can manage how many workflows can execute concurrently (globally, per-worker, and per-tenant) as well as which workers can execute which workflows.
 Temporal does not have comparable queueing or flow control abstractions, making it harder to control when and where workflows execute.
-Learn more about DBOS queues in the queues tutorial ([Python](../python/tutorials/queue-tutorial.md), [TypeScript](../typescript/tutorials/queue-tutorial.md), [Go](../golang/tutorials/queue-tutorial.md), [Java](../java/tutorials/queue-tutorial.md)).
+Learn more about DBOS queues in the queues tutorial ([Python](../python/tutorials/queue-tutorial.md), [TypeScript](../typescript/tutorials/queue-tutorial.md), [Go](../golang/tutorials/queue-tutorial.md), [Java](../java/tutorials/queue-tutorial.md), [Rust](../rust/tutorials/queue-tutorial.md)).

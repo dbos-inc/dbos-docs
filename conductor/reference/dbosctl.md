@@ -737,6 +737,15 @@ DBOSConfig config = DBOSConfig.defaults("my-app")
   .withMigrate(false);
 ```
 
+**Rust**
+
+```rust
+let config = dbos::Config {
+    migrate: false,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
 :::
 
 #### Printing the SQL

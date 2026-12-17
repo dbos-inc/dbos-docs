@@ -905,7 +905,7 @@ The open-source library is production-ready on its own.
 DBOS also offers [operational tooling and advanced features](#operational-tooling-and-advanced-features):
 the DBOS Enterprise Extensions add advanced durable execution features for scalability and resource efficiency, and DBOS Conductor, a "control plane" for your durable workflows, coordinates workflow recovery to guarantee high availability and provides operational tooling such as an admin UI and dashboard, observability integrations, and managed workflow retention policies.
 
-To learn more about how to add DBOS to your application, check out the language-specific integration guides ([Python](./python/integrating-dbos.md), [TypeScript](./typescript/integrating-dbos.md), [Go](./golang/integrating-dbos.md), [Java](./java/integrating-dbos.md)).
+To learn more about how to add DBOS to your application, check out the language-specific integration guides ([Python](./python/integrating-dbos.md), [TypeScript](./typescript/integrating-dbos.md), [Go](./golang/integrating-dbos.md), [Java](./java/integrating-dbos.md), [Rust](./rust/integrating-dbos.md)).
 
 ### Using DBOS in a Distributed Setting
 
@@ -944,7 +944,7 @@ Scaling beyond that is possible by [sharding](./python/tutorials/sharding.md) wo
 It is worth noting that since DBOS checkpoints workflow inputs and outputs and step outputs, the sizes of its writes are determined by the sizes of your inputs and outputs.
 If your steps return small objects, the write sizes are negligible, but if they return large files, the write sizes are large.
 Thus, we recommend keeping large objects such as files out of workflow and step inputs and outputs.
-Instead, use external storage ([Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md)) to keep them in a separate store such as Amazon S3 and checkpoint only a small reference to each one.
+Instead, use external storage ([Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md), [Rust](./rust/tutorials/external-storage.md)) to keep them in a separate store such as Amazon S3 and checkpoint only a small reference to each one.
 
 ### How Workflow Recovery Works
 
@@ -983,12 +983,12 @@ The issue is that if a breaking change was made to a workflow, the checkpoints c
 DBOS supports two strategies for safely upgrading workflow code: **patching** and **versioning**.
 When using patching, you add DBOS patch statements to your code to make a breaking change in a conditional so old workflows can safely recover.
 When using versioning, DBOS versions applications and workflows so workflows only recover to processes running compatible code.
-Learn more about both strategies in the workflow upgrade tutorial ([Python](./python/tutorials/upgrading-workflows.md), [TypeScript](./typescript/tutorials/upgrading-workflows.md), [Go](./golang/tutorials/upgrading-workflows.md), [Java](./java/tutorials/upgrading-workflows.md)).
+Learn more about both strategies in the workflow upgrade tutorial ([Python](./python/tutorials/upgrading-workflows.md), [TypeScript](./typescript/tutorials/upgrading-workflows.md), [Go](./golang/tutorials/upgrading-workflows.md), [Java](./java/tutorials/upgrading-workflows.md), [Rust](./rust/tutorials/upgrading-workflows.md)).
 
 ### Durable Queues
 
 One powerful feature of DBOS is that you can **enqueue** workflows for distributed execution with flow control.
-You can enqueue a workflow from within your DBOS application using the DBOS library or from another application using a DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md)).
+You can enqueue a workflow from within your DBOS application using the DBOS library or from another application using a DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md), [Rust](./rust/reference/client.md)).
 
 An enqueued workflow may be dequeued and executed by your application's servers.
 All processes running DBOS periodically poll queues to find and execute new work.
@@ -997,7 +997,7 @@ You can configure which processes listen to which queues.
 To help you operate at scale, DBOS queues provide **flow control**.
 You can customize the rate and concurrency at which workflows are dequeued and executed.
 For example, you can set a **worker concurrency** for each of your queues on each of your servers, limiting how many workflows from that queue may execute concurrently on that server.
-For more information on queues, see the docs ([Python](./python/tutorials/queue-tutorial.md), [TypeScript](./typescript/tutorials/queue-tutorial.md), [Go](./golang/tutorials/queue-tutorial.md), [Java](./java/tutorials/queue-tutorial.md)).
+For more information on queues, see the docs ([Python](./python/tutorials/queue-tutorial.md), [TypeScript](./typescript/tutorials/queue-tutorial.md), [Go](./golang/tutorials/queue-tutorial.md), [Java](./java/tutorials/queue-tutorial.md), [Rust](./rust/tutorials/queue-tutorial.md)).
 
 ### Operational Tooling and Advanced Features
 
@@ -1010,9 +1010,9 @@ See [DBOS pricing](https://www.dbos.dev/dbos-pricing) for feature availability b
 The [DBOS Enterprise Extensions](./enterprise-extensions.md) are a package that adds advanced durable execution features to the open-source DBOS library:
 
 - **Sharding** ([**Python**](./python/tutorials/sharding.md), [**TypeScript**](./typescript/tutorials/sharding.md), [**Go**](./golang/tutorials/sharding.md)): Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. Requires a DBOS Enterprise plan.
-- **Auto-upgrade** ([**Python**](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**TypeScript**](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Go**](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows)): Automatically move workflows from older application versions to the latest version.
-- **Suspending workflows** ([**Python**](./python/tutorials/workflow-tutorial.md#suspending-workflows), [**TypeScript**](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [**Go**](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [**Java**](./java/tutorials/workflow-tutorial.md#suspending-workflows)): Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
-- **External storage** ([**Python**](./python/tutorials/external-storage.md), [**TypeScript**](./typescript/tutorials/external-storage.md), [**Go**](./golang/tutorials/external-storage.md)): Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
+- **Auto-upgrade** ([**Python**](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**TypeScript**](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Go**](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [**Rust**](./rust/tutorials/upgrading-workflows.md#auto-upgrading-workflows)): Automatically move workflows from older application versions to the latest version.
+- **Suspending workflows** ([**Python**](./python/tutorials/workflow-tutorial.md#suspending-workflows), [**TypeScript**](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [**Go**](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [**Java**](./java/tutorials/workflow-tutorial.md#suspending-workflows), [**Rust**](./rust/tutorials/workflow-tutorial.md#suspending-workflows)): Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake.
+- **External storage** ([**Python**](./python/tutorials/external-storage.md), [**TypeScript**](./typescript/tutorials/external-storage.md), [**Go**](./golang/tutorials/external-storage.md), [**Rust**](./rust/tutorials/external-storage.md)): Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them.
 - **Kafka consumers** ([**Go**](./golang/tutorials/kafka-integration.md)) run a durable workflow for each Kafka message.
 - **Workflow archiving** ([**Python**](./python/tutorials/workflow-archiving.md), [**TypeScript**](./typescript/tutorials/workflow-archiving.md)): Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3.
 
@@ -1386,6 +1386,70 @@ dbos.registerAlertHandler((ruleType, message, metadata) -> {
 ```
 
 See the [Java reference](../java/reference/methods.md#registeralerthandler) for more details.
+
+**Rust**
+
+In Rust, the handler receives one argument, an `Alert`, whose `name` field is the rule type.
+If the handler returns an error, the alert is treated as undelivered.
+
+Example logging alerts:
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    tracing::warn!("Alert received: {} - {}", alert.name, alert.message);
+    for (key, value) in &alert.metadata {
+        tracing::warn!("  {key}: {value}");
+    }
+    Ok(())
+})?;
+```
+
+Example forwarding alerts to Slack using [incoming webhooks](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/)
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    let webhook_url = std::env::var("SLACK_WEBHOOK_URL")?;
+    let mut text = format!("*Alert: {}*\n{}", alert.name, alert.message);
+    for (key, value) in &alert.metadata {
+        text.push_str(&format!("\n• {key}: {value}"));
+    }
+
+    reqwest::Client::new()
+        .post(webhook_url)
+        .json(&serde_json::json!({ "text": text }))
+        .send()
+        .await?
+        .error_for_status()?;
+    Ok(())
+})?;
+```
+
+Example forwarding alerts to PagerDuty using the [Events API](https://developer.pagerduty.com/docs/events-api-v2-overview):
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    let payload = serde_json::json!({
+        "routing_key": std::env::var("PAGERDUTY_ROUTING_KEY")?,
+        "event_action": "trigger",
+        "payload": {
+            "summary": format!("{}: {}", alert.name, alert.message),
+            "severity": "error",
+            "source": "my-app",
+            "custom_details": alert.metadata,
+        },
+    });
+
+    reqwest::Client::new()
+        .post("https://events.pagerduty.com/v2/enqueue")
+        .json(&payload)
+        .send()
+        .await?
+        .error_for_status()?;
+    Ok(())
+})?;
+```
+
+See the [Rust reference](../rust/reference/lifecycle.md#set_alert_handler) for more details.
 
 #### Metrics-Based Alerts
 
@@ -2036,7 +2100,7 @@ You can use the [DBOS Model Context Protocol (MCP) server](https://github.com/db
 This enables your LLM or agent to retrieve information on your applications' workflows and steps, for example to help you debug issues in development or production.
 To use the server, your application should be connected to [Conductor](./overview.md).
 
-You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
+You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md), [Rust](../rust/prompting.md)) so your model has the most up-to-date information on DBOS.
 For an overview of developing DBOS applications with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 
 ### Setup
@@ -2443,14 +2507,22 @@ Without `dev.dbos:transact-enterprise` on the class path, `dbos.launch()` throws
 
 **Rust**
 
-Add `dbos-enterprise` at the same version as `dbos`. Set the Conductor key and register the enterprise crate in your application's configuration.
+Connecting to Conductor requires the `dbos-enterprise` crate, at exactly the same version as `dbos`:
+
+```toml
+[dependencies]
+dbos = "0.7"
+dbos-enterprise = "0.7"
+```
+
+Then, set the Conductor key and register the enterprise crate in your application's configuration.
 
 ```rust
 let config = dbos::Config {
     conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
     enterprise: Some(dbos_enterprise::enterprise()),
     app_version: Some("0.1.0".to_owned()),
-    ..dbos::Config::from_env("fulfillment")
+    ..dbos::Config::from_env("my-app-name")
 };
 let dbos = dbos::DBOS::new(config);
 // Register the application's workflows and queues here.
@@ -2529,6 +2601,17 @@ DBOSConfig config = DBOSConfig.defaults(appName)
     .withConductorKey(conductorKey);
 ```
 
+**Rust**
+
+```rust
+let config = dbos::Config {
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env(std::env::var("DBOS_APPLICATION_NAME")?)
+};
+```
+
 :::
 
 #### Metadata-Only Mode
@@ -2543,7 +2626,7 @@ In this mode, only workflow and step metadata (but not data, like workflow or st
 As a result, workflow data will not be visible from the console.
 Note that Conductor does not store application data in any mode.
 
-You can also enable metadata-only mode from your application, so it is enforced by the application process regardless of the setting in the console, by setting `conductor_metadata_only_mode` in your [Python configuration](../python/reference/configuration.md#conductor-settings), `conductorMetadataOnlyMode` in your [TypeScript launch options](../typescript/reference/dbos-class.md#dboslaunch), `ConductorMetadataOnlyMode` in your [Go configuration](../golang/reference/configuration.md#connecting-to-conductor), or `withConductorMetadataOnlyMode(true)` in your [Java configuration](../java/reference/lifecycle.md#dbosconfig).
+You can also enable metadata-only mode from your application, so it is enforced by the application process regardless of the setting in the console, by setting `conductor_metadata_only_mode` in your [Python configuration](../python/reference/configuration.md#conductor-settings), `conductorMetadataOnlyMode` in your [TypeScript launch options](../typescript/reference/dbos-class.md#dboslaunch), `ConductorMetadataOnlyMode` in your [Go configuration](../golang/reference/configuration.md#connecting-to-conductor), `withConductorMetadataOnlyMode(true)` in your [Java configuration](../java/reference/lifecycle.md#dbosconfig), or `conductor_metadata_only_mode` in your [Rust configuration](../rust/reference/configuration.md#conductor-settings).
 
 ---
 
@@ -5165,6 +5248,15 @@ DBOSConfig config = DBOSConfig.defaults("my-app")
   .withMigrate(false);
 ```
 
+**Rust**
+
+```rust
+let config = dbos::Config {
+    migrate: false,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
 :::
 
 ##### Printing the SQL
@@ -5764,7 +5856,7 @@ Applications connect to Conductor over `wss://`, so they verify the Ingress cert
 Note that no public CA will issue a certificate for an `*.elb.amazonaws.com` hostname, so this requires your own domain pointed at the load balancer.
 
 **To evaluate with the self-signed certificate**, your applications must be configured to trust it.
-Distribute it using a ConfigMap and configure `SSL_CERT_FILE` (Go, Python) / `NODE_EXTRA_CA_CERTS` (TypeScript) or the JDK `javax.net.ssl.trustStore` (Java) accordingly.
+Distribute it using a ConfigMap and configure `SSL_CERT_FILE` (Go, Python, Rust) / `NODE_EXTRA_CA_CERTS` (TypeScript) or the JDK `javax.net.ssl.trustStore` (Java) accordingly.
 :::
 
 </details>
@@ -6309,6 +6401,20 @@ DBOSConfig config = DBOSConfig.defaults("dbos-java-starter")
     .withConductorDomain(conductorDomain);
 ```
 
+**Rust**
+
+Connecting to Conductor requires the `dbos-enterprise` crate, at exactly the same version as `dbos` (see [Connecting to Conductor](../overview.md#connecting-to-conductor)).
+
+```rust
+let config = dbos::Config {
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    conductor_url: Some(std::env::var("DBOS_CONDUCTOR_URL")?),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env("my-app-name")
+};
+```
+
 ### Licensing
 
 For development, testing, or evaluation purposes, you can obtain a trial Conductor key with [`dbosctl license-key create`](../reference/dbosctl.md#dbosctl-license-key-create) or from the [DBOS Console](https://console.dbos.dev/settings/license-key). A license agreement is required for production use. To obtain a production license, please [contact sales](https://www.dbos.dev/contact).
@@ -6604,8 +6710,8 @@ Unlike forking, rewinding modifies the original workflow instead of creating a c
 Rewinding can't be undone, and steps that re-execute repeat their side effects.
 
 You can only rewind a workflow that has completed (`SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); cancel a running workflow before rewinding it.
-Rewinding requires DBOS Transact Python 3.1.0, TypeScript 5.1.0, or Go 1.5.0 or later.
-For more on rewinding, see Workflow Management for [Python](../python/tutorials/workflow-management.md#rewinding-workflows), [TypeScript](../typescript/tutorials/workflow-management.md#rewinding-workflows), or [Go](../golang/tutorials/workflow-management.md#rewinding-workflows).
+Rewinding requires DBOS Transact Python 3.1.0, TypeScript 5.1.0, Go 1.5.0, or Rust 0.7 or later.
+For more on rewinding, see Workflow Management for [Python](../python/tutorials/workflow-management.md#rewinding-workflows), [TypeScript](../typescript/tutorials/workflow-management.md#rewinding-workflows), [Go](../golang/tutorials/workflow-management.md#rewinding-workflows), or [Rust](../rust/tutorials/workflow-management.md#rewinding-workflows).
 
 ### Exporting Workflows
 
@@ -6733,12 +6839,12 @@ The DBOS Enterprise Extensions provide the features below.
 
 | Feature | Description | Available in |
 | --- | --- | --- |
-| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | [Python](/conductor/overview?language=python#connecting-to-conductor), [TypeScript](/conductor/overview?language=typescript#connecting-to-conductor), [Go](/conductor/overview?language=golang#connecting-to-conductor), [Java](/conductor/overview?language=java#connecting-to-conductor) |
-| **Conductor client** | Connect a [DBOS Client](./python/reference/client.md) to your application through Conductor instead of its system database. | [Python](./python/reference/client.md#connecting-through-conductor), [TypeScript](./typescript/reference/client.md#connecting-through-conductor), [Go](./golang/reference/dbos-context.md#connecting-through-conductor) |
-| **Workflow retention** | Set a retention policy for how long to retain workflow data. | Python, TypeScript, Go, Java (set in the [DBOS Console](./conductor/retention.md)) |
-| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | [Python](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [TypeScript](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Go](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows) |
-| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | [Python](./python/tutorials/workflow-tutorial.md#suspending-workflows), [TypeScript](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [Go](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [Java](./java/tutorials/workflow-tutorial.md#suspending-workflows) |
-| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | [Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md) |
+| **Conductor access** | Connect to [DBOS Conductor](./conductor/overview.md), the control plane for your durable workflows. | [Python](/conductor/overview?language=python#connecting-to-conductor), [TypeScript](/conductor/overview?language=typescript#connecting-to-conductor), [Go](/conductor/overview?language=golang#connecting-to-conductor), [Java](/conductor/overview?language=java#connecting-to-conductor), [Rust](/conductor/overview?language=rust#connecting-to-conductor) |
+| **Conductor client** | Connect a [DBOS Client](./python/reference/client.md) to your application through Conductor instead of its system database. | [Python](./python/reference/client.md#connecting-through-conductor), [TypeScript](./typescript/reference/client.md#connecting-through-conductor), [Go](./golang/reference/dbos-context.md#connecting-through-conductor), [Rust](./rust/reference/client.md#connecting-through-conductor) |
+| **Workflow retention** | Set a retention policy for how long to retain workflow data. | Python, TypeScript, Go, Java, Rust (set in the [DBOS Console](./conductor/retention.md)) |
+| **Auto-upgrade** | Automatically move workflows from older application versions to the latest version. | [Python](./python/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [TypeScript](./typescript/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Go](./golang/tutorials/upgrading-workflows.md#auto-upgrading-workflows), [Rust](./rust/tutorials/upgrading-workflows.md#auto-upgrading-workflows) |
+| **Suspending workflows** | Suspend workflows during long sleeps or waits for messages, so they use no resources until they wake. | [Python](./python/tutorials/workflow-tutorial.md#suspending-workflows), [TypeScript](./typescript/tutorials/workflow-tutorial.md#suspending-workflows), [Go](./golang/tutorials/workflow-tutorial.md#suspending-workflows), [Java](./java/tutorials/workflow-tutorial.md#suspending-workflows), [Rust](./rust/tutorials/workflow-tutorial.md#suspending-workflows) |
+| **External storage** | Keep large objects in a separate store such as Amazon S3 and checkpoint only small references to them. | [Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md), [Rust](./rust/tutorials/external-storage.md) |
 | **Kafka consumers** | Run a durable workflow for each Kafka message, optionally in order by partition or topic. | [Go](./golang/tutorials/kafka-integration.md) |
 | **Workflow archiving** | Export a permanent, queryable copy of your workflow history to Parquet files in object storage such as Amazon S3. | [Python](./python/tutorials/workflow-archiving.md), [TypeScript](./typescript/tutorials/workflow-archiving.md) |
 | **Sharding** | Horizontally scale DBOS to handle [over 1M workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) with a sharded Postgres system database. | [Python](./python/tutorials/sharding.md), [TypeScript](./typescript/tutorials/sharding.md), [Go](./golang/tutorials/sharding.md) |
@@ -6807,6 +6913,26 @@ dependencies {
 </dependencies>
 ```
 
+**Rust**
+
+Add the `dbos-enterprise` crate, at exactly the same version as `dbos`, and register it in your DBOS configuration:
+
+```toml
+[dependencies]
+dbos = "0.7"
+dbos-enterprise = "0.7"
+```
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    ..dbos::Config::from_env("my-app-name")
+};
+```
+
+Upgrade the two crates together: if their versions differ, your application doesn't build.
+If it runs on smol or async-global-executor, enable the same [runtime feature](./rust/reference/features.md#dbos-enterprise) on both.
+
 ### Testing Without a DBOS Conductor Connection
 
 Your [DBOS Conductor API key](./conductor/permissions.md#api-keys) also unlocks the features in DBOS Enterprise Extensions included in your plan.
@@ -6859,6 +6985,17 @@ DBOSConfig config = DBOSConfig.defaults("my-app-name")
 
 With the Spring Boot starter, set the `dbos.transact-enterprise-key` property.
 DBOS Java checks entitlements from version 1.4 on.
+
+**Rust**
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    transact_enterprise_key: Some(std::env::var("DBOS_TRANSACT_ENTERPRISE_KEY")?),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env("my-app-name")
+};
+```
 
 If you [self-host DBOS Conductor](./conductor/self-hosting/hosting-conductor.md#connecting-applications), also configure your Conductor URL so that feature entitlements are verified by your own DBOS Conductor instance.
 
@@ -6954,7 +7091,7 @@ For example, if a large number of billing workflows fail overnight due to an out
 DBOS provides durable workflow queues with managed flow control.
 Using queues, you can manage how many workflows can execute concurrently (globally, per-worker, and per-tenant) as well as which workers can execute which workflows.
 Temporal does not have comparable queueing or flow control abstractions, making it harder to control when and where workflows execute.
-Learn more about DBOS queues in the queues tutorial ([Python](../python/tutorials/queue-tutorial.md), [TypeScript](../typescript/tutorials/queue-tutorial.md), [Go](../golang/tutorials/queue-tutorial.md), [Java](../java/tutorials/queue-tutorial.md)).
+Learn more about DBOS queues in the queues tutorial ([Python](../python/tutorials/queue-tutorial.md), [TypeScript](../typescript/tutorials/queue-tutorial.md), [Go](../golang/tutorials/queue-tutorial.md), [Java](../java/tutorials/queue-tutorial.md), [Rust](../rust/tutorials/queue-tutorial.md)).
 
 ---
 
@@ -6980,7 +7117,7 @@ The checkpoint is not written, and the execution stops running the workflow and 
 For example, if a "zombie" executor keeps running a workflow after it has been recovered elsewhere, its next checkpoint fails the ownership check, so it stops, and its handle returns the result recorded by the execution that owns the workflow.
 Similarly, when you cancel a running workflow, its execution stops at its next checkpoint.
 
-When an execution loses ownership, DBOS throws an exception inside the workflow (`DBOSWorkflowConflictIDError` in Python, `DBOSWorkflowConflictError` in TypeScript, `DBOSWorkflowExecutionConflictException` in Java) or returns an error ([`ErrConflictingWorkflowID`](../golang/reference/workflows-steps.md#errors) in Go).
+When an execution loses ownership, DBOS throws an exception inside the workflow (`DBOSWorkflowConflictIDError` in Python, `DBOSWorkflowConflictError` in TypeScript, `DBOSWorkflowExecutionConflictException` in Java) or returns an error ([`ErrConflictingWorkflowID`](../golang/reference/workflows-steps.md#errors) in Go, [`WorkflowConflict`](../rust/reference/workflows-steps.md#sysdberror) in Rust).
 Do not catch and ignore that error: no subsequent work in the workflow will be made durable.
 
 Separately, if a single execution records a result for a step and then tries to record a different result for the same step, DBOS throws a step nondeterminism error (`DBOSStepNondeterminismError` in Python and TypeScript).
@@ -8216,12 +8353,12 @@ Learn more in the [workflows tutorial](../rust/tutorials/workflow-tutorial.md).
 
 In Temporal, you can define a codec to encrypt workflow information before it is stored on a Temporal server to limit Temporal's access to sensitive data.
 In DBOS, this is rarely necessary because data is stored **only** in your own database.
-However, if it is necessary to store sensitive data encrypted, you can use a custom serializer ([Python](../python/reference/contexts.md#custom-serialization), [TypeScript](../typescript/reference/configuration.md#custom-serialization)) to encrypt your data before storing it and decrypt it before retrieving it.
+However, if it is necessary to store sensitive data encrypted, you can use a custom serializer ([Python](../python/reference/contexts.md#custom-serialization), [TypeScript](../typescript/reference/configuration.md#custom-serialization), [Rust](../rust/tutorials/serialization.md#custom-serializers)) to encrypt your data before storing it and decrypt it before retrieving it.
 
 ### Large Payloads
 
 Temporal limits the size of workflow and activity payloads, so large data is usually stored in blob storage and passed by reference (the "claim check" pattern), often implemented with a custom codec.
-In DBOS, use external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md), [Go](../golang/tutorials/external-storage.md)) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.
+In DBOS, use external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md), [Go](../golang/tutorials/external-storage.md), [Rust](../rust/tutorials/external-storage.md)) instead: DBOS keeps large objects in a separate store such as Amazon S3 and checkpoints only a small reference to each one.
 
 ### What's Different in DBOS
 
@@ -8940,7 +9077,7 @@ async fn call_order_service(dbos: &DBOS) -> dbos::Result<()> {
 If the applications are written in different languages, also set the serialization type to portable so the target application can read the arguments.
 See [Cross-Language Interaction](./portable-workflows.md) for details.
 
-You can do the same from a DBOS Client ([Python](../python/reference/client.md), [Java](../java/reference/client.md)), which additionally supports registering queues, creating schedules, and debouncing workflows on behalf of a named application.
+You can do the same from a DBOS Client ([Python](../python/reference/client.md), [Java](../java/reference/client.md), [Rust](../rust/reference/client.md)), which additionally supports registering queues, creating schedules, and debouncing workflows on behalf of a named application.
 Always set the client's application name if multiple applications share a system database.
 
 ### Unowned Rows
@@ -9319,7 +9456,7 @@ If you are using versioning, check that your app version matches the version of 
 #### How can I cancel or fork a large number of workflows in a batch?
 
 On the [DBOS Console](./conductor/workflow-management.md), filter for all workflows that meet your criteria, then select them all and apply a batch operation.
-Alternatively, write a script using the DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md)) to list all the workflows that fit your criteria, then process them.
+Alternatively, write a script using the DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md), [Rust](./rust/reference/client.md)) to list all the workflows that fit your criteria, then process them.
 
 #### Why am I seeing errors that objects cannot be deserialized?
 
@@ -9335,7 +9472,7 @@ Instead, either construct the object inside the workflow from parameters passed 
 DBOS stores two serialized fields (`inputs` and `output`) for each workflow  and one `output` field for each step. Each of these is stored as a Postgres `TEXT` value which is limited by the maximum field size; currently 1GB. See [Postgres documentation](https://wiki.postgresql.org/wiki/FAQ#What_is_the_maximum_size_for_a_row.2C_a_table.2C_and_a_database.3F).
 
 However, we recommend keeping large objects such as files or datasets out of the system database.
-Instead, use external storage ([Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md)) to keep them in a separate store such as Amazon S3 and checkpoint only a small reference to each one.
+Instead, use external storage ([Python](./python/tutorials/external-storage.md), [TypeScript](./typescript/tutorials/external-storage.md), [Go](./golang/tutorials/external-storage.md), [Rust](./rust/tutorials/external-storage.md)) to keep them in a separate store such as Amazon S3 and checkpoint only a small reference to each one.
 
 #### Why am I seeing an error that function X was recorded when Y was expected?
 
@@ -9359,7 +9496,7 @@ However, the called step becomes part of the calling step's execution rather tha
 
 #### Can I start, monitor, or cancel DBOS workflows from a non-DBOS application?
 
-Yes, your non-DBOS application can create a DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md)) and use it to enqueue a workflow in your DBOS application and interact with it or check its status.
+Yes, your non-DBOS application can create a DBOS Client ([Python](./python/reference/client.md), [TypeScript](./typescript/reference/client.md), [Go](./golang/reference/dbos-context.md#newclient), [Java](./java/reference/client.md), [Rust](./rust/reference/client.md)) and use it to enqueue a workflow in your DBOS application and interact with it or check its status.
 
 #### What happens if you start two workflows with the same workflow ID?
 
@@ -9376,7 +9513,7 @@ Each SDK also ships a `dbos reset` command for its own language, which drops the
 
 #### How can I reduce the number of Postgres connections DBOS uses?
 
-You can set the system database pool size in DBOS configuration ([Python](./python/reference/configuration.md), [TypeScript](./typescript/reference/configuration.md), [Go](./golang/reference/dbos-context.md), [Java](./java/reference/lifecycle.md)).
+You can set the system database pool size in DBOS configuration ([Python](./python/reference/configuration.md), [TypeScript](./typescript/reference/configuration.md), [Go](./golang/reference/dbos-context.md), [Java](./java/reference/lifecycle.md), [Rust](./rust/reference/configuration.md)).
 Do not use values less than 5.
 
 #### Can I use DBOS with an external Postgres connection pooler?
@@ -13628,7 +13765,7 @@ func RegisterQueue(ctx Client, name string, options ...QueueOption) (Queue, erro
 
 Register a queue and persist its configuration to the system database, returning a [`Queue`](#queue-interface).
 If a queue with the same name already exists in the database, the [`WithQueueOnConflict`](#withqueueonconflict) option controls whether its configuration is overwritten.
-Queues may be registered at any time, including after `Launch()`; live workers periodically reload queue configuration, so changes take effect without a restart.
+Queues may be registered at any time. Live workers periodically reload queue configuration, so changes take effect without a restart.
 
 You can enqueue a workflow using the [`WithQueue`](./workflows-steps.md#withqueue) parameter of [`RunWorkflow`](./workflows-steps.md#runworkflow).
 
@@ -13796,7 +13933,7 @@ const (
 
 Set how `RegisterQueue` behaves when a queue with the same name already exists in the system database:
 
-- **QueueConflictUpdateIfLatestVersion** (default): overwrite the existing configuration only if the running application is the latest registered application version. This prevents older versions in a rolling deploy from overwriting a newer configuration.
+- **QueueConflictUpdateIfLatestVersion** (default): overwrite the existing configuration only if the running application is the latest registered application version. This prevents older versions in a rolling deploy from overwriting a newer configuration. Note that new application versions are registered during `Launch`.
 - **QueueConflictAlwaysUpdate**: always overwrite the existing configuration.
 - **QueueConflictNeverUpdate**: leave the existing configuration unchanged. The returned queue reflects the persisted configuration, not the supplied options.
 
@@ -15378,7 +15515,7 @@ queue, err := dbos.RegisterQueue(dbosContext, "example_queue")
 ```
 
 `RegisterQueue` persists the queue's configuration to the system database.
-It can be called at any time, including after [`Launch`](../reference/dbos-context.md#launch), and the queue's configuration can be [changed at runtime](#reconfiguring-queues).
+It can be called at any time and the queue's configuration can be [changed at runtime](#reconfiguring-queues).
 If multiple applications [share a system database](../../explanations/sharing-a-system-database.md), each queue is owned by the application that registers it, and only that application dequeues workflows from it.
 
 `RegisterQueue` returns a `Queue` handle. You can then enqueue any workflow by passing the handle to [`WithQueue`](../reference/workflows-steps#withqueue) when calling `RunWorkflow`.
@@ -15401,7 +15538,7 @@ func example(dbosContext dbos.Context, queue dbos.Queue) error {
     if err != nil {
         return err
     }
-    
+
     // Get the result
     result, err := handle.GetResult()
     if err != nil {
@@ -15677,6 +15814,8 @@ err = queue.SetGlobalConcurrency(dbosContext, &concurrency)
 :::warning
 If your application calls [`RegisterQueue`](../reference/queues.md#registerqueue) on startup, the next process to start can overwrite settings you applied at runtime via `Set*` methods.
 Either update the `RegisterQueue` call to match the new configuration, or pass `WithQueueOnConflict(dbos.QueueConflictNeverUpdate)` to preserve the runtime changes.
+
+Further, when you deploy a new application version, the previous version remains the latest until the first process of the new version calls `Launch`. If that process calls `RegisterQueue` before `Launch`, the [default conflict policy](../reference/queues.md#withqueueonconflict) leaves an existing queue unchanged.
 :::
 
 #### Deduplication
@@ -24034,7 +24173,7 @@ Controls how `dbos.registerQueue` behaves when a queue with the same name alread
 
 - **`ALWAYS_UPDATE`** — overwrite the existing configuration unconditionally. Default for [`DBOSClient.registerQueue`](./client.md#registerqueue).
 - **`NEVER_UPDATE`** — leave the existing configuration unchanged; no-op if the queue already exists.
-- **`UPDATE_IF_LATEST_VERSION`** — overwrite the existing configuration only if the current application version is the latest registered version. Default for `dbos.registerQueue`. Not available on `DBOSClient`.
+- **`UPDATE_IF_LATEST_VERSION`** — overwrite the existing configuration only if the current application version is the latest registered version. `dbos.launch()` registers new application versions. Default for `dbos.registerQueue`. Not available on `DBOSClient`.
 
 ### Field\<T\>
 
@@ -25467,6 +25606,9 @@ Setting `concurrency` to 0 also pauses a queue, but a narrower limit can't excee
 :::warning
 If your application calls `dbos.registerQueue` on startup, the next process to start can overwrite settings you applied at runtime via `updateQueue`.
 Either update the `registerQueue` call to match the new configuration, or pass `QueueConflictResolution.NEVER_UPDATE` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `dbos.launch()`.
+From then on, older versions that call `dbos.registerQueue` with the [default conflict policy](../reference/queues.md#queueconflictresolution) leave existing queues unchanged.
 :::
 
 You can also find, list, and delete queues:
@@ -28681,7 +28823,7 @@ You can configure the maximum number of connections a DBOS application can make 
 We do not recommend setting this to less than 5.
 
 **Monitor Database Usage** - A DBOS workflow requires two-three database writes (one at the beginning to checkpoint its input, one at the end to checkpoint its outcome, and optionally one to dequeue it if it was enqueued) plus one additional write per step (to checkpoint the step's outcome).
-The size of each write depends on the size of the checkpointed inputs and outputs, so keep large objects such as files out of them using external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md), [Go](../golang/tutorials/external-storage.md)).
+The size of each write depends on the size of the checkpointed inputs and outputs, so keep large objects such as files out of them using external storage ([Python](../python/tutorials/external-storage.md), [TypeScript](../typescript/tutorials/external-storage.md), [Go](../golang/tutorials/external-storage.md), [Rust](../rust/tutorials/external-storage.md)).
 In [benchmarks](https://www.dbos.dev/blog/one-million-workflows), a DBOS application using a single 16-vCPU Postgres server can sustain a throughput of 20K workflows or steps per second.
 In practice, if your expected load exceeds 1K workflows or steps per second, you should perform load tests to verify your Postgres database can handle the load or if you need a larger instance.
 If it approaches or exceeds 20K workflows or steps per second, we recommend [sharding](../python/tutorials/sharding.md) workflows across multiple Postgres servers, which scales linearly to over 1M workflows or steps per second.
@@ -28705,7 +28847,7 @@ We recommend regularly upgrading the DBOS library to its latest version to take 
 All implementations of the DBOS library follow strict semantic versioning.
 Minor version upgrades do not introduce breaking changes.
 Major version upgrades may introduce breaking changes, but these are always documented in the release notes.
-New library versions are always announced on GitHub ([Python](https://github.com/dbos-inc/dbos-transact-py/releases), [TypeScript](https://github.com/dbos-inc/dbos-transact-ts/releases), [Go](https://github.com/dbos-inc/dbos-transact-golang/releases), [Java](https://github.com/dbos-inc/dbos-transact-java/releases)) and on the [community Discord](https://discord.com/invite/jsmC6pXGgX).
+New library versions are always announced on GitHub ([Python](https://github.com/dbos-inc/dbos-transact-py/releases), [TypeScript](https://github.com/dbos-inc/dbos-transact-ts/releases), [Go](https://github.com/dbos-inc/dbos-transact-golang/releases), [Java](https://github.com/dbos-inc/dbos-transact-java/releases), [Rust](https://github.com/dbos-inc/dbos-transact-rust/releases)) and on the [community Discord](https://discord.com/invite/jsmC6pXGgX).
 
 ---
 
@@ -30085,7 +30227,7 @@ See [Distributed Recovery](../conductor/distributed-recovery.md) for details.
 When an executor launches, it recovers its own `PENDING` workflows.
 On a single server, this means that each time you restart your application, DBOS recovers all workflows that were executing before the restart.
 
-In a distributed setting, give each executor a unique, stable executor ID through DBOS configuration ([Python](../python/reference/configuration.md#application-settings), [TypeScript](../typescript/reference/configuration.md#application-settings)).
+In a distributed setting, give each executor a unique, stable executor ID through DBOS configuration ([Python](../python/reference/configuration.md#application-settings), [TypeScript](../typescript/reference/configuration.md#application-settings), [Rust](../rust/reference/configuration.md#config)).
 An executor that restarts with the same ID recovers its own workflows.
 If an executor is gone for good (for example, its host failed or it was scaled down), recover its workflows from any other executor:
 
@@ -30104,6 +30246,14 @@ const handles = await DBOS.recoverWorkflows(["executor-1"]);
 ```
 
 See [`DBOS.recoverWorkflows`](../typescript/reference/methods.md#dbosrecoverworkflows).
+
+**Rust**
+
+```rust
+let workflow_ids = dbos.recover_workflows(&["executor-1"]).await?;
+```
+
+See [`DBOS::recover_workflows`](../rust/reference/lifecycle.md#recover_workflows).
 
 Recovery is safe to repeat: once a live executor dequeues a recovered workflow, the workflow belongs to that executor, so recovering the original executor again does not run it a second time.
 
@@ -36422,7 +36572,7 @@ If called from within a workflow, the operation is recorded as a step.
 - `partition_limiter`: A limit on the maximum number of functions which may be started from any one partition in a given period.
 - `polling_interval_sec`: The minimum interval at which DBOS polls the database for new workflows on this queue. The actual interval includes random jitter and increases with backoff under contention, then scales back down when contention clears.
 - `on_conflict`: How to behave when a queue with this name already exists in the system database:
-  - `"update_if_latest_version"` (default): overwrite the existing configuration only if the running application is the latest registered [application version](#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration.
+  - `"update_if_latest_version"` (default): overwrite the existing configuration only if the running application is the latest registered [application version](#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration. `DBOS.launch()` registers new application versions.
   - `"always_update"`: always overwrite the existing configuration.
   - `"never_update"`: leave the existing configuration unchanged.
 
@@ -40339,6 +40489,9 @@ You can also do this from a [`DBOSClient`](../reference/client.md), which is use
 :::warning
 If your application calls [`DBOS.register_queue`](../reference/contexts.md#register_queue) on startup, the next process to start can overwrite settings you applied at runtime via `set_*` methods.
 Either update the `register_queue` call to match the new configuration, or pass `on_conflict="never_update"` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `DBOS.launch()`.
+From then on, older versions that call `DBOS.register_queue` with the [default conflict policy](../reference/contexts.md#register_queue) leave existing queues unchanged.
 :::
 
 ### Setting Timeouts
@@ -43733,9 +43886,9 @@ Next:
 
 **Rust**
 
-:::caution Pre-production release
-DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-Its API may still change in breaking ways between releases.
+:::note
+**DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.**
+We don't expect further breaking changes before 1.0, after which DBOS for Rust will follow a [standard SemVer deprecation policy](https://semver.org/#how-should-i-handle-deprecating-functionality).
 :::
 
 ##### 1. Download an Application
@@ -43781,14 +43934,16 @@ Next:
 
 - Check out the [**DBOS programming guide**](./rust/programming-guide.md) to learn how to build reliable applications with DBOS.
 - Learn how to [**add DBOS to your application**](./rust/integrating-dbos.md) to make it reliable with just a few lines of code.
+- Explore [**DBOS Enterprise Extensions**](./enterprise-extensions.md) for advanced durable execution features.
+- Explore [**DBOS Conductor**](./conductor/overview.md) for distributed workflow recovery, observability, and management.
 
 ---
 
 ## Add DBOS To Your App(Rust)
 
-:::caution Pre-production release
-DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-Its API may still change in breaking ways between releases.
+:::note
+**DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.**
+We don't expect further breaking changes before 1.0, after which DBOS for Rust will follow a [standard SemVer deprecation policy](https://semver.org/#how-should-i-handle-deprecating-functionality).
 :::
 
 This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-rust) library to your existing application to **durably execute** it and make it resilient to any failure.
@@ -43833,8 +43988,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Print DBOS's logs, including "DBOS launched".
     tracing_subscriber::fmt::init();
 
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+    let config = Config {
+        app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     // Register your workflows here, before launch.
@@ -43890,9 +44047,9 @@ To learn more about programming with DBOS, check out [the guide](./programming-g
 
 ## Learn DBOS Rust
 
-:::caution Pre-production release
-DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-Its API may still change in breaking ways between releases.
+:::note
+**DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.**
+We don't expect further breaking changes before 1.0, after which DBOS for Rust will follow a [standard SemVer deprecation policy](https://semver.org/#how-should-i-handle-deprecating-functionality).
 :::
 
 This guide shows you how to use DBOS to build Rust apps that are **resilient to any failure**.
@@ -43962,8 +44119,10 @@ async fn step_two() -> dbos::Result<()> {
 
 #[tokio::main]
 async fn main() -> dbos::Result<()> {
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     let workflow = dbos.register_workflow("workflow", workflow)?;
@@ -44046,8 +44205,10 @@ async fn start_workflow(State(workflow): State<WorkflowRef<(), String>>) -> Stat
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     let workflow = dbos.register_workflow("workflow", workflow)?;
@@ -44156,8 +44317,10 @@ async fn start_workflow(State(workflow): State<WorkflowRef<(), usize>>) -> Statu
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     let task = dbos.register_workflow("task_workflow", task_workflow)?;
@@ -44288,6 +44451,8 @@ let result = handle.result().await?;
 client.close().await;
 ```
 
+Most client calls return a [`PendingStep`](./workflows-steps.md#pendingstep), which you await; [from a workflow](#using-a-client-in-a-workflow), each is recorded as a step.
+
 A client has no registered workflows, so the type parameters of the handles it returns state what each workflow returns; nothing checks them until the result is decoded.
 
 #### connect
@@ -44320,14 +44485,28 @@ client.close().await;
 
 If you self-host Conductor, set the WebSocket URL on [`ClientConductor`](./configuration.md#clientconnectionconductor).
 A failed request returns `Error::ConductorRequest` with an optional error code and a `retriable` flag. The client does not retry the request automatically.
-Operations [unavailable through Conductor](../../conductor/cross-app-communication.md#supported-operations-and-limitations), including `fork_all`, return `Error::NotSupportedThroughConductor`.
+
+Operations [unavailable through Conductor](../../conductor/cross-app-communication.md#supported-operations-and-limitations) return `Error::NotSupportedThroughConductor`: managing queues, schedules and application versions, reading streams, external storage, debouncing, `fork_all`, the `timeout` and `replacement_children` of `ForkOptions`, and the `class_names`, `config_names`, `deduplication_ids` and `is_debounced` filters of `list_workflows`.
 
 #### Using a Client in a Workflow
 
-When called from a workflow body, client operations such as `enqueue` and `send` run as steps of the calling workflow with either connection.
+When called from a workflow body, client operations such as `enqueue` and `send` run as steps of the calling workflow with either connection, under names such as `DBOSClient.enqueue`.
 On replay, DBOS returns the recorded outcome of each completed step.
 `retrieve_workflow` only creates a handle. Calling `status` or `result` on that handle records a step.
 Calls made inside a step or outside a workflow are not recorded separately.
+
+The client may be connected to another database, so a call and its checkpoint aren't written together: if the process crashes between the two, recovery makes the call again.
+Most calls have the same effect when repeated. `enqueue` derives the new workflow's ID from the calling workflow's, and `send` an idempotency key from its step.
+To make these calls safe to repeat too:
+
+- **fork**: set [`Fork::forked_id`](./methods.md#fork), or a second workflow may be forked.
+- **create_schedule**: use `apply_schedules`, which replaces a schedule that exists rather than failing.
+
+These calls aren't recorded, so call them from a step:
+
+- `trigger_schedule` and `backfill_schedule`, which are refused in a workflow body with `Error::InWorkflowBody`.
+- `load_external_object`, likewise refused.
+- `queue` and a [`DebouncerClient`](./methods.md#debouncerclient)'s `debounce`, which run again on recovery.
 
 #### close
 
@@ -44348,9 +44527,9 @@ The application the client acts for, from `ClientConfig::app_name`.
 #### enqueue
 
 ```rust
-pub async fn enqueue<P: Serialize, R, E>(&self, workflow: impl Into<QualifiedWorkflowName>, queue: &str, input: P) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn enqueue_with<P: Serialize, R, E>(&self, workflow: impl Into<QualifiedWorkflowName>, input: P, options: EnqueueOptions<'_>) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn enqueue_portable<R, E>(&self, workflow: impl Into<QualifiedWorkflowName>, args: PortableWorkflowArgs, options: EnqueueOptions<'_>) -> dbos::Result<WorkflowHandle<R, E>>;
+pub fn enqueue<'a, P: Serialize, R, E>(&self, workflow: impl Into<QualifiedWorkflowName>, queue: &'a str, input: P) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn enqueue_with<'a, P: Serialize, R, E>(&self, workflow: impl Into<QualifiedWorkflowName>, input: P, options: EnqueueOptions<'a>) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn enqueue_portable<'a, R, E>(&self, workflow: impl Into<QualifiedWorkflowName>, args: PortableWorkflowArgs, options: EnqueueOptions<'a>) -> PendingStep<'a, WorkflowHandle<R, E>>;
 ```
 
 Enqueue a workflow by name, with [`EnqueueOptions`](./queues.md#enqueueoptions).
@@ -44369,22 +44548,22 @@ let handle: WorkflowHandle<String> = client.enqueue_with("process_order", "order
 
 ```rust
 pub fn retrieve_workflow<R, E>(&self, workflow_id: &str) -> WorkflowHandle<R, E>;
-pub async fn workflow_status(&self, workflow_id: &str) -> dbos::Result<Option<WorkflowStatus>>;
+pub fn workflow_status<'a>(&self, workflow_id: &'a str) -> PendingStep<'a, Option<WorkflowStatus>>;
 ```
 
-A handle to a workflow by ID, and a workflow's current status (`None` if there's no such workflow).
+A handle to a workflow by ID, and a workflow's current [`WorkflowStatus`](./workflows-steps.md#workflowstatus), without its input, output and error (`None` if there's no such workflow).
 
 #### Messages, events and streams
 
 ```rust
-pub async fn send<T: Serialize>(&self, destination_id: &str, message: &T) -> dbos::Result<()>;
-pub async fn send_with<T: Serialize>(&self, message: SendMessage<'_, T>, options: SendOptions) -> dbos::Result<()>;
-pub async fn send_bulk<T: Serialize>(&self, messages: &[SendMessage<'_, T>]) -> dbos::Result<()>;
-pub async fn send_bulk_with<T: Serialize>(&self, messages: &[SendMessage<'_, T>], options: SendOptions) -> dbos::Result<()>;
-pub async fn get_event<T: DeserializeOwned>(&self, workflow_id: &str, key: &str, timeout: Duration) -> dbos::Result<Option<T>>;
+pub fn send<T: Serialize>(&self, destination_id: &str, message: &T) -> PendingStep<'static, ()>;
+pub fn send_with<T: Serialize>(&self, message: SendMessage<'_, T>, options: SendOptions) -> PendingStep<'static, ()>;
+pub fn send_bulk<T: Serialize>(&self, messages: &[SendMessage<'_, T>]) -> PendingStep<'static, ()>;
+pub fn send_bulk_with<T: Serialize>(&self, messages: &[SendMessage<'_, T>], options: SendOptions) -> PendingStep<'static, ()>;
+pub fn get_event<'a, T: DeserializeOwned>(&self, workflow_id: &'a str, key: &'a str, timeout: Duration) -> PendingStep<'a, Option<T>>;
 pub fn read_stream<T: DeserializeOwned>(&self, workflow_id: &str, key: &str, options: ReadStreamOptions) -> StreamReader<T>;
 pub fn read_stream_from<T: DeserializeOwned>(&self, workflow_id: &str, key: &str, offset: i32, options: ReadStreamOptions) -> StreamReader<T>;
-pub async fn read_stream_value<T: DeserializeOwned>(&self, workflow_id: &str, key: &str, offset: i32, options: ReadStreamOptions) -> dbos::Result<T>;
+pub fn read_stream_value<'a, T: DeserializeOwned>(&self, workflow_id: &'a str, key: &'a str, offset: i32, options: ReadStreamOptions) -> PendingStep<'a, T>;
 ```
 
 As [on `DBOS`](./methods.md#messages).
@@ -44394,8 +44573,8 @@ A client encodes messages with its own configured serializer.
 #### Waiting for workflows
 
 ```rust
-pub async fn select_workflow(&self, workflow_ids: &[&str]) -> dbos::Result<String>;
-pub async fn join_workflows(&self, workflow_ids: &[&str]) -> dbos::Result<()>;
+pub fn select_workflow<'a>(&self, workflow_ids: &'a [&'a str]) -> PendingStep<'a, String>;
+pub fn join_workflows<'a>(&self, workflow_ids: &'a [&'a str]) -> PendingStep<'a, ()>;
 ```
 
 Wait for the first of several workflows to finish, returning its ID, or for all of them.
@@ -44403,37 +44582,52 @@ Wait for the first of several workflows to finish, returning its ID, or for all 
 #### Workflow management
 
 ```rust
-pub async fn list_workflows(&self, filter: &WorkflowFilter<'_>) -> dbos::Result<Vec<WorkflowRecord>>;
-pub async fn list_workflow_steps(&self, workflow_id: &str) -> dbos::Result<Vec<StepRecord>>;
-pub async fn list_workflow_steps_with(&self, workflow_id: &str, options: ListWorkflowStepsOptions) -> dbos::Result<Vec<StepRecord>>;
-pub async fn cancel(&self, workflow_id: &str) -> dbos::Result<()>;
-pub async fn cancel_all(&self, workflow_ids: &[&str], children: Children) -> dbos::Result<Vec<String>>;
-pub async fn resume<R, E>(&self, workflow_id: &str) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn resume_with<R, E>(&self, workflow_id: &str, options: ResumeOptions<'_>) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn resume_all<R, E>(&self, workflow_ids: &[&str], options: ResumeOptions<'_>) -> dbos::Result<Vec<WorkflowHandle<R, E>>>;
-pub async fn fork<R, E>(&self, workflow_id: &str, start_step: i32) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn fork_with<R, E>(&self, fork: Fork<'_>, options: ForkOptions<'_>) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn fork_all<R, E>(&self, forks: &[Fork<'_>], options: ForkOptions<'_>) -> dbos::Result<Vec<WorkflowHandle<R, E>>>;
-pub async fn rewind<R, E>(&self, workflow_id: &str) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn rewind_with<R, E>(&self, workflow_id: &str, options: RewindOptions<'_>) -> dbos::Result<WorkflowHandle<R, E>>;
-pub async fn delete(&self, workflow_id: &str) -> dbos::Result<()>;
-pub async fn delete_all(&self, workflow_ids: &[&str], children: Children) -> dbos::Result<u64>;
-pub async fn set_workflow_delay(&self, workflow_id: &str, delay: WorkflowDelay) -> dbos::Result<()>;
-pub async fn update_workflow_attributes(&self, workflow_id: &str, attributes: Option<&serde_json::Map<String, serde_json::Value>>) -> dbos::Result<()>;
-pub async fn merge_workflow_attributes(&self, workflow_id: &str, attributes: &serde_json::Map<String, serde_json::Value>) -> dbos::Result<()>;
+pub fn list_workflows<'a>(&self, filter: &'a WorkflowFilter<'a>) -> PendingStep<'a, Vec<WorkflowStatus>>;
+pub fn list_workflow_steps<'a>(&self, workflow_id: &'a str) -> PendingStep<'a, Vec<StepRecord>>;
+pub fn list_workflow_steps_with<'a>(&self, workflow_id: &'a str, options: ListWorkflowStepsOptions) -> PendingStep<'a, Vec<StepRecord>>;
+pub fn cancel<'a>(&self, workflow_id: &'a str) -> PendingStep<'a, ()>;
+pub fn cancel_all<'a>(&self, workflow_ids: &'a [&'a str], children: Children) -> PendingStep<'a, Vec<String>>;
+pub fn resume<'a, R, E>(&self, workflow_id: &'a str) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn resume_with<'a, R, E>(&self, workflow_id: &'a str, options: ResumeOptions<'a>) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn resume_all<'a, R, E>(&self, workflow_ids: &'a [&'a str], options: ResumeOptions<'a>) -> PendingStep<'a, Vec<WorkflowHandle<R, E>>>;
+pub fn fork<'a, R, E>(&self, workflow_id: &'a str, start_step: i32) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn fork_with<'a, R, E>(&self, fork: Fork<'a>, options: ForkOptions<'a>) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn fork_all<'a, R, E>(&self, forks: &'a [Fork<'a>], options: ForkOptions<'a>) -> PendingStep<'a, Vec<WorkflowHandle<R, E>>>;
+pub fn rewind<'a, R, E>(&self, workflow_id: &'a str) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn rewind_with<'a, R, E>(&self, workflow_id: &'a str, options: RewindOptions<'a>) -> PendingStep<'a, WorkflowHandle<R, E>>;
+pub fn delete<'a>(&self, workflow_id: &'a str) -> PendingStep<'a, ()>;
+pub fn delete_all<'a>(&self, workflow_ids: &'a [&'a str], children: Children) -> PendingStep<'a, u64>;
+pub fn set_workflow_delay<'a>(&self, workflow_id: &'a str, delay: WorkflowDelay) -> PendingStep<'a, ()>;
+pub fn update_workflow_attributes<'a>(&self, workflow_id: &'a str, attributes: Option<&serde_json::Map<String, serde_json::Value>>) -> PendingStep<'a, ()>;
+pub fn merge_workflow_attributes<'a>(&self, workflow_id: &'a str, attributes: &serde_json::Map<String, serde_json::Value>) -> PendingStep<'a, ()>;
 ```
 
 As [on `DBOS`](./methods.md#workflow-management).
 A client with no `app_name` lists every application's workflows.
+Through Conductor, `cancel_all` and `delete_all` report the workflows you named, whether or not each one changed.
+
+#### External storage
+
+```rust
+pub fn store_external_object<V: ExternalObject>(&self, owner: &str, value: V) -> PendingStep<'static, ExternalObjectRef<V::Stored>>;
+pub fn store_external_object_with<V: ExternalObject>(&self, owner: &str, value: V, options: ClientStoreExternalObjectOptions) -> PendingStep<'static, ExternalObjectRef<V::Stored>>;
+pub async fn load_external_object<T: Loadable + ?Sized>(&self, object: &ExternalObjectRef<T>) -> dbos::Result<T::Value>;
+pub async fn load_external_object_with<T: Loadable + ?Sized>(&self, object: &ExternalObjectRef<T>, options: LoadExternalObjectOptions) -> dbos::Result<T::Value>;
+```
+
+Store an object for the workflow whose ID is `owner`, which doesn't have to exist yet, or load one.
+Set `external_stores` and `enterprise` on [`ClientDatabase`](./configuration.md#clientconnectiondatabase) to the same stores as the application.
+[`ClientStoreExternalObjectOptions`](https://docs.rs/dbos/latest/dbos/struct.ClientStoreExternalObjectOptions.html) has `key`, `store_id` and `serialization`, as [on `DBOS`](./methods.md#store_external_object).
+See [storing objects outside a workflow](../tutorials/external-storage.md#storing-objects-outside-a-workflow).
 
 #### Queues
 
 ```rust
-pub async fn register_queue(&self, name: &str, options: QueueOptions, on_conflict: QueueConflict) -> dbos::Result<Queue>;
+pub fn register_queue<'a>(&self, name: &'a str, options: QueueOptions, on_conflict: QueueConflict) -> PendingStep<'a, Queue>;
 pub async fn queue(&self, name: &str) -> dbos::Result<Option<Queue>>;
-pub async fn list_queues(&self) -> dbos::Result<Vec<Queue>>;
-pub async fn update_queue(&self, name: &str, change: QueueChange) -> dbos::Result<Queue>;
-pub async fn delete_queue(&self, name: &str) -> dbos::Result<()>;
+pub fn list_queues(&self) -> PendingStep<'_, Vec<Queue>>;
+pub fn update_queue<'a>(&self, name: &'a str, change: QueueChange) -> PendingStep<'a, Queue>;
+pub fn delete_queue<'a>(&self, name: &'a str) -> PendingStep<'a, ()>;
 ```
 
 As [on `DBOS`](./queues.md#managing-queues). `register_queue` can't use `QueueConflict::UpdateIfLatestVersion`, since a client has no version; it returns `Error::Config`.
@@ -44441,16 +44635,16 @@ As [on `DBOS`](./queues.md#managing-queues). `register_queue` can't use `QueueCo
 #### Schedules
 
 ```rust
-pub async fn create_schedule(&self, spec: &ScheduleSpec) -> dbos::Result<()>;
-pub async fn apply_schedules(&self, specs: &[ScheduleSpec]) -> dbos::Result<()>;
-pub async fn list_schedules(&self, filter: &ScheduleFilter<'_>) -> dbos::Result<Vec<Schedule>>;
-pub async fn get_schedule(&self, name: &str) -> dbos::Result<Option<Schedule>>;
-pub async fn update_schedule(&self, name: &str, change: &ScheduleChange<'_>) -> dbos::Result<()>;
-pub async fn pause_schedule(&self, name: &str) -> dbos::Result<()>;
-pub async fn resume_schedule(&self, name: &str) -> dbos::Result<()>;
-pub async fn delete_schedule(&self, name: &str) -> dbos::Result<()>;
-pub async fn backfill_schedule<R, E>(&self, name: &str, start: SystemTime, end: SystemTime) -> dbos::Result<Vec<WorkflowHandle<R, E>>>;
-pub async fn trigger_schedule<R, E>(&self, name: &str) -> dbos::Result<WorkflowHandle<R, E>>;
+pub fn create_schedule<'a>(&self, spec: &'a ScheduleSpec) -> PendingStep<'a, ()>;
+pub fn apply_schedules<'a>(&self, specs: &'a [ScheduleSpec]) -> PendingStep<'a, ()>;
+pub fn list_schedules<'a>(&self, filter: &'a ScheduleFilter<'a>) -> PendingStep<'a, Vec<Schedule>>;
+pub fn get_schedule<'a>(&self, name: &'a str) -> PendingStep<'a, Option<Schedule>>;
+pub fn update_schedule<'a>(&self, name: &'a str, change: &'a ScheduleChange<'a>) -> PendingStep<'a, ()>;
+pub fn pause_schedule<'a>(&self, name: &'a str) -> PendingStep<'a, ()>;
+pub fn resume_schedule<'a>(&self, name: &'a str) -> PendingStep<'a, ()>;
+pub fn delete_schedule<'a>(&self, name: &'a str) -> PendingStep<'a, ()>;
+pub fn backfill_schedule<'a, R, E>(&self, name: &'a str, start: SystemTime, end: SystemTime) -> PendingStep<'a, Vec<WorkflowHandle<R, E>>>;
+pub fn trigger_schedule<'a, R, E>(&self, name: &'a str) -> PendingStep<'a, WorkflowHandle<R, E>>;
 ```
 
 As [on `DBOS`](./methods.md#schedules).
@@ -44460,10 +44654,10 @@ A client with no `app_name` and a spec with none writes an unclaimed schedule, w
 #### Application versions
 
 ```rust
-pub async fn list_app_versions(&self) -> dbos::Result<Vec<VersionInfo>>;
-pub async fn latest_app_version(&self) -> dbos::Result<Option<VersionInfo>>;
-pub async fn set_latest_app_version(&self, version_name: &str) -> dbos::Result<()>;
-pub async fn set_latest_app_version_for(&self, version_name: &str, app_name: &str) -> dbos::Result<()>;
+pub fn list_app_versions(&self) -> PendingStep<'_, Vec<VersionInfo>>;
+pub fn latest_app_version(&self) -> PendingStep<'_, Option<VersionInfo>>;
+pub fn set_latest_app_version<'a>(&self, version_name: &'a str) -> PendingStep<'a, ()>;
+pub fn set_latest_app_version_for<'a>(&self, version_name: &'a str, app_name: &'a str) -> PendingStep<'a, ()>;
 ```
 
 The application versions that have registered, newest first, and the latest one, which an enqueue naming no version runs on.
@@ -44481,12 +44675,14 @@ See [`DebouncerClient`](./methods.md#debouncerclient).
 ## Configuration(3)
 
 A DBOS application is configured with a [`Config`](https://docs.rs/dbos/latest/dbos/struct.Config.html), and a client with a [`ClientConfig`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html).
-Both are plain structs: build one with `new` or `from_env`, then set fields directly or with struct update syntax.
+Both are plain structs: list the fields you want to set, and take the rest from `new` or `from_env` with struct update syntax (`..`).
 
 ```rust
-let mut config = dbos::Config::from_env("my-app");
-config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
-config.max_connections = 20;
+let config = dbos::Config {
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    max_connections: 20,
+    ..dbos::Config::from_env("my-app")
+};
 let dbos = dbos::DBOS::new(config);
 ```
 
@@ -44500,18 +44696,60 @@ let dbos = dbos::DBOS::new(config);
 | [`app_name`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.app_name) | *(required)* | The application's name. It identifies the application's rows among those sharing the system database: 3 to 256 lowercase letters, digits, dashes and underscores. |
 | [`database_url`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.database_url) | *(required)* | The system database's Postgres connection URL. DBOS creates the database if it doesn't exist. |
 | [`app_version`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.app_version) | `None` | The application version. Recovery resumes only the workflows started on the running version. DBOS doesn't compute one: if this is `None`, `launch` takes `DBOS__APPVERSION`, and fails if that is unset too. See [versioning](../tutorials/upgrading-workflows.md#versioning). |
-| [`executor_id`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.executor_id) | `None` | This process's ID among the executors sharing the database. If `None`, `DBOS__VMID`, then `"local"`. |
-| [`max_connections`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.max_connections) | `10` | The connection pool's size. |
+| [`executor_id`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.executor_id) | `None` | This process's ID among the executors sharing the database. If `None`, `DBOS__VMID`, then `"local"`. With a `conductor_key`, each launch generates a unique ID instead. |
+| [`max_connections`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.max_connections) | `10` | The connection pool's size. At least 3, or 5 with a `conductor_key`; one less with `use_listen_notify` off. `launch` refuses a smaller pool. |
 | [`schema`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.schema) | `"dbos"` | The Postgres schema that holds the DBOS tables. Every application sharing the database must use the same one. |
 | [`migrate`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.migrate) | `true` | Whether `launch` creates and migrates the DBOS tables. Turn it off when a deployment step migrates the database, for example with [`dbosctl sysdb migrate`](../../conductor/reference/dbosctl.md). |
 | [`serializer`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.serializer) | `rust_serde` | How payloads are encoded by default. See [serialization](../tutorials/serialization.md). |
-| [`use_listen_notify`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.use_listen_notify) | `true` | Whether to wake waiting calls (`recv`, `get_event`, stream reads) with Postgres `LISTEN`/`NOTIFY` rather than polling alone. Queues are always polled. CockroachDB has no `LISTEN`/`NOTIFY`, so DBOS polls there whatever this says. |
-| [`listen_queues`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.listen_queues) | `None` | The queues this process dequeues from; `None` is all of them, and `Some(vec![])` none of them. DBOS's internal queue, where resumed, forked and recovered workflows run, is always dequeued. See [listening to specific queues](../tutorials/queue-tutorial.md#listening-to-specific-queues). |
+| [`use_listen_notify`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.use_listen_notify) | `true` | Whether to wake waiting calls (`recv`, `get_event`, stream reads) with Postgres `LISTEN`/`NOTIFY` rather than polling alone. Queues are always polled. CockroachDB has no `LISTEN`/`NOTIFY`, so DBOS polls there whatever this says. Set it the same way in every process that shares the database. |
+| [`listen_queues`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.listen_queues) | `None` | The queues this process dequeues from; `None` is all of them, and `Some(vec![])` none of them. DBOS's internal queue, where recovered, resumed, forked and rewound workflows run if they aren't on a queue of their own, is always dequeued. See [listening to specific queues](../tutorials/queue-tutorial.md#listening-to-specific-queues). |
 | [`polling_concurrency`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.polling_concurrency) | half the pool | How many polling reads may run at once. A [`PollingConcurrency`](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.PollingConcurrency.html): `Default`, `Unlimited` or `AtMost(n)`. |
 | [`outcome_poll_interval`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.outcome_poll_interval) | 1 second | How often a caller waiting on a workflow another process runs checks whether it has finished. Zero is refused. |
 | [`notification_coalesce`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.notification_coalesce) | 10 milliseconds | How long a write waits for others before DBOS sends a wakeup for it. Zero turns coalescing off. |
 | [`idle_transaction_timeout`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.idle_transaction_timeout) | 60 seconds | How long a system-database connection may sit idle in an open transaction before Postgres ends its session. An [`IdleTransactionTimeout`](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.IdleTransactionTimeout.html): `Default`, `ServerSetting` or `After(duration)`. |
 | [`scheduler_polling_interval`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.scheduler_polling_interval) | 30 seconds | How often the scheduler re-reads the schedules table. For the first minute after launch it looks every second. Zero is refused. |
+
+`Config`'s `Debug` output masks the database password and the DBOS keys.
+
+#### Conductor Settings
+
+These fields connect your application to [DBOS Conductor](../../conductor/overview.md).
+Connecting requires the [`dbos-enterprise`](../../enterprise-extensions.md#installation) crate, registered in `enterprise`.
+
+| Field | Default | Description |
+|---|---|---|
+| [`conductor_key`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.conductor_key) | `None` | A [Conductor API key](../../conductor/permissions.md#api-keys). If set, `launch` connects to Conductor, and Conductor rather than `launch` [recovers workflows](../../conductor/distributed-recovery.md). |
+| [`conductor_url`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.conductor_url) | `None` | The WebSocket URL of a [self-hosted Conductor](../../conductor/self-hosting/hosting-conductor.md). `None` is DBOS-hosted Conductor. |
+| [`conductor_executor_metadata`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.conductor_executor_metadata) | `None` | A JSON map, such as a region or instance type, shown with this executor on the DBOS Console. |
+| [`conductor_metadata_only_mode`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.conductor_metadata_only_mode) | `false` | Send Conductor only metadata: no inputs, outputs, error messages, events, messages or stream values. See [metadata-only mode](../../conductor/overview.md#metadata-only-mode). |
+
+#### DBOS Enterprise Extensions Settings
+
+These fields turn on features of the [DBOS Enterprise Extensions](../../enterprise-extensions.md).
+To use them, add the `dbos-enterprise` crate at exactly the same version as `dbos` and register it in `enterprise`:
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    suspend_mode: true,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
+| Field | Default | Description |
+|---|---|---|
+| [`enterprise`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.enterprise) | `None` | The DBOS Enterprise Extensions: `Some(dbos_enterprise::enterprise())`. Required by `conductor_key` and by every field below. |
+| [`transact_enterprise_key`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.transact_enterprise_key) | `None` | A DBOS key that unlocks these features without connecting to Conductor, for [development and testing](../../enterprise-extensions.md#testing-without-a-dbos-conductor-connection). `None` uses `conductor_key`. |
+| [`suspend_mode`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.suspend_mode) | `false` | Allow workflows to [suspend](../tutorials/workflow-tutorial.md#suspending-workflows) while they wait. Set it the same way in every executor. |
+| [`auto_upgrade`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.auto_upgrade) | `false` | [Move workflows](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) from older application versions to the latest one. A workflow can override it when [registered](./workflows-steps.md#register_workflow_with). |
+| [`auto_upgrade_interval`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.auto_upgrade_interval) | `None` (30 seconds) | How often to look for workflows to upgrade. Zero is refused. |
+| [`auto_upgrade_grace_period`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.auto_upgrade_grace_period) | zero | How long a version must have been the latest before `PENDING` workflows of older versions are moved to it. |
+| [`external_stores`](https://docs.rs/dbos/latest/dbos/struct.Config.html#structfield.external_stores) | none | The stores that hold [external objects](../tutorials/external-storage.md). |
+
+`launch` asks Conductor whether your key is entitled to the features you turn on.
+It fails with `Error::Config` if `enterprise` or the key is missing, and with `Error::Entitlement` if your plan doesn't include a feature, or a self-hosted Conductor can't be reached.
 
 ### Environment Variables
 
@@ -44521,6 +44759,8 @@ let dbos = dbos::DBOS::new(config);
 | `DBOS__APPVERSION` | `launch` | The application version, when `app_version` is `None`. |
 | `DBOS__VMID` | `launch` | The executor ID, when `executor_id` is `None`. |
 | `PGUSER`, `PGPASSWORD`, and the other libpq variables | the Postgres driver | Fill in whatever the connection URL leaves out. |
+
+DBOS doesn't read its keys from the environment: read them yourself and set `conductor_key` or `transact_enterprise_key`.
 
 DBOS logs through [`tracing`](https://docs.rs/tracing), so its log level is whatever your subscriber sets, for example with `RUST_LOG` and `tracing_subscriber::EnvFilter`.
 
@@ -44550,11 +44790,11 @@ The following settings belong to `ClientDatabase`.
 | Field | Default | Description |
 |---|---|---|
 | `url` | *(required)* | The system database's connection URL. |
-| `max_connections` | `5` | The connection pool's size. |
+| `max_connections` | `5` | The connection pool's size. At least 1, or 2 with `use_listen_notify` on. `connect` refuses a smaller pool. |
 | `schema` | `"dbos"` | Must match the application's schema. |
 | `use_listen_notify` | `false` | Wake event waits and stream reads with Postgres `LISTEN`/`NOTIFY`. Enable only if the executors send notifications. Workflow result waits always poll. |
 | `polling_concurrency`, `notification_coalesce`, `idle_transaction_timeout` | As for [`Config`](#config) | Control polling, notification batching, and idle transactions. |
-| `external_stores`, `enterprise` | No stores, `None` | Set `enterprise` to `Some(dbos_enterprise::enterprise())` when configuring external stores. |
+| `external_stores`, `enterprise` | No stores, `None` | The application's [external stores](../tutorials/external-storage.md#storing-objects-outside-a-workflow). Set `enterprise` to `Some(dbos_enterprise::enterprise())` when configuring external stores. |
 
 #### ClientConnection::Conductor
 
@@ -44588,8 +44828,23 @@ To use smol instead of Tokio:
 
 ```toml
 [dependencies]
-dbos = { version = "0.6", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
 ```
+
+### dbos-enterprise
+
+The `dbos-enterprise` crate, which provides the [DBOS Enterprise Extensions](../../enterprise-extensions.md), has the same three runtime features, also defaulting to `runtime-tokio`.
+Enable the one you enable on `dbos`:
+
+```toml
+[dependencies]
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos-enterprise = { version = "0.7", default-features = false, features = ["runtime-smol"] }
+```
+
+Its `s3` feature, off by default, adds the [S3 external store](../tutorials/external-storage.md), which runs on Tokio only.
+
+`dbos` and `dbos-enterprise` must be at exactly the same version, so upgrade them together.
 
 ---
 
@@ -44599,8 +44854,10 @@ A [`DBOS`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html) instance is your a
 It is cheap to clone (an `Arc` inside): a clone is another handle to the same instance, so clone it into whatever holds your application's state.
 
 ```rust
-let mut config = dbos::Config::from_env("my-app");
-config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+let config = dbos::Config {
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    ..dbos::Config::from_env("my-app")
+};
 let dbos = dbos::DBOS::new(config);
 
 let workflow = dbos.register_workflow("workflow", workflow)?; // before launch
@@ -44629,12 +44886,15 @@ pub async fn launch(&self) -> dbos::Result<()>;
 
 Start the instance:
 
-1. Resolve the application's identity: its name, its version (from `Config::app_version` or `DBOS__APPVERSION`; launch fails if neither gives one), and its executor ID.
+1. Check the configuration, and resolve the application's identity: its name, its version (from `Config::app_version` or `DBOS__APPVERSION`; launch fails if neither gives one), and its executor ID. If a [DBOS Enterprise Extensions](./configuration.md#dbos-enterprise-extensions-settings) feature is on, check that your key is entitled to it.
 2. Connect to the system database, creating the database if it doesn't exist.
 3. Create and migrate the DBOS tables, unless `Config::migrate` is off.
 4. Register the application version.
-5. Recover the workflows left `PENDING` under this executor's ID and this application version, by a previous run.
-6. Start the background tasks: queue polling, the scheduler, and the workflow-timeout sweep.
+5. Recover the workflows left `PENDING` under this executor's ID and this application version, by a previous run. With a `conductor_key`, Conductor recovers them instead.
+6. Start the background tasks: queue polling, the scheduler, the periodic jobs that time out workflows, release delayed ones and wake suspended ones, and the connection to Conductor, if there is one.
+
+The periodic jobs run in one process at a time for each application version, whichever holds a lock in the database, so every process keeps a connection for it.
+A `max_connections` too small for the background tasks is refused with `Error::Config` before connecting; see [`max_connections`](./configuration.md#config).
 
 Launching an instance that is already launched logs a warning and does nothing.
 DBOS logs `DBOS launched` through `tracing`.
@@ -44668,6 +44928,43 @@ dbos.shutdown_with(dbos::ShutdownOptions {
 }).await;
 ```
 
+#### recover_workflows
+
+```rust
+pub async fn recover_workflows(&self, executor_ids: &[&str]) -> dbos::Result<Vec<String>>;
+```
+
+Re-enqueue the `PENDING` workflows of executors that have stopped, and return their IDs.
+Workflows of every application version are re-enqueued, and each is dequeued by an executor running its own version.
+Call it only for executors that are no longer running: a workflow taken from a live executor starts again elsewhere.
+You don't need it if your application is connected to [Conductor](../../conductor/distributed-recovery.md), which recovers workflows automatically.
+Refused inside a workflow with `Error::InsideWorkflow`.
+
+#### set_alert_handler
+
+```rust
+pub fn set_alert_handler<F, Fut>(&self, handler: F) -> dbos::Result<()>
+where
+    F: Fn(Alert) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = Result<(), Box<dyn std::error::Error + Send + Sync>>> + Send + 'static;
+```
+
+Register the function that receives [Conductor alerts](../../conductor/alerting.md).
+Call it before `launch`, at most once: after launch it returns `Error::AlreadyLaunched`, and a second handler is refused with `Error::Config`.
+With no handler, alerts are logged.
+
+An [`Alert`](https://docs.rs/dbos/latest/dbos/struct.Alert.html) has `name` (the type of the alert rule), `message` and `metadata`, a map of strings.
+The handler is called for one alert at a time, so keep it short.
+If it returns an error or panics, Conductor delivers the alert to another executor.
+Don't capture the `DBOS` instance in it; to start a workflow from a handler, capture the workflow's `WorkflowRef`.
+
+```rust
+dbos.set_alert_handler(|alert: dbos::Alert| async move {
+    tracing::warn!("Alert received: {} - {}", alert.name, alert.message);
+    Ok(())
+})?;
+```
+
 #### is_launched
 
 ```rust
@@ -44697,7 +44994,8 @@ The identity `launch` resolved from the configuration and the environment. Each 
 ### Panics
 
 A panic in a workflow body, or in a step it runs, doesn't crash the process.
-DBOS logs it with the workflow's ID and records nothing, so the workflow stays `PENDING`, as if the process had crashed, and is recovered from its last completed step the next time an executor with its executor ID and application version launches.
+DBOS logs it with the workflow's ID, and the workflow ends with status `ERROR` and the error `Error::WorkflowPanic`.
+If you build with `panic = "abort"`, the process ends instead, and the workflow is recovered as after any crash.
 
 ---
 
@@ -44711,7 +45009,7 @@ Most operations come in two forms:
 Don't capture the `DBOS` instance in a workflow to call its methods: the instance owns the workflow, so the two would keep each other alive.
 To start a child workflow, capture the child's `WorkflowRef` instead: it doesn't keep the instance alive.
 
-Most free functions and methods return a [`PendingStep`](./workflows-steps.md#pendingstep), which takes its step ID when it is built, or a [`PendingStart`](./workflows-steps.md#pendingstart) for calls that start a workflow. The exceptions are noted below: `patch`, `join_workflows`, the stream readers and `retrieve_workflow`.
+Most free functions and methods return a [`PendingStep`](./workflows-steps.md#pendingstep), which takes its step ID when it is built, or a [`PendingStart`](./workflows-steps.md#pendingstart) for calls that start a workflow. The exceptions are noted below: `patch`, `join_workflows`, the stream readers, `load_external_object`, `retrieve_workflow`, and the `_suspend` waits, which return a [`PendingSuspend`](./workflows-steps.md#pendingsuspend).
 The free functions take the calling workflow's error type `E`, so `?` works on them in any workflow.
 
 Full API documentation is on [docs.rs](https://docs.rs/dbos/latest/dbos/).
@@ -44768,6 +45066,17 @@ Durations too long to store are refused with `Error::InvalidArgument`.
 ```rust
 dbos::sleep(Duration::from_secs(24 * 60 * 60)).await?;
 ```
+
+#### sleep_suspend
+
+```rust
+pub fn sleep_suspend<E: DurableError>(duration: Duration) -> PendingSuspend<'static, (), E>;
+```
+
+[`sleep`](#sleep), but [suspending the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the wake time, so it uses no memory or queue capacity while it sleeps.
+A sleep with one second or less left waits in memory.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
+When it suspends, it returns `Error::WorkflowSuspended`: return that from the workflow with `?`.
 
 ### Messages
 
@@ -44839,6 +45148,17 @@ Workflow body only: it returns `Error::InsideStep` inside a step and `Error::Not
 ```rust
 let status: Option<String> = dbos::recv(Some("payment_status"), Duration::from_secs(3600)).await?;
 ```
+
+#### recv_suspend
+
+```rust
+pub fn recv_suspend<'a, T: DeserializeOwned, E: DurableError>(topic: Option<&'a str>, timeout: Duration) -> PendingSuspend<'a, Option<T>, E>;
+```
+
+[`recv`](#recv), but [suspending the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until a message arrives on the topic or the timeout passes.
+If a message is already waiting, it returns it without suspending.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
+When it suspends, it returns `Error::WorkflowSuspended`: return that from the workflow with `?`.
 
 ### Events
 
@@ -44951,30 +45271,31 @@ A [`WorkflowHandle`](./workflows-steps.md#workflowhandle) to an existing workflo
 
 ```rust
 impl DBOS {
-    pub fn list_workflows<'a>(&self, filter: &'a WorkflowFilter<'a>) -> PendingStep<'a, Vec<WorkflowRecord>>;
+    pub fn list_workflows<'a>(&self, filter: &'a WorkflowFilter<'a>) -> PendingStep<'a, Vec<WorkflowStatus>>;
 }
 // Free function: dbos::list_workflows(filter)
 ```
 
 The workflows matching a [`WorkflowFilter`](https://docs.rs/dbos/latest/dbos/sysdb/types/struct.WorkflowFilter.html), oldest first unless `sort_desc` is set.
-Build a filter with `..WorkflowFilter::default()`; every field narrows the result, and an empty one doesn't filter:
+Build a filter with `..WorkflowFilter::default()`; every field narrows the result, and a field left at its default doesn't filter:
 
 - **workflow_ids**, **workflow_id_prefixes**: By ID, or ID prefix.
 - **names**: Registered workflow names.
-- **status**: [`WorkflowStatus`](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.WorkflowStatus.html) values.
+- **status**: [`WorkflowState`](./workflows-steps.md#workflowstate) values.
 - **app_versions**, **executor_ids**, **authenticated_users**: By version, executor, or user.
-- **queue_names**, **queues_only**: By queue, or only workflows that were enqueued.
+- **queue_names**: By queue.
+- **queues_only**: Only workflows on a queue. With no `status`, it also returns only unfinished ones: `ENQUEUED`, `DELAYED`, `PENDING` and `SUSPENDED`. To include finished ones, name their statuses too.
 - **schedule_names**: Workflows started by these schedules.
 - **deduplication_ids**, **is_debounced**: By deduplication ID, or whether a debouncer created them.
 - **parent_workflow_ids**, **has_parent**: By parent, or whether there is one.
 - **forked_from**, **is_fork**, **was_forked_from**: Fork lineage.
 - **created_after**/**created_before**, **started_after**/**started_before**, **completed_after**/**completed_before**: Time ranges.
-- **attributes**: JSON the workflow's attributes must contain, such as `r#"{"customer": "acme"}"#`.
+- **attributes**: A JSON object the workflow's attributes must contain, such as `r#"{"customer": "acme"}"#`.
 - **app_scope**: Whose workflows: [`AppScope`](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.AppScope.html)`::Unset` (default: this application's and unclaimed ones for a search, every application's for a lookup by ID), `Any`, or `Named(names)`.
 - **limit**, **offset**, **sort_desc**: Paging and order.
 - **load_input**, **load_output**: Whether to read the encoded input and output.
 
-Each [`WorkflowRecord`](https://docs.rs/dbos/latest/dbos/sysdb/types/struct.WorkflowRecord.html) carries the workflow's ID, status, name, encoded input, output and error, executor, app version, recovery attempts, queue, timestamps, parent and fork lineage, deduplication ID, priority, partition key, schedule, timeout and deadline, delay, and attributes.
+Each [`WorkflowStatus`](./workflows-steps.md#workflowstatus) carries the workflow's ID, state, name, encoded input, output and error, executor, app version, recovery attempts, queue, timestamps, parent and fork lineage, deduplication ID, priority, partition key, schedule, timeout and deadline, delay, and attributes.
 
 #### list_workflow_steps
 
@@ -45000,7 +45321,8 @@ impl DBOS {
 // Free functions: dbos::cancel_workflow(id), dbos::cancel_workflows(ids, children)
 ```
 
-Mark workflows `CANCELLED` and remove enqueued ones from their queues.
+Mark workflows `CANCELLED`, so that enqueued ones aren't dequeued.
+A cancelled workflow keeps its queue, which [`resume`](#resume) returns it to.
 A running workflow isn't interrupted: the execution running it loses ownership, and its step in progress runs to its end but fails when it tries to record its result. That step, any later call that checkpoints, and a preemptible step all fail with `Error::WorkflowCancelled`.
 `cancel_all` returns the IDs it cancelled.
 [`Children`](https://docs.rs/dbos/latest/dbos/enum.Children.html)`::Include` also cancels every descendant; `Skip` only the workflows named.
@@ -45017,8 +45339,16 @@ impl DBOS {
 // Free functions: dbos::resume_workflow(id), dbos::resume_workflow_with(id, options), dbos::resume_workflows(ids, options)
 ```
 
-Resume workflows from their last recorded step: a cancelled workflow, one that exceeded its recovery attempts, or an enqueued one, bypassing its queue.
-The workflow is put on DBOS's internal queue, or the queue named by [`ResumeOptions`](https://docs.rs/dbos/latest/dbos/struct.ResumeOptions.html)`::queue_name`, and its recovery-attempt count is reset.
+Resume workflows from their last recorded step: a cancelled workflow, one that exceeded its recovery attempts, or a delayed one, without waiting for its delay to end.
+A suspended workflow is resumed too, but suspends again on the same wait unless that wait is over.
+Resuming a finished workflow (`SUCCESS` or `ERROR`) leaves it as it is.
+Each workflow is enqueued and its recovery-attempt count is reset.
+
+[`ResumeOptions`](https://docs.rs/dbos/latest/dbos/struct.ResumeOptions.html) fields:
+- **queue_name**: The queue to resume on. Default: the workflow's own queue, under that queue's limits, or DBOS's internal queue for a workflow that has none.
+- **queue_partition_key**: Its partition on that queue. Default: the workflow's own.
+
+If the workflow's queue has been deleted, or no process listens to it, the workflow stays `ENQUEUED`; name another queue, such as `dbos::sysdb::INTERNAL_QUEUE`, to run it.
 Returns a handle to each.
 A workflow can't resume itself.
 
@@ -45037,7 +45367,7 @@ Start a new workflow that copies the original's input and its steps before `star
 [`Fork`](https://docs.rs/dbos/latest/dbos/struct.Fork.html): `original_id`, `start_step`, and `forked_id` (default: generated).
 [`ForkOptions`](https://docs.rs/dbos/latest/dbos/struct.ForkOptions.html), shared by every fork of a call:
 - **app_version**: The version that runs the fork. Default: the original's.
-- **queue_name**, **queue_partition_key**: The queue the fork is enqueued on. Default: DBOS's internal queue. A partitioned queue needs a key.
+- **queue_name**, **queue_partition_key**: The queue the fork is enqueued on. Default: the original's queue and partition key, or DBOS's internal queue if it has none. A partitioned queue needs a key. The fork also keeps the original's priority.
 - **timeout**: The fork's timeout. Default: `None`, no deadline.
 - **replacement_children**: `(original_child_id, new_child_id)` pairs, pointing the fork's recorded child starts at children that were forked too.
 
@@ -45052,8 +45382,9 @@ impl DBOS {
 ```
 
 Re-run a finished workflow (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`) under the same ID: its steps from `start_step` on are discarded, its outcome cleared, and it is re-enqueued.
-[`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html): `start_step` (default 0, the whole workflow), `app_version`, `queue_name`, `queue_partition_key`.
-Rewinding an unfinished workflow returns `dbos::sysdb::Error::WorkflowNotRewindable`; cancel it first.
+[`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html): `start_step` (default 0, the whole workflow), and `app_version`, `queue_name` and `queue_partition_key`, each of which the workflow keeps unless you set it.
+Rewinding an unfinished workflow (`PENDING`, `ENQUEUED`, `DELAYED` or `SUSPENDED`) returns `dbos::sysdb::Error::WorkflowNotRewindable`; cancel it first.
+An unknown ID returns `dbos::sysdb::Error::NonExistentWorkflow`.
 
 #### delete
 
@@ -45066,7 +45397,7 @@ impl DBOS {
 ```
 
 Remove workflows and everything recorded for them: steps, input, outcome, events, messages and streams.
-A running workflow is deleted too, and its execution fails at its next step; cancel it first.
+A running workflow is deleted too: its execution stops at its next durable call, and code awaiting its result gets `Error::WorkflowNotFound`, except through a handle from [`retrieve_workflow`](#retrieve_workflow), which keeps waiting for the workflow to appear. Cancel it first.
 An unknown ID is not an error.
 `delete_all` returns how many workflows it deleted.
 
@@ -45097,6 +45428,69 @@ An unknown workflow ID fails with `dbos::sysdb::Error::NonExistentWorkflow`.
 #### select_workflow and join_workflows
 
 `DBOS::select_workflow(ids)` and `DBOS::join_workflows(ids)` are the outside-a-workflow forms of [`select_workflow`](./workflows-steps.md#select_workflow) and [`join_workflows`](./workflows-steps.md#join_workflows).
+
+### External Storage
+
+Store large objects outside the system database; see the [external storage tutorial](../tutorials/external-storage.md).
+Requires [`Config::external_stores`](./configuration.md#dbos-enterprise-extensions-settings).
+
+#### store_external_object
+
+```rust
+pub fn store_external_object<V: ExternalObject, E: DurableError>(value: V) -> PendingStep<'static, ExternalObjectRef<V::Stored>, E>;
+pub fn store_external_object_with<V: ExternalObject, E: DurableError>(value: V, options: StoreExternalObjectOptions) -> PendingStep<'static, ExternalObjectRef<V::Stored>, E>;
+
+impl DBOS {
+    pub fn store_external_object<V: ExternalObject>(&self, value: V) -> PendingStep<'static, ExternalObjectRef<V::Stored>>;
+    pub fn store_external_object_with<V: ExternalObject>(&self, value: V, options: StoreExternalObjectOptions) -> PendingStep<'static, ExternalObjectRef<V::Stored>>;
+}
+```
+
+Store `value` and return an [`ExternalObjectRef`](#externalobjectref) to it.
+Pass a reference to a serializable value (`&report`), or [`ExternalBytes`](https://docs.rs/dbos/latest/dbos/struct.ExternalBytes.html)`(bytes)` to store bytes as they are.
+From a workflow body it is recorded as a step; inside a step it runs plainly.
+Outside a workflow, call the method and set `owner`.
+
+[`StoreExternalObjectOptions`](https://docs.rs/dbos/latest/dbos/struct.StoreExternalObjectOptions.html) fields:
+- **owner**: The ID of the workflow that owns the object. Default: the calling workflow. Required outside a workflow.
+- **key**: The object's key among its owner's objects. Storing under the same key again overwrites it. Default: a random key. A key is up to 512 characters, in segments separated by `/`, each starting with a letter or digit and containing only letters, digits, `.`, `_`, `=` and `-`.
+- **store_id**: The store to use. Required if several are configured.
+- **cache**: Whether to keep the object in memory while the calling workflow runs in this process. Default: `true`.
+- **serialization**: A [`SerializationFormat`](./workflows-steps.md#serializationformat) for the value.
+
+#### load_external_object
+
+```rust
+pub async fn load_external_object<T: Loadable + ?Sized>(object: &ExternalObjectRef<T>) -> dbos::Result<T::Value>;
+pub async fn load_external_object_with<T: Loadable + ?Sized>(object: &ExternalObjectRef<T>, options: LoadExternalObjectOptions) -> dbos::Result<T::Value>;
+```
+
+Load the value a reference refers to, checking it against the size and SHA-256 hash in the reference.
+Call it from a step: a workflow body is refused with `Error::InWorkflowBody`.
+Outside a workflow, call the `DBOS` method of the same name.
+[`LoadExternalObjectOptions`](https://docs.rs/dbos/latest/dbos/struct.LoadExternalObjectOptions.html) has `cache` (default `true`).
+
+It fails with `Error::ExternalObjectMissing` if the store no longer has the object, and `Error::ExternalObjectIntegrity` if it has changed.
+
+#### ExternalObjectRef
+
+A small, serializable reference to a stored object, which you can return from a step or workflow or pass as a workflow input.
+[`ExternalObjectRef<T>`](https://docs.rs/dbos/latest/dbos/struct.ExternalObjectRef.html) is typed by the value it loads; `cast::<U>()` changes the type.
+Bytes stored with `ExternalBytes` load as a `Vec<u8>`.
+
+#### ExternalStore
+
+```rust
+#[async_trait]
+pub trait ExternalStore: Send + Sync + 'static {
+    fn store_id(&self) -> &str;
+    async fn put(&self, key: &str, data: Bytes) -> Result<(), Box<dyn Error + Send + Sync>>;
+    async fn get(&self, key: &str) -> Result<Option<Bytes>, Box<dyn Error + Send + Sync>>;
+    async fn delete(&self, keys: &[String]) -> Result<(), Box<dyn Error + Send + Sync>>;
+}
+```
+
+A place to keep external objects. The `dbos-enterprise` crate provides two, and you can [write your own](../tutorials/external-storage.md#custom-stores).
 
 ### Schedules
 
@@ -45140,7 +45534,7 @@ The scheduled workflow takes a [`ScheduledWorkflowInput<C>`](https://docs.rs/dbo
 pub fn create_schedule<'a>(&self, spec: &'a ScheduleSpec) -> PendingStep<'a, ()>;
 ```
 
-Create a schedule. Fails if the name is taken, the cron expression or timezone is invalid, this process hasn't registered the workflow, or the queue isn't registered.
+Create a schedule. Fails if the name is taken, the cron expression or timezone is invalid, this process hasn't registered the workflow, or the queue isn't registered (`dbos::sysdb::Error::NotRegistered`).
 
 #### apply_schedules
 
@@ -45244,6 +45638,7 @@ impl<'a> DebouncerClient<'a> {
 ```
 
 A debouncer for a [`Client`](./client.md). Its fields are `client`, `workflow` (a `QualifiedWorkflowName`), `queue` (required, a `&str`), `serialization`, `timeout`, `attributes`, `app_version`, `app_name` and `debounce_timeout`.
+Unlike other client calls, a `DebouncerClient`'s `debounce` isn't recorded when called from a workflow, so call it from a step. It needs a client connected to the system database.
 
 ---
 
@@ -45278,7 +45673,7 @@ Each queue belongs to the application that registers it, and only that applicati
 - **name**: The queue's name.
 - **options**: Its [`QueueOptions`](#queueoptions).
 - **on_conflict**: What to do if the queue exists. [`QueueConflict`](https://docs.rs/dbos/latest/dbos/enum.QueueConflict.html):
-  - `UpdateIfLatestVersion`: overwrite the stored options only if this process runs the application's latest version, so an old version still running during a rolling deploy doesn't revert the new one's settings. The usual choice at startup. A `Client` can't use it.
+  - `UpdateIfLatestVersion`: overwrite the stored options only if this process runs the application's latest version, so an old version still running during a rolling deploy doesn't revert the new one's settings. `dbos.launch()` registers new application versions. The usual choice at startup. A `Client` can't use it.
   - `AlwaysUpdate`: always overwrite them.
   - `NeverUpdate`: keep what is stored.
 
@@ -45323,7 +45718,7 @@ pub async fn delete_queue(&self, name: &str) -> dbos::Result<()>;
 ```
 
 Remove a queue's registration. Removing one that isn't registered is not an error.
-Workflows already enqueued on it are left in place and aren't dequeued until the queue is registered again, so pause a queue with a concurrency of 0 instead.
+Workflows already enqueued on it are left in place and aren't dequeued until the queue is registered again or you [resume](./methods.md#resume) them onto another queue, so pause a queue with a concurrency of 0 instead.
 
 #### QueueOptions
 
@@ -45375,7 +45770,7 @@ impl<'a> QueueRequest<'a> {
 A queue to enqueue a workflow on, and what to ask of it. Build with `QueueRequest::new(name)` and struct update syntax.
 
 - **name**: The queue.
-- **deduplication_id**: While a workflow with this ID is enqueued or running on the queue, another enqueue with it is refused. Default: `None`.
+- **deduplication_id**: While a workflow with this ID is enqueued, delayed, suspended or running on the queue, another enqueue with it is refused. Default: `None`.
 - **duplication_policy**: What a refused enqueue does. [`DuplicationPolicy`](https://docs.rs/dbos/latest/dbos/enum.DuplicationPolicy.html)`::Reject` (default) fails with `dbos::sysdb::Error::QueueDeduplicated`; `ReturnExisting` returns a handle to the workflow holding the ID, discarding this call's input. `ReturnExisting` needs a `deduplication_id`.
 - **priority**: From 1 to 2,147,483,647; lower is dequeued first. Default: `None`, which is dequeued before any priority. `Some(0)` is refused.
 - **partition_key**: The workflow's partition on a partitioned queue. A workflow enqueued on a partitioned queue without one is never dequeued; on other queues the key is ignored. A deduplication ID applies across the whole queue, not per partition.
@@ -45497,6 +45892,8 @@ impl DBOS {
 [`register_workflow`](#register_workflow), with [`WorkflowOptions`](https://docs.rs/dbos/latest/dbos/struct.WorkflowOptions.html):
 
 - **serialization**: A [`SerializationFormat`](#serializationformat) for the workflow's input, output and error, unless a start chooses otherwise. `Portable` for a workflow other languages start or await. Default: `Default`, the configured serializer.
+- **auto_upgrade**: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) the workflow: `Some(true)` or `Some(false)`. Default: `None`, which follows [`Config::auto_upgrade`](./configuration.md#dbos-enterprise-extensions-settings).
+- **max_recovery_attempts**: How many times an interrupted workflow is [recovered](../tutorials/workflow-tutorial.md#limiting-recoveries) before DBOS gives up on it and sets its status to `MAX_RECOVERY_ATTEMPTS_EXCEEDED`. `Some(0)` never recovers it, and `None` is no limit. Default: `Some(100)`.
 
 ```rust
 let greet = dbos.register_workflow_with(
@@ -45637,13 +46034,66 @@ Inside a workflow, the wait is recorded, so a recovery gets the same outcome wit
 If the workflow was cancelled, awaiting it returns `Error::AwaitedWorkflowCancelled` inside a workflow and `Error::WorkflowCancelled` outside one.
 Consumes the handle.
 
+##### WorkflowHandle::result_suspend
+
+```rust
+pub fn result_suspend<'a>(self) -> PendingSuspend<'a, R, E>;
+```
+
+[`result`](#workflowhandleresult), but [suspending the calling workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the awaited workflow finishes.
+If it has already finished, it returns the result without suspending.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
+
 ##### WorkflowHandle::status
 
 ```rust
-pub async fn status(&self) -> dbos::Result<WorkflowStatus>;
+pub fn status(&self) -> PendingStep<'_, WorkflowStatus>;
 ```
 
-The workflow's current [status](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.WorkflowStatus.html): `Pending`, `Enqueued`, `Delayed`, `Success`, `Error`, `Cancelled` or `MaxRecoveryAttemptsExceeded`.
+The workflow's current [`WorkflowStatus`](#workflowstatus), without its input, output and error.
+The state itself is its `status` field.
+Inside a workflow, the status read is recorded, so a recovery reads the same one.
+Returns `Error::WorkflowNotFound` if there's no such workflow.
+
+```rust
+let status = handle.status().await?;
+if status.status.is_terminal() {
+    println!("{} finished on queue {:?}", status.workflow_id, status.queue_name);
+}
+```
+
+#### WorkflowStatus
+
+A workflow as recorded in the system database, returned by a handle's `status` and by [`list_workflows`](./methods.md#list_workflows).
+[`WorkflowStatus`](https://docs.rs/dbos/latest/dbos/struct.WorkflowStatus.html) has the workflow's `workflow_id`, `status` (its [`WorkflowState`](#workflowstate)), `name`, `queue_name`, `app_version`, `executor_id`, `recovery_attempts`, `created_at`, `updated_at`, `completed_at`, `attributes`, parent and fork lineage, and more.
+Its `input`, `output` and `error` are encoded, and filled in only by `list_workflows`.
+
+#### WorkflowState
+
+```rust
+#[non_exhaustive]
+pub enum WorkflowState {
+    Pending,
+    Enqueued,
+    Delayed,
+    Suspended,
+    Success,
+    Error,
+    Cancelled,
+    MaxRecoveryAttemptsExceeded,
+    Unknown(UnknownState),
+}
+
+impl WorkflowState {
+    pub fn as_str(&self) -> &str;
+    pub fn is_active(&self) -> bool;
+    pub fn is_terminal(&self) -> bool;
+}
+```
+
+Where a workflow is in its life.
+`is_active` is true of the first four states, and `is_terminal` of the next four.
+`Unknown` is a state that a newer version of DBOS wrote; neither is true of it.
 
 ### Steps
 
@@ -45704,7 +46154,7 @@ Build with `..StepOptions::default()`.
 - **max_interval**: The longest the wait may grow to. Default: 1 hour.
 - **timeout**: The longest one attempt may run. Default: `None`. An attempt that runs past it is dropped and fails with `Error::StepTimeout`, which counts as a failed attempt and is offered to `should_retry`.
 - **preemptible**: Whether to stop the step as soon as its workflow is seen to be cancelled. Default: `false`, so a running step finishes. DBOS checks by polling the workflow's status while the step runs.
-- **should_retry**: Decides whether a failure is retried; one it declines ends the step at once, whatever attempts are left. Default: `None` (retry every failure). Set it with `StepOptions::should_retry`. Cancellations, shutdowns and database failures are never retried and never reach it.
+- **should_retry**: Decides whether a failure is retried; one it declines ends the step at once, whatever attempts are left. Default: `None` (retry every failure). Set it with `StepOptions::should_retry`. Cancellations, shutdowns, panics and temporary failures of the system database are never retried and never reach it.
 
 With `max_attempts` above 1, a step that fails every attempt, or whose `should_retry` declines a failure after earlier failed attempts, returns `Error::MaxStepRetriesExceeded`, carrying every attempt's error. A step that fails its only attempt (the default of 1, or a failure declined on the first attempt) returns its own error unwrapped.
 
@@ -45728,7 +46178,7 @@ let options = StepOptions {
 #### Calls inside a step
 
 A step is a leaf: only its result is recorded.
-These return `Error::InsideStep` when called from inside a step: starting or enqueueing a workflow, `recv`, `set_event`, `patch` and `deprecate_patch`, and a debouncer's `debounce`.
+These return `Error::InsideStep` when called from inside a step: starting or enqueueing a workflow, `recv`, `set_event`, `patch` and `deprecate_patch`, the `_suspend` waits, and a debouncer's `debounce`.
 Nested steps, `dbos::sleep`, `send`, `get_event`, stream writes and the management calls run plainly inside a step, as part of it, so they happen again if the step is retried.
 
 ### Durable Calls
@@ -45740,7 +46190,7 @@ pub struct PendingStep<'a, T, E = EngineOnly>;
 impl<T, E> Future for PendingStep<'_, T, E> { type Output = dbos::Result<T, E>; }
 ```
 
-The future returned by `step` and by most durable calls (`sleep`, `send`, `recv`, `set_event`, `get_event`, a handle's `result`, stream reads, and the management calls).
+The future returned by `step` and by most durable calls (`sleep`, `send`, `recv`, `set_event`, `get_event`, a handle's `result` and `status`, stream reads, the management calls, and a client's calls).
 It takes its **step ID when it is built**, not when it is first polled, so durable calls built in a fixed order get the same IDs on every execution, however they are later awaited.
 A `PendingStep` that is built and dropped has still used its ID.
 A `PendingStep` must be awaited in the workflow it was built in; one built outside a workflow and awaited inside one, or carried into another workflow or across a step boundary, fails with `Error::StepBuiltElsewhere`.
@@ -45788,9 +46238,22 @@ A `PendingStart` can't be a [`select_step!`](#select_step) branch: whether a wor
 
 `PendingRun<'a, R, E>`, returned by `run`, is a future of `dbos::Result<R, E>`.
 
+#### PendingSuspend
+
+```rust
+pub struct PendingSuspend<'a, T, E = EngineOnly>;
+impl<T, E> Future for PendingSuspend<'_, T, E> { type Output = dbos::Result<T, E>; }
+```
+
+The future returned by the waits that can [suspend the workflow](../tutorials/workflow-tutorial.md#suspending-workflows): [`sleep_suspend`](./methods.md#sleep_suspend), [`recv_suspend`](./methods.md#recv_suspend), [`result_suspend`](#workflowhandleresult_suspend) and [`select_workflow_suspend`](#select_workflow_suspend).
+Like a `PendingStep`, it takes its step ID when it is built.
+
+Suspending ends the whole execution, so await a `PendingSuspend` on its own, with no other durable call in progress.
+`select_step!` doesn't accept one, and `tokio::join!` or `tokio::select!` must not be given one.
+
 ### Concurrency
 
-Building durable calls and joining them with `tokio::join!`, `futures::join!` or `futures::future::join_all` is deterministic when each element is one durable call, not an `async` block, except for `patch`, `deprecate_patch` and `debounce`, which can claim positions when awaited and must be awaited on their own.
+Building durable calls and joining them with `tokio::join!`, `futures::join!` or `futures::future::join_all` is deterministic when each element is one durable call, not an `async` block, except for `patch`, `deprecate_patch` and `debounce`, which can claim positions when awaited, and the [`_suspend` waits](#pendingsuspend), which end the execution. Await those on their own.
 `tokio::try_join!` and `try_join_all` stop at the first failure, so they're only safe when the error goes straight out of the workflow.
 Racing them, wrapping them in timeouts, consuming them in completion order, or spawning them is not: see [Determinism](../tutorials/workflow-tutorial.md#concurrency-in-workflows).
 
@@ -45813,7 +46276,8 @@ Requires the `macros` Cargo feature (on by default).
 - Every branch has the same error type; convert a branch with `lift()` or `map_error()` on the call.
 - Branches are polled in source order. `if` guards, `else` arms, `biased;` and fewer than two branches are refused at compile time.
 - A losing step is dropped and records nothing; its cancellation token fires. A losing `result()` stops waiting, but the child keeps running.
-- A branch that ends in a cancellation or database failure is not recorded as the winner: the error is returned, and a recovery races every branch again.
+- A branch that ends in a cancellation or a temporary database failure is not recorded as the winner: the error is returned, and a recovery races every branch again.
+- A branch can win with another [database failure](../tutorials/workflow-tutorial.md#database-failures) that it didn't record. A recovery then runs that branch again, without the others. Give a branch that can wait, such as `recv`, its own timeout, so that it can't wait forever.
 - The value is a `dbos::Result` of the arm's type, because the race itself can fail.
 
 ```rust
@@ -45836,6 +46300,15 @@ Wait until one of several workflows finishes and return its ID.
 Inside a workflow, the answer is recorded.
 It takes one query per poll however many workflows it waits on.
 Outside a workflow, call [`DBOS::select_workflow`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.select_workflow).
+
+#### select_workflow_suspend
+
+```rust
+pub fn select_workflow_suspend<'a, E: DurableError + 'a>(workflow_ids: &'a [&'a str]) -> PendingSuspend<'a, String, E>;
+```
+
+[`select_workflow`](#select_workflow), but [suspending the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until one of the workflows finishes.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
 
 #### join_workflows
 
@@ -45925,30 +46398,40 @@ async fn checkout(cart: u32) -> dbos::Result<u32, CheckoutError> {
 | `NotLaunched` / `AlreadyLaunched` | A call needs a launched instance, or an unlaunched one (registering a workflow). |
 | `NotInWorkflow` | A call that needs a workflow (`send`, `recv`, `set_event`, `get_event`, management free functions) was made outside one. |
 | `InsideStep` | A call that can't run in a step was made inside one. |
-| `InsideWorkflow` | `apply_schedules`, `backfill_schedule` or `trigger_schedule` was called from a workflow. |
+| `InsideWorkflow` | `apply_schedules`, `backfill_schedule`, `trigger_schedule` or `recover_workflows` was called on `DBOS` from a workflow. |
+| `InWorkflowBody` | A call that must be made from a step, such as `load_external_object` or a client's `trigger_schedule`, was made from a workflow body. |
 | `WrongInstance` | A `DBOS` method was called from a workflow another instance runs. |
 | `Config` | The configuration is invalid. |
+| `Entitlement` | Conductor didn't report your organization entitled to a [DBOS Enterprise Extensions](../../enterprise-extensions.md) feature that is turned on. |
 | `InvalidArgument` | An argument is out of range or inconsistent, such as priority 0 or a zero duration. |
 | `AlreadyRegistered` / `NotRegistered` | A workflow name is already registered, or isn't. |
-| `Serialization` / `Deserialization` / `UnknownSerialization` | A payload couldn't be encoded or decoded, or was written by a serializer this process doesn't have. |
+| `Serialization` / `Deserialization` / `UnknownSerialization` | A payload couldn't be encoded or decoded, or was written by a serializer this process doesn't have. A workflow whose input doesn't decode ends `ERROR` with `Deserialization`; [rewind](./methods.md#rewind) it once the code can read the input. |
 | `WorkflowNotFound` | No workflow has the ID. |
-| `Interrupted` | Shutdown interrupted the workflow; it stays `PENDING`. |
+| `Interrupted` | The workflow was interrupted, usually by shutdown. It stays `PENDING` and is recovered later. |
 | `WorkflowFailed` | A workflow failed with an error this process can't rebuild as its type. |
+| `WorkflowPanic` | The workflow, or a step it ran, [panicked](../tutorials/workflow-tutorial.md#workflow-guarantees). The workflow ends `ERROR`. |
 | `Portable` | A workflow failed with a [portable error](../../explanations/portable-workflows.md#portable-errors) (`name`, `message`, `code`, `data`) this process has no type for. |
 | `WorkflowCancelled` | Outside a workflow, the workflow a handle awaited was cancelled or timed out. Inside a workflow, that workflow was cancelled: its step in progress couldn't record its result, a later call that checkpoints was refused, or a `preemptible` step was stopped. Return it. |
+| `WorkflowSuspended` | The workflow [suspended](../tutorials/workflow-tutorial.md#suspending-workflows), so this execution of it is over. Return it. |
 | `AwaitedWorkflowCancelled` | Inside a workflow, a workflow it awaited was cancelled. |
-| `MaxRecoveryAttemptsExceeded` | The workflow was recovered too many times and was parked. |
+| `MaxRecoveryAttemptsExceeded` | The workflow passed its [recovery limit](../tutorials/workflow-tutorial.md#limiting-recoveries), so DBOS stopped recovering it. A workflow that awaits it records this, so a recovery gets the same answer even if the awaited workflow has since been resumed. |
 | `StepFailed` | A recorded step error couldn't be rebuilt as its type. |
 | `StepBuiltElsewhere` | A durable call was awaited somewhere other than where it was built. |
 | `PatchNondeterminism` | Another durable call took the position a patch was built at. |
 | `StepTimeout` | A step attempt ran past its `timeout`. |
 | `StreamTimeout` | A stream read timed out, or the stream ended without a value at the offset. |
 | `MaxStepRetriesExceeded` | A step with `max_attempts` above 1 failed every attempt. |
+| `ConductorRequest` | A request from a [client connected through Conductor](./client.md#connecting-through-conductor) failed. `retriable` is whether it may succeed later. |
+| `NotSupportedThroughConductor` | A client connected through Conductor can't make the call. |
+| `ExternalStoreNotConfigured` | No [external store](../tutorials/external-storage.md) is configured, or not the one asked for. |
+| `ExternalObjectMissing` / `ExternalObjectIntegrity` | An external object is gone from its store, or doesn't match its reference. |
+| `ExternalStoreFailed` | An external store failed to store or load an object. |
 | `SystemDatabase(e)` | The system database refused or failed the call; see below. |
 
 #### sysdb::Error
 
 [`dbos::sysdb::Error`](https://docs.rs/dbos/latest/dbos/sysdb/error/enum.Error.html) is what the system database reports, inside `Error::SystemDatabase`.
+It is `#[non_exhaustive]`.
 The variants you're most likely to match on:
 
 | Variant | Raised when |
@@ -45957,11 +46440,12 @@ The variants you're most likely to match on:
 | `QueueDeduplicated` | An enqueue's deduplication ID is held by a workflow on the queue. |
 | `ConflictingWorkflow` | A workflow ID is already used by a different workflow. |
 | `WorkflowCancelled` | The workflow has been cancelled. A workflow's own calls report this as `Error::WorkflowCancelled`, so you see this one only by calling `SystemDatabase` directly. |
-| `UnexpectedStep` | A recovery reached a different step than the one recorded at that position. The workflow stays `PENDING` and is retried, then parked. |
-| `WorkflowConflict` | The workflow was taken over (resumed or recovered) while this execution ran it, such as a step finishing after a recovery. Return it; the stale execution adopts the outcome of whatever owns the workflow now. |
-| `NonExistentWorkflow` | The workflow no longer exists, for example because it was deleted while running. |
+| `UnexpectedStep` | A recovery reached a different step than the one recorded at that position. The workflow ends `ERROR`; [rewind or fork](../tutorials/workflow-management.md) it to run it again. |
+| `WorkflowConflict` | The workflow was taken over (resumed, recovered or upgraded) or deleted while this execution ran it, such as a step finishing after a recovery. Return it; the stale execution adopts the outcome of whatever owns the workflow now. |
+| `NonExistentWorkflow` | A call named a workflow that doesn't exist. |
+| `NotRegistered` | A schedule named a queue that isn't registered. |
 | `WorkflowNotRewindable` | A rewind named a workflow that hasn't finished. |
-| `Backend` | The database connection or a query failed. |
+| `Backend` | A query failed, for example with a statement timeout or a missing permission. Lost connections and transaction conflicts are [retried](../tutorials/workflow-tutorial.md#database-failures) instead of returned. |
 
 ```rust
 match process_order.start_with(order, options).await {
@@ -46031,7 +46515,7 @@ To use another runtime, turn off the default features and turn on that runtime's
 
 ```toml
 [dependencies]
-dbos = { version = "0.6", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
 smol = "2"
 ```
 
@@ -46059,8 +46543,10 @@ async fn workflow(_: ()) -> dbos::Result<String> {
 
 fn main() -> dbos::Result<()> {
     smol::block_on(async {
-        let mut config = Config::from_env("dbos-starter");
-        config.app_version = Some("0.1.0".to_owned());
+        let config = Config {
+            app_version: Some("0.1.0".to_owned()),
+            ..Config::from_env("dbos-starter")
+        };
         let dbos = DBOS::new(config);
 
         let workflow = dbos.register_workflow("workflow", workflow)?;
@@ -46074,6 +46560,8 @@ fn main() -> dbos::Result<()> {
     })
 }
 ```
+
+If you use the [DBOS Enterprise Extensions](../../enterprise-extensions.md), enable the same runtime on `dbos-enterprise`, with its default features off; see [Cargo features](../reference/features.md#dbos-enterprise).
 
 The crate still depends on the `tokio` crate for its synchronization primitives, which run on any executor, but it doesn't start a Tokio runtime.
 
@@ -46089,6 +46577,245 @@ Building with no runtime feature at all is an error.
 
 What you can't do in a workflow body is the same on every runtime: race durable calls without [`select_step!`](./workflow-tutorial.md#selecting-the-first-result), wrap them in a timeout, spawn them onto another task, or consume them in completion order.
 See [Determinism](./workflow-tutorial.md#concurrency-in-workflows) for each runtime's forms of these.
+
+---
+
+## External Storage(3)
+
+:::info
+External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
+:::
+
+DBOS checkpoints workflow inputs, step outputs, and workflow outputs in your system database, which isn't a good fit for large objects such as files or datasets.
+With **external storage**, you keep large objects in a separate store such as [Amazon S3](https://aws.amazon.com/s3/) and checkpoint only a small reference to each one.
+
+### Setting Up External Storage
+
+Add the `dbos-enterprise` crate at exactly the same version as `dbos`, with its `s3` feature, and the AWS SDK for Rust:
+
+```shell
+cargo add dbos-enterprise --features s3
+cargo add aws-config aws-sdk-s3
+```
+
+Then, set `external_stores` in your DBOS configuration:
+
+```rust
+use dbos::{Config, DBOS};
+use dbos_enterprise::{S3ExternalStore, S3ExternalStoreOptions};
+
+let aws = aws_config::load_defaults(aws_config::BehaviorVersion::latest()).await;
+let store = S3ExternalStore::new_with(
+    aws_sdk_s3::Client::new(&aws),
+    "my-bucket",
+    S3ExternalStoreOptions {
+        prefix: "dbos".to_owned(),
+        ..S3ExternalStoreOptions::default()
+    },
+);
+
+let config = Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    app_version: Some("0.1.0".to_owned()),
+    external_stores: store.into(),
+    ..Config::from_env("my-app")
+};
+let dbos = DBOS::new(config);
+```
+
+DBOS provides two stores, and you can also [write your own](#custom-stores):
+
+- `S3ExternalStore::new(client, bucket)` stores objects in an S3 bucket. It requires the `s3` feature and runs on Tokio only.
+- `FilesystemExternalStore::new(root)` stores objects as files under a directory, for development and testing.
+
+### Storing and Loading Objects
+
+Call [`dbos::store_external_object`](../reference/methods.md#store_external_object) to upload a value.
+It returns an [`ExternalObjectRef`](../reference/methods.md#externalobjectref), a small reference you can return from a step or workflow or pass as a workflow input.
+When you need the value, call [`dbos::load_external_object`](../reference/methods.md#load_external_object) on the reference from a step:
+
+```rust
+use dbos::{ExternalObjectRef, step};
+
+async fn generate() -> dbos::Result<ExternalObjectRef<Vec<f64>>> {
+    let readings: Vec<f64> = (0..10_000_000).map(f64::from).collect();
+    // Uploads to the store. Only this small reference is checkpointed.
+    dbos::store_external_object(&readings).await
+}
+
+async fn summarize(readings: &ExternalObjectRef<Vec<f64>>) -> dbos::Result<f64> {
+    let readings = dbos::load_external_object(readings).await?;
+    Ok(readings.iter().sum::<f64>() / readings.len() as f64)
+}
+
+async fn pipeline(_: ()) -> dbos::Result<f64> {
+    let readings = step("generate", generate).await?;
+    step("summarize", || summarize(&readings)).await
+}
+```
+
+You can store objects from a step or from workflow code, where DBOS runs the upload as a step.
+You can't load objects from workflow code: that returns `Error::InWorkflowBody`.
+Load them in a step and use them there, returning only a small result, because a step's return value is checkpointed.
+
+For the best performance with large objects, store bytes by wrapping them in [`ExternalBytes`](https://docs.rs/dbos/latest/dbos/struct.ExternalBytes.html).
+They are uploaded as is, without being serialized, and load as a `Vec<u8>`:
+
+```rust
+async fn store_file(path: &str) -> dbos::Result<ExternalObjectRef<Vec<u8>>> {
+    let file = std::fs::read(path).expect("the file is readable");
+    dbos::store_external_object(dbos::ExternalBytes(file)).await
+}
+```
+
+#### Naming Objects
+
+By default, each call to `store_external_object` creates a new object with a random key.
+If you set a `key`, storing under that key again overwrites the object, so a step that retries doesn't leave extra copies behind:
+
+```rust
+use dbos::StoreExternalObjectOptions;
+
+async fn store_report(report: &Report) -> dbos::Result<ExternalObjectRef<Report>> {
+    let options = StoreExternalObjectOptions {
+        key: Some("reports/final.json".to_owned()),
+        ..StoreExternalObjectOptions::default()
+    };
+    dbos::store_external_object_with(report, options).await
+}
+```
+
+Keys are scoped to the workflow that owns the object, so two workflows can use the same key.
+A key can contain up to 512 characters. Separate its segments with `/`. Start each segment with a letter or digit, and use only letters, digits, `.`, `_`, `=` and `-`.
+If you overwrite an object with a different value, references to the old value can no longer be loaded and return `Error::ExternalObjectIntegrity`.
+
+#### Using Multiple Stores
+
+If you configure several stores, each needs a unique store ID and you must choose one with `store_id` when storing.
+Loading uses the store named in the reference:
+
+```rust
+use std::sync::Arc;
+
+use dbos::{ExternalStore, ExternalStores};
+use dbos_enterprise::S3ExternalStore;
+
+fn stores(client: aws_sdk_s3::Client) -> ExternalStores {
+    let main: Arc<dyn ExternalStore> = Arc::new(S3ExternalStore::new(client.clone(), "my-bucket"));
+    let archive: Arc<dyn ExternalStore> = Arc::new(S3ExternalStore::new(client, "archive-bucket"));
+    ExternalStores::new([main, archive])
+}
+
+async fn store_in_archive(data: &Report) -> dbos::Result<ExternalObjectRef<Report>> {
+    let options = StoreExternalObjectOptions {
+        store_id: Some("s3://archive-bucket".to_owned()),
+        ..StoreExternalObjectOptions::default()
+    };
+    dbos::store_external_object_with(data, options).await
+}
+```
+
+A store's ID defaults to its location, such as `s3://my-bucket/dbos`.
+Don't change the ID of a store while references to it exist.
+To be able to move a store's data to a new location, set `store_id` in `S3ExternalStoreOptions` or `FilesystemExternalStoreOptions` to a name that doesn't depend on the location.
+
+#### Caching
+
+When a workflow stores or loads an object, DBOS keeps the object in memory until the workflow stops running in that process.
+Later loads of that object in the same process read it from memory instead of downloading it again.
+For example, in the `pipeline` workflow [above](#storing-and-loading-objects), `summarize` reads the readings that `generate` stored without downloading them.
+
+Each load returns its own copy of the value, so changing a loaded value doesn't affect later loads.
+Outside a workflow, and in a [`Client`](../reference/client.md), DBOS never caches objects.
+
+Caching is on by default.
+For a value too large to keep in memory, set `cache: false` in `StoreExternalObjectOptions` when storing it and in `LoadExternalObjectOptions` when loading it.
+A load with `cache: false` still reads an object that is already cached.
+
+### Storing Objects Outside a Workflow
+
+Outside a workflow, you must name the workflow that owns the object.
+The workflow doesn't have to exist yet, so you can use a [`Client`](../reference/client.md#external-storage) to upload a large input and then enqueue a workflow to process it.
+The client must connect directly to the system database, and be configured with the same stores as your application:
+
+```rust
+use dbos::{
+    Client, ClientConfig, ClientConnection, ClientDatabase, EnqueueOptions, ExternalBytes,
+    ExternalStores, WorkflowHandle,
+};
+
+async fn submit(stores: ExternalStores, large_input: Vec<u8>) -> dbos::Result<u64> {
+    let database_url = std::env::var("DBOS_SYSTEM_DATABASE_URL").expect("the URL is set");
+    let client = Client::connect(ClientConfig {
+        connection: ClientConnection::Database(ClientDatabase {
+            external_stores: stores,
+            enterprise: Some(dbos_enterprise::enterprise()),
+            ..ClientDatabase::new(&database_url)
+        }),
+        ..ClientConfig::new(&database_url)
+    })
+    .await?;
+
+    let workflow_id = uuid::Uuid::new_v4().to_string();
+    let input = client
+        .store_external_object(&workflow_id, ExternalBytes(large_input))
+        .await?;
+    let options = EnqueueOptions {
+        workflow_id: Some(&workflow_id),
+        ..EnqueueOptions::new("example_queue")
+    };
+    let handle: WorkflowHandle<u64> = client
+        .enqueue_with("process_input", input, options)
+        .await?;
+    handle.result().await
+}
+```
+
+In your application, you can instead call [`store_external_object_with`](../reference/methods.md#store_external_object) on your `DBOS` instance and set `owner`.
+
+### Object Lifetime
+
+Every object is owned by a workflow: by default, the workflow that stored it.
+DBOS doesn't delete an object while its owner exists.
+Once the owner has been deleted, either by a [retention policy](../../conductor/retention.md) or with [`delete`](../reference/methods.md#delete), a retention run deletes the object from its store once the object is older than the retention cutoff.
+Without a retention policy, objects are never deleted.
+
+Only the owner keeps an object alive.
+If you fork a workflow and then delete the original, references held by the fork stop working and return `Error::ExternalObjectMissing`.
+
+### Custom Stores
+
+To use another storage system, implement the [`ExternalStore`](../reference/methods.md#externalstore) trait and pass an instance in `external_stores`:
+
+```rust
+use dbos::Bytes;
+
+type StoreError = Box<dyn std::error::Error + Send + Sync>;
+
+struct MyStore;
+
+#[dbos::async_trait]
+impl dbos::ExternalStore for MyStore {
+    fn store_id(&self) -> &str {
+        "my-store"
+    }
+
+    async fn put(&self, key: &str, data: Bytes) -> Result<(), StoreError> {
+        todo!("write the object, replacing any object with this key")
+    }
+
+    async fn get(&self, key: &str) -> Result<Option<Bytes>, StoreError> {
+        todo!("return the object, or None if no object has this key")
+    }
+
+    async fn delete(&self, keys: &[String]) -> Result<(), StoreError> {
+        todo!("delete the objects, ignoring keys with no object")
+    }
+}
+```
+
+Each method should retry its own transient failures.
 
 ---
 
@@ -46159,7 +46886,7 @@ For example, let's say you have an API server and a data processing service.
 You're using DBOS to build a durable data pipeline in the data processing service.
 When the API server receives a request, it should enqueue the data pipeline for execution on the data processing service.
 
-You can use the DBOS [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) to enqueue workflows from outside your DBOS application by connecting directly to your DBOS application's system database.
+You can use the DBOS [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) to enqueue workflows from outside your DBOS application, by connecting directly to its system database or [through Conductor](../reference/client.md#connecting-through-conductor).
 Since the client is designed to be used from outside your DBOS application, workflow and queue names must be specified explicitly, and the handle's type parameters state what the workflow returns.
 For example, this code enqueues the `data_pipeline` workflow on the `pipeline_queue` queue with a `ProcessInput` argument:
 
@@ -46310,13 +47037,16 @@ async fn reconfigure(dbos: &DBOS) -> dbos::Result<()> {
 :::warning
 If your application calls `register_queue` on startup with `AlwaysUpdate`, or with `UpdateIfLatestVersion` from the latest version, the next process to start overwrites settings you applied at runtime.
 Either update the `register_queue` call to match the new configuration, or register with `NeverUpdate` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `dbos.launch()`.
+From then on, older versions that call `register_queue` with [`UpdateIfLatestVersion`](../reference/queues.md#register_queue) leave existing queues unchanged.
 :::
 
 ### Deduplication
 
 You can set a deduplication ID for an enqueued workflow with the `deduplication_id` field of its `QueueRequest`.
 At any given time, only one workflow with a specific deduplication ID can be enqueued in the specified queue.
-If a workflow with a deduplication ID is currently enqueued or actively executing (status `ENQUEUED` or `PENDING`), subsequent attempts to enqueue a workflow with the same deduplication ID in the same queue fail with `dbos::sysdb::Error::QueueDeduplicated`.
+If a workflow with a deduplication ID is currently enqueued, delayed, suspended, or actively executing (status `ENQUEUED`, `DELAYED`, `SUSPENDED`, or `PENDING`), subsequent attempts to enqueue a workflow with the same deduplication ID in the same queue fail with `dbos::sysdb::Error::QueueDeduplicated`.
 
 For example, this is useful if you only want to have one workflow active at a time per user&mdash;set the deduplication ID to the user's ID.
 
@@ -46468,15 +47198,17 @@ To have a process dequeue only from some queues (for example, to run GPU-heavy w
 
 ```rust
 fn listen_config() -> dbos::Config {
-    let mut config = dbos::Config::from_env("dbos-starter");
-    // This process dequeues only from these queues.
-    config.listen_queues = Some(vec!["gpu_queue".to_owned()]);
-    config
+    dbos::Config {
+        // This process dequeues only from these queues.
+        listen_queues: Some(vec!["gpu_queue".to_owned()]),
+        ..dbos::Config::from_env("dbos-starter")
+    }
 }
 ```
 
 `Some(vec![])` listens to none of the application's queues, for a process that enqueues workflows but doesn't run queued ones.
-DBOS's internal queue, where resumed and forked workflows run, is always dequeued from.
+DBOS's internal queue, where recovered, resumed, forked and rewound workflows run if they aren't on a queue of their own, is always dequeued from.
+A resumed, forked or rewound workflow that does have a queue waits there until a process listening to that queue dequeues it.
 
 ---
 
@@ -46622,7 +47354,7 @@ async fn backfill(dbos: &DBOS) -> dbos::Result<()> {
 ```
 
 To have an executor backfill the ticks it missed whenever it starts (after a restart or a deploy), set `automatic_backfill: true` on the `ScheduleSpec`.
-`apply_schedules`, `backfill_schedule` and `trigger_schedule` can't be called from inside a workflow, because none of them is recorded as a step.
+`apply_schedules`, `backfill_schedule` and `trigger_schedule` can't be called on `DBOS` from inside a workflow, because none of them is recorded as a step.
 
 #### Scheduling to Queues
 
@@ -46638,6 +47370,7 @@ fn on_a_queue(spec: &mut ScheduleSpec) {
 #### Managing Schedules from Another Application
 
 A [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) has the same schedule operations.
+It must be connected to the system database, not through Conductor.
 It has no registered workflows, so build the spec with [`ScheduleSpec::for_workflow`](https://docs.rs/dbos/latest/dbos/struct.ScheduleSpec.html#method.for_workflow), which names the workflow instead:
 
 ```rust
@@ -46740,9 +47473,10 @@ impl CustomSerializer for EnvelopeJson {
 }
 
 fn configure() -> Config {
-    let mut config = Config::from_env("dbos-starter");
-    config.serializer = Serializer::custom(EnvelopeJson);
-    config
+    Config {
+        serializer: Serializer::custom(EnvelopeJson),
+        ..Config::from_env("dbos-starter")
+    }
 }
 ```
 
@@ -46786,6 +47520,9 @@ Name each step for what it does, and don't change a step's name while executions
 The closure is `FnMut`, not `FnOnce`, because DBOS calls it again for each [retry](#configurable-retries).
 Capture arguments by reference, or clone them inside the closure, so it can run more than once.
 
+A step's result is recorded in your database, so don't return large objects such as files or datasets from a step.
+Keep them in [external storage](./external-storage.md) and return a reference instead.
+
 You should make a function a step if you're using it in a DBOS workflow and it performs a [**nondeterministic**](./workflow-tutorial.md#determinism) operation.
 A nondeterministic operation is one that may return different outputs given the same inputs.
 Common nondeterministic operations include:
@@ -46798,7 +47535,7 @@ Common nondeterministic operations include:
 A step's body is ordinary async Rust: it can spawn tasks, race futures, and use timeouts, because only its result is recorded.
 The [determinism rules](./workflow-tutorial.md#concurrency-in-workflows) apply to the workflow body around it.
 
-You **cannot** start or enqueue workflows from within a step, and you cannot call `recv`, `set_event`, `patch`, or a debouncer's `debounce` there: each returns `Error::InsideStep`.
+You **cannot** start or enqueue workflows from within a step, and you cannot call `recv`, `set_event`, `patch`, a [suspending wait](./workflow-tutorial.md#suspending-workflows), or a debouncer's `debounce` there: each returns `Error::InsideStep`.
 These operations should be performed from workflow functions.
 You can call one step from another step, but the called step runs as a plain function call, as part of the calling step's execution, rather than as a separate step.
 Calls like `send`, `get_event`, `write_stream` and [`list_workflows`](./workflow-management.md#listing-workflows) also work inside a step, recorded as part of that step.
@@ -46860,7 +47597,8 @@ async fn fetch_workflow(url: String) -> dbos::Result<String, FetchError> {
 
 If a step exhausts all retry attempts, it returns `Error::MaxStepRetriesExceeded`, carrying every attempt's error, to the calling workflow.
 
-Cancellations, shutdowns and database failures are never retried, and never reach `should_retry`.
+Cancellations, shutdowns, panics and temporary failures of the system database are never retried, and never reach `should_retry`.
+A panic in a step [ends the whole workflow](./workflow-tutorial.md#workflow-guarantees).
 
 ### Step Timeouts
 
@@ -46969,12 +47707,14 @@ use dbos::{Config, DBOS, StartOptions};
 
 async fn launch_for_test() -> dbos::Result<(DBOS, dbos::WorkflowRef<String, u32>)> {
     // A database for tests alone: DBOS creates it if it doesn't exist.
-    let mut config = Config::new(
-        "pricing-tests",
-        std::env::var("TEST_DATABASE_URL")
-            .unwrap_or_else(|_| "postgres://postgres:dbos@localhost:5432/pricing_test".to_owned()),
-    );
-    config.app_version = Some("test".to_owned());
+    let config = Config {
+        app_version: Some("test".to_owned()),
+        ..Config::new(
+            "pricing-tests",
+            std::env::var("TEST_DATABASE_URL")
+                .unwrap_or_else(|_| "postgres://postgres:dbos@localhost:5432/pricing_test".to_owned()),
+        )
+    };
     let dbos = DBOS::new(config);
     let quote = dbos.register_workflow("quote", quote)?;
     dbos.launch().await?;
@@ -47028,23 +47768,40 @@ In patching, the result of a call to [`dbos::patch`](https://docs.rs/dbos/latest
 Therefore, if `patch` returns `true`, the workflow should follow the new code path, otherwise it must follow the prior code path.
 
 When using patching, processes running your new code must be able to recover workflows started on your old code.
-To do this, **pin the application version**: set a fixed application version in your configuration, so every deployment of your code shares the same version:
+There are two ways to do this:
 
-```rust
-fn config() -> dbos::Config {
-    let mut config = dbos::Config::from_env("my-app");
-    // Every deployment shares this version, so new code recovers old workflows.
-    config.app_version = Some("1.0.0".to_owned());
-    config
-}
-```
+1. **Pin the application version.** Set a fixed application version in your configuration, so every deployment of your code shares the same version:
+
+   ```rust
+   fn config() -> dbos::Config {
+       dbos::Config {
+           // Every deployment shares this version, so new code recovers old workflows.
+           app_version: Some("1.0.0".to_owned()),
+           ..dbos::Config::from_env("my-app")
+       }
+   }
+   ```
+
+2. **Enable auto-upgrade.** Give each deployment its own application version, and let DBOS automatically move workflows from older versions to the latest version:
+
+   ```rust
+   let config = dbos::Config {
+       enterprise: Some(dbos_enterprise::enterprise()),
+       conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+       app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+       auto_upgrade: true,
+       ..dbos::Config::from_env("my-app")
+   };
+   ```
+
+   Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package; see [Auto-Upgrading Workflows](#auto-upgrading-workflows) for details.
 
 :::warning
 Patching protects old workflows from new code, not new workflows from old code.
 Under a pinned version, a process still running the old code can dequeue or recover a workflow the new code started.
-Where the new code recorded a patch marker, the old code expects one of its own steps, so the workflow fails with `UnexpectedStep` there: it stays `PENDING`, and recovery retries it until it is parked.
+Where the new code recorded a patch marker, the old code expects one of its own steps, so the workflow fails with `UnexpectedStep` there and ends with status `ERROR`.
 So don't let processes running old code pick up new workflows: stop them all before starting processes running the new code, rather than rolling the new code out alongside them.
-If old and new code have to run side by side, use [versioning](#versioning) instead.
+If old and new code have to run side by side, use [auto-upgrade](#auto-upgrading-workflows) or [versioning](#versioning) instead.
 :::
 
 For example, let's say our original workflow is:
@@ -47120,7 +47877,8 @@ async fn workflow(_: ()) -> dbos::Result<String> {
 }
 ```
 
-If any mistakes happen during the process (a breaking change is not patched, or a patch is deprecated or removed prematurely), recovery refuses to replay the workflow past the step where the problem occurred. The workflow isn't marked `ERROR`: it stays `PENDING`, recovery keeps retrying it, and after 100 attempts it is parked as `MAX_RECOVERY_ATTEMPTS_EXCEEDED`, so fix the code and [resume](./workflow-management.md#resuming-workflows) it.
+If any mistakes happen during the process (a breaking change is not patched, or a patch is deprecated or removed prematurely), the workflow fails with `dbos::sysdb::Error::UnexpectedStep` at the step where the problem occurred, and ends with status `ERROR`.
+Fix the code, then [rewind](./workflow-management.md#rewinding-workflows) or [fork](./workflow-management.md#forking-workflows) the workflow from that step.
 
 #### How Patching Works
 
@@ -47135,6 +47893,48 @@ Once all workflows with patch markers are complete, the patch may be safely remo
 
 `patch` and `deprecate_patch` take a step position like any other durable call, so call them only from the workflow body, never from inside a step.
 
+#### Auto-Upgrading Workflows
+
+:::info
+Auto-upgrade is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
+:::
+
+With auto-upgrade, each deployment of your code has its own [application version](#versioning), and DBOS automatically moves workflows left on older versions to the latest version, where your patched code completes them.
+This way, processes running old code never pick up workflows started on new code, which their code can't handle.
+Meanwhile, workflows started on old code are upgraded to new code, so you don't have to keep old processes running until those workflows complete.
+**Only enable auto-upgrade for a workflow if every breaking change you make to it is [patched](#patching).**
+
+To enable auto-upgrade for all workflows in your application, add the [`dbos-enterprise`](../../enterprise-extensions.md#installation) crate and set [`auto_upgrade`](../reference/configuration.md#dbos-enterprise-extensions-settings) in your configuration:
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    auto_upgrade: true,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
+You can also enable or disable auto-upgrade for individual workflows with the `auto_upgrade` field of [`WorkflowOptions`](../reference/workflows-steps.md#register_workflow_with).
+A workflow registered with `Some(true)` is auto-upgraded even if `auto_upgrade` isn't set in your configuration, and a workflow registered with `Some(false)` is never auto-upgraded:
+
+```rust
+let options = WorkflowOptions {
+    auto_upgrade: Some(false),
+    ..WorkflowOptions::default()
+};
+let unpatched = dbos.register_workflow_with("workflow_without_patches", options, workflow)?;
+```
+
+Auto-upgrade runs in the background on processes running the latest application version.
+When auto-upgrade runs:
+
+- **`ENQUEUED`, `DELAYED`, and `SUSPENDED` workflows** are upgraded immediately, so they are dequeued by processes running the latest version.
+- **`PENDING` workflows** are re-enqueued on the latest version, which then recovers them from their last completed step, just as it would recover a workflow interrupted by a crash.
+If a process running old code is still executing such a workflow, DBOS [detects the concurrent execution](../../explanations/concurrent-executions.md) and ensures only one outcome is recorded.
+To give processes running old code time to complete their `PENDING` workflows first, set `auto_upgrade_grace_period`: DBOS then only upgrades `PENDING` workflows once the latest version has been the latest for that long.
+
 ### Versioning
 
 When using versioning, DBOS **versions** applications and workflows, and only continues workflow execution with the same application version that started the workflow.
@@ -47143,7 +47943,10 @@ DBOS for Rust doesn't compute a version: set one with [`Config::app_version`](ht
 To version each release, use your crate's version:
 
 ```rust
-config.app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+let config = dbos::Config {
+    app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+    ..dbos::Config::from_env("my-app")
+};
 ```
 
 When DBOS tries to recover workflows, it only recovers workflows whose version matches the current application version.
@@ -47214,6 +48017,8 @@ To send many messages at once, in a single transaction, use [`send_bulk`](https:
 Workflows can call [`dbos::recv`](https://docs.rs/dbos/latest/dbos/fn.recv.html) to receive messages sent to them, optionally for a particular topic.
 Each call waits for and consumes the next message to arrive on the topic, returning `None` if the wait times out.
 If the topic is `None`, it receives messages sent with no topic.
+
+If your workflows wait a long time for messages, use [`dbos::recv_suspend`](../reference/methods.md#recv_suspend) to [suspend](./workflow-tutorial.md#suspending-workflows) them while they wait, so they use no memory or queue capacity.
 
 ##### Messages Example
 
@@ -47416,13 +48221,14 @@ Don't capture the `DBOS` instance in a workflow to call its methods: the free fu
 
 ### Listing Workflows
 
-You can list your application's workflows with [`list_workflows`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.list_workflows), which takes a [`WorkflowFilter`](https://docs.rs/dbos/latest/dbos/sysdb/types/struct.WorkflowFilter.html).
-The filter can select workflows by ID or ID prefix, name, status, queue, application version, creation and completion time, parent, and more:
+You can list your application's workflows with [`list_workflows`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.list_workflows), which takes a [`WorkflowFilter`](https://docs.rs/dbos/latest/dbos/struct.WorkflowFilter.html).
+The filter can select workflows by ID or ID prefix, name, status, queue, application version, creation and completion time, parent, and more.
+It returns a [`WorkflowStatus`](../reference/workflows-steps.md#workflowstatus) for each:
 
 ```rust
 async fn list_errors(dbos: &DBOS) -> dbos::Result<()> {
     let filter = WorkflowFilter {
-        status: vec![WorkflowStatus::Error],
+        status: vec![WorkflowState::Error],
         limit: Some(20),
         sort_desc: true,
         ..WorkflowFilter::default()
@@ -47433,6 +48239,33 @@ async fn list_errors(dbos: &DBOS) -> dbos::Result<()> {
             workflow.workflow_id, workflow.name, workflow.error
         );
     }
+    Ok(())
+}
+```
+
+To list the work that is waiting or running on your queues, set `queues_only: true`.
+With no `status`, that returns only workflows that haven't finished; to see finished ones, name their statuses too:
+
+```rust
+async fn show_queues(dbos: &DBOS) -> dbos::Result<()> {
+    let filter = WorkflowFilter {
+        queues_only: true,
+        ..WorkflowFilter::default()
+    };
+    for workflow in dbos.list_workflows(&filter).await? {
+        println!("{:?}: {}", workflow.queue_name, workflow.workflow_id);
+    }
+    Ok(())
+}
+```
+
+To check on one workflow, use its handle's [`status`](../reference/workflows-steps.md#workflowhandlestatus):
+
+```rust
+async fn show_status(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
+    let handle = dbos.retrieve_workflow::<(), dbos::EngineOnly>(workflow_id)?;
+    let workflow = handle.status().await?;
+    println!("{} is {}", workflow.workflow_id, workflow.status.as_str());
     Ok(())
 }
 ```
@@ -47499,7 +48332,7 @@ async fn cancel_tree(dbos: &DBOS, workflow_ids: &[&str]) -> dbos::Result<()> {
 }
 ```
 
-If the workflow is enqueued, cancelling removes it from the queue.
+If the workflow is enqueued, delayed or [suspended](./workflow-tutorial.md#suspending-workflows), cancelling it means it never starts or wakes.
 If the workflow is currently executing, cancelling sets its status to `CANCELLED` and takes the workflow away from the execution running it. That execution isn't interrupted: a step in progress runs to its end, but its result is no longer recorded, so the step runs again if the workflow is resumed. The step in progress fails with `Error::WorkflowCancelled` when it tries to record its result, and so does any later call that checkpoints.
 Don't ignore that error to continue execution: return it, which is what `?` does.
 A step marked [`preemptible`](./step-tutorial.md#step-timeouts) stops as soon as DBOS sees the cancellation, instead of running to its end, and fails with the same error.
@@ -47516,8 +48349,9 @@ When the awaiter is itself a workflow, this outcome is checkpointed like any oth
 ### Resuming Workflows
 
 You can resume a workflow from its last completed step with [`resume`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.resume).
-You can use this to resume workflows that are cancelled or that have exceeded their maximum recovery attempts.
-You can also use this to start an enqueued workflow immediately, bypassing its queue.
+You can use this to resume workflows that are cancelled or that have passed their [recovery limit](./workflow-tutorial.md#limiting-recoveries).
+You can also use this to run a delayed workflow without waiting for its delay to end.
+A [suspended](./workflow-tutorial.md#suspending-workflows) workflow is resumed at once too, but it suspends again on the same wait unless that wait is over: a sleep keeps its recorded wake time, and a receive or an await still needs its message or the awaited workflow's result.
 `resume` returns a handle to the resumed workflow; its type parameters state the workflow's result and error types.
 
 ```rust
@@ -47530,7 +48364,9 @@ async fn resume_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 
 Resuming restarts the workflow function from the beginning, but every checkpointed step replays its recorded result instead of re-executing, so only unfinished work runs again.
 Resuming also resets the workflow's recovery-attempt counter.
-`resume_with` puts the workflow on a queue of your choice instead of DBOS's internal queue, so a resumed backlog can run under that queue's limits.
+A resumed workflow returns to the queue it was enqueued on, with the same partition key, and waits there for capacity under that queue's limits.
+A workflow that wasn't enqueued runs on DBOS's internal queue, which has no limits.
+To choose another queue, use [`resume_with`](../reference/methods.md#resume).
 
 Resuming, like cancelling, rewinding, or recovering a workflow, takes ownership of it away from any execution still running it, so a stale execution can no longer checkpoint over the current owner.
 See [Concurrent Executions](../../explanations/concurrent-executions.md).
@@ -47542,7 +48378,8 @@ When you fork a workflow, DBOS generates a new workflow with a new workflow ID, 
 
 Forking a workflow is useful for recovering from outages in downstream services (by forking from the step that failed after the outage is resolved) or for "patching" workflows that failed due to a bug in a previous application version (by forking from the bugged step to an application version on which the bug is fixed).
 
-You can fork a workflow with [`fork`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork), or with [`fork_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork_with) and [`ForkOptions`](https://docs.rs/dbos/latest/dbos/struct.ForkOptions.html) to choose the fork's application version, queue, timeout, and ID (the `forked_id` field of `Fork`):
+You can fork a workflow with [`fork`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork), or with [`fork_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.fork_with) and [`ForkOptions`](https://docs.rs/dbos/latest/dbos/struct.ForkOptions.html) to choose the fork's application version, queue, timeout, and ID (the `forked_id` field of `Fork`).
+By default, the fork runs on the original's version and on its queue, with the same partition key and priority:
 
 ```rust
 async fn fork_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
@@ -47572,10 +48409,11 @@ The difference between rewind and fork is that fork creates a copy of the workfl
 Because the rewound workflow keeps its original ID, other workflows and clients can keep sending messages to it and reading its events and streams, and its child workflows keep the same IDs.
 Rewinding is useful when other code refers to a workflow by its ID, for example when the ID is an idempotency key derived from an order or request ID.
 
-You can only rewind a workflow that has finished (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); cancel a running workflow before rewinding it.
+You can only rewind a workflow that has finished (`SUCCESS`, `ERROR`, `CANCELLED` or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); cancel any other workflow before rewinding it.
 Like forking, you can rewind a workflow onto a new application version to "patch" a workflow that failed due to a bug.
 
-You can rewind a workflow with [`rewind`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind), or with [`rewind_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind_with) and [`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html) to choose the step:
+You can rewind a workflow with [`rewind`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind), or with [`rewind_with`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.rewind_with) and [`RewindOptions`](https://docs.rs/dbos/latest/dbos/struct.RewindOptions.html) to choose the step.
+By default, the workflow keeps its application version and its queue:
 
 ```rust
 async fn rewind_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
@@ -47596,11 +48434,29 @@ async fn rewind_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 
 [`delete`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.delete) removes a workflow and everything recorded for it: its steps, inputs, outcome, events, messages and streams.
 `delete_all` deletes many at once, and takes `Children::Include` to delete their descendants too.
-Deleting a running workflow makes its execution fail at its next step, so cancel it first.
+Deleting a running workflow stops its execution at its next step, so cancel it first.
+Code awaiting its result gets `Error::WorkflowNotFound`, except through a handle from `retrieve_workflow`, which keeps waiting: to that handle, a workflow with no row may be one that hasn't been created yet.
+To delete old workflows automatically, set a [retention policy](../../conductor/retention.md) in Conductor.
 
 ```rust
 async fn delete_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
     dbos.delete(workflow_id).await?;
+    Ok(())
+}
+```
+
+### Recovering Workflows
+
+When DBOS launches, it recovers the workflows that a previous run with the same executor ID and application version left `PENDING`.
+In a distributed application, connect to [Conductor](../../conductor/distributed-recovery.md), which detects when an executor stops and recovers its workflows on another one.
+
+Without Conductor, you can recover a stopped executor's workflows yourself with [`recover_workflows`](../reference/lifecycle.md#recover_workflows), which re-enqueues them and returns their IDs.
+Only name executors that have stopped:
+
+```rust
+async fn recover_example(dbos: &DBOS) -> dbos::Result<()> {
+    let recovered = dbos.recover_workflows(&["worker-3"]).await?;
+    println!("Recovered {} workflows", recovered.len());
     Ok(())
 }
 ```
@@ -47821,7 +48677,8 @@ async fn good_workflow(_: ()) -> dbos::Result<String> {
 ```
 
 When a recovery does reach a different step than the one recorded at that position, DBOS refuses it with `dbos::sysdb::Error::UnexpectedStep` (inside `Error::SystemDatabase`) rather than replaying the wrong result.
-The refusal isn't recorded as the workflow's outcome: the workflow stays `PENDING`, recovery tries it again, and after 100 attempts it is parked as `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
+A workflow that returns that error ends with status `ERROR` and isn't recovered again.
+Once you've fixed the code, [rewind](./workflow-management.md#rewinding-workflows) or [fork](./workflow-management.md#forking-workflows) the workflow to run it again.
 
 **Most divergence reports nothing**, so don't rely on that error.
 DBOS compares step names, not inputs, so a recovery that reaches the same step with different inputs isn't detected.
@@ -47871,7 +48728,7 @@ DBOS records step results, not which future won a race, so a recovery can take a
 - **Spawning a durable call.** DBOS finds the running workflow through a task-local, which a spawned task doesn't inherit, on any runtime. What happens then depends on the call and on where it was built, and the commonest cases are silent:
   - Built inside the spawned task, a step or `dbos::sleep` runs as a plain call and records nothing, and so do a handle's `result()` and the methods on `DBOS`.
   - Built inside the spawned task, `start` and `run` start a new top-level workflow with no parent, so each recovery that repeats the spawn starts another.
-  - Built inside the spawned task, `send`, `recv`, `set_event`, `get_event` and the management functions fail with `Error::NotInWorkflow`.
+  - Built inside the spawned task, `send`, `recv`, `set_event`, `get_event`, the [suspending waits](#suspending-workflows) and the management functions fail with `Error::NotInWorkflow`.
   - Built in the workflow and awaited in the spawned task, any of them fails with `Error::StepBuiltElsewhere`.
 
   The ways to spawn include:
@@ -47889,7 +48746,7 @@ These are supported in a workflow body:
   Each waits for all of its elements and returns results in input order, and each call took its ID when it was built.
   They work on every runtime DBOS supports.
   - **An `async` block isn't one durable call.** The calls in it are built when it is polled, so several such blocks take IDs in the order they happen to run, which a recovery doesn't reproduce. Work needing several calls in one branch is a child workflow or a single step.
-  - **Some calls don't belong in a join.** `dbos::patch` and `dbos::deprecate_patch` claim their positions when awaited, and a debouncer's `debounce` can claim more when awaited: await each of those on its own.
+  - **Some calls don't belong in a join.** `dbos::patch` and `dbos::deprecate_patch` claim their positions when awaited, and a debouncer's `debounce` can claim more when awaited. The [suspending waits](#suspending-workflows) end the whole execution. Await each of those on its own.
 - `tokio::try_join!`, `futures::try_join!`, `futures::future::try_join_all` and `futures_lite::future::try_zip`, under the same rules, **only when the error goes straight out of the workflow**.
   These stop at the first failure and drop the rest, which makes them a race on the error path: nothing records which error came back, so code that branches on it can take a different path on a recovery.
   To handle a failure, use an all-wait and inspect the results.
@@ -47987,7 +48844,7 @@ async fn timeout_example(example_workflow: &WorkflowRef<String, String>) -> dbos
 
 When the timeout expires, the workflow is cancelled, along with the children that inherited its deadline; a child with its own timeout, or `Timeout::None`, is left running.
 In the process running the workflow, the timeout drops the workflow at once, including a step in progress (whose [cancellation token](./step-tutorial.md#step-timeouts) fires): its code stops at its current `.await`, and the step records nothing and runs again if the workflow is resumed.
-A workflow no process is running is marked `CANCELLED` by a sweep.
+A workflow no process is running, such as a [suspended](#suspending-workflows) one, is marked `CANCELLED` by a sweep.
 Awaiting a timed-out workflow's handle returns `Error::WorkflowCancelled` (or `Error::AwaitedWorkflowCancelled`, from inside a workflow).
 See [cancelling workflows](./workflow-management.md#cancelling-workflows) for details.
 
@@ -48019,6 +48876,98 @@ async fn reminder_workflow(input: Reminder) -> dbos::Result<String> {
     step("run_task", || run_task(&input.task)).await
 }
 ```
+
+A sleeping workflow stays in memory. To free its memory and queue capacity during long sleeps, [suspend it](#suspending-workflows).
+
+### Suspending Workflows
+
+:::info
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
+:::
+
+Normally, a workflow that is waiting stays in memory, holding a task and potentially queue capacity until the wait ends.
+If your application has many workflows with long waits, you can instead **suspend** them.
+A suspended workflow's execution exits and its status becomes `SUSPENDED`, so it uses no memory, tasks, or queue capacity.
+When its wait ends, DBOS returns it to the queue it was running on (or an internal queue, if it wasn't enqueued) and it resumes from its last completed step, just as it would after a crash.
+
+To enable suspending, add the [`dbos-enterprise`](../../enterprise-extensions.md#installation) crate and set [`suspend_mode`](../reference/configuration.md#dbos-enterprise-extensions-settings) in your DBOS configuration:
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    app_version: Some("0.1.0".to_owned()),
+    suspend_mode: true,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
+Then use the suspending form of a wait, whose name ends in `_suspend`.
+There is one for sleeping, for waiting for a message, and for waiting for other workflows.
+
+When using workflow suspension, keep in mind that:
+
+- **Suspending returns `Error::WorkflowSuspended`** to exit the execution. Return it from your workflow, which is what `?` does. Don't catch it and carry on.
+- **Await each suspending call on its own**, with no other step or durable call in progress. It can't be a branch of `select_step!`, and you must not pass it to `tokio::join!`.
+- **Queue limits apply upon wake.** A suspended workflow doesn't count against its queue's concurrency limits, but when it wakes it must wait for capacity like any other enqueued workflow.
+- **Workflow timeouts and cancellation still apply** while a workflow is suspended.
+- **Turn suspend mode on in every process of your application.** In a process without it, a workflow that reaches a suspending call fails with `Error::Config`, even if the wait was already recorded. Only processes with it on wake suspended workflows.
+- **Every process that shares the system database must know the `SUSPENDED` status** before you turn suspend mode on: DBOS Rust 0.7, Python 3.5.0, TypeScript 5.5, Go 1.9.0, Java 1.4, or later. An older one fails on, or misreads, a suspended workflow.
+
+#### Suspending While Sleeping
+
+Use [`dbos::sleep_suspend`](../reference/methods.md#sleep_suspend) to suspend the workflow until the sleep ends.
+A sleep with at most one second left doesn't suspend.
+
+```rust
+async fn send_reminder(user: String) -> dbos::Result<()> {
+    // Sleep suspended for 30 days, then send the reminder.
+    dbos::sleep_suspend(Duration::from_secs(30 * 24 * 60 * 60)).await?;
+    step("send_email", || send_email(&user)).await
+}
+```
+
+#### Suspending While Waiting for a Message
+
+Use [`dbos::recv_suspend`](../reference/methods.md#recv_suspend) to suspend the workflow until a message arrives on its topic or the timeout passes.
+If a message is already waiting, it returns it without suspending.
+
+```rust
+async fn await_payment(order_id: String) -> dbos::Result<()> {
+    // Suspend for up to a day waiting for payment confirmation.
+    let day = Duration::from_secs(24 * 60 * 60);
+    let payment: Option<String> = dbos::recv_suspend(Some("payment"), day).await?;
+    match payment {
+        Some(_) => step("ship_order", || ship_order(&order_id)).await,
+        None => step("cancel_order", || cancel_order(&order_id)).await,
+    }
+}
+```
+
+#### Suspending While Waiting for Another Workflow
+
+Use a handle's [`result_suspend`](../reference/workflows-steps.md#workflowhandleresult_suspend) to suspend the workflow until the workflow it awaits completes, whether it succeeds, fails, or is cancelled.
+To wait for the first of several workflows, use [`dbos::select_workflow_suspend`](../reference/workflows-steps.md#select_workflow_suspend).
+If an awaited workflow has already completed, the call returns at once without suspending.
+
+```rust
+async fn publish_report(
+    build_report: WorkflowRef<String, String>,
+    region: String,
+) -> dbos::Result<()> {
+    let options = StartOptions {
+        queue: Some(QueueRequest::new("reports")),
+        ..StartOptions::default()
+    };
+    let handle = build_report.start_with(region, options).await?;
+    // Suspend until build_report completes, then return its result.
+    let report = handle.result_suspend().await?;
+    step("publish", || publish(&report)).await
+}
+```
+
+Don't delete a workflow that a suspended workflow is waiting for, because deleting it doesn't wake the waiter.
+On CockroachDB, it also isn't woken by a workflow that a Python, TypeScript or Go application completes, so use `result` to wait for one of those.
 
 ### Scheduled Workflows
 
@@ -48101,7 +49050,49 @@ This is because errors returned from a workflow are assumed to be nonrecoverable
 If your workflow performs operations that may transiently fail (for example, sending HTTP requests to unreliable services), those should be performed in [steps with configured retries](./step-tutorial.md#configurable-retries).
 DBOS provides [tooling](./workflow-management.md) to help you identify failed workflows and examine their errors.
 
-A **panic** in a workflow is not an error: DBOS logs it with the workflow's ID and records nothing, so the workflow stays `PENDING`, exactly as if the process had crashed, and is recovered from its last completed step the next time the application launches.
+A **panic** in a workflow, or in a step it runs, also terminates it: DBOS sets the workflow's status to `ERROR` and records the panic's message as `Error::WorkflowPanic`.
+A step that panics isn't retried, and nothing is recorded for it, so if you [rewind or fork](./workflow-management.md#rewinding-workflows) the workflow after fixing the bug, the step runs again.
+If you build with `panic = "abort"`, a panic ends the process instead, and the workflow is recovered as after any crash.
+
+#### Limiting Recoveries
+
+A workflow that is interrupted again and again may be what is crashing your application, for example by running it out of memory.
+So that it doesn't do so forever, DBOS recovers a workflow at most 100 times.
+The next recovery sets its status to `MAX_RECOVERY_ATTEMPTS_EXCEEDED` instead of running it.
+After fixing the problem, [resume the workflow](./workflow-management.md#resuming-workflows) to start it again.
+
+To change the limit for a workflow, set `max_recovery_attempts` when you [register it](../reference/workflows-steps.md#register_workflow_with):
+
+```rust
+let options = WorkflowOptions {
+    max_recovery_attempts: Some(10),
+    ..WorkflowOptions::default()
+};
+let process_order = dbos.register_workflow_with("process_order", options, process_order)?;
+```
+
+`Some(10)` allows the first run and 10 recoveries, `Some(0)` never recovers the workflow, and `None` removes the limit.
+
+Every interruption counts, not only a crash: a restart or an [auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows) that stops the workflow before it finishes uses up a recovery.
+Set the limit higher than the number of deployments you expect the workflow to run through.
+The count starts again when a workflow is resumed or rewound, and when it wakes from being [suspended](#suspending-workflows).
+
+#### Database Failures
+
+If DBOS loses its connection to the system database, or can't log in to it (for example, while a password is being rotated), its calls wait until the database is available again, and then your workflow carries on.
+DBOS also retries transactions that fail because they conflict with another one.
+
+Any other database failure, such as a statement timeout, a lock timeout or a missing permission, is returned as `dbos::Error::SystemDatabase`.
+Return it from your workflow, which is what `?` does: the workflow ends with status `ERROR`, and you can [rewind or fork it](./workflow-management.md#rewinding-workflows) once the problem is fixed.
+Not every call records such a failure, so if your workflow handles it and carries on instead, a recovery may make the call again and get a different answer.
+
+Two failures happen after your code has already run:
+
+- **A step's result can't be saved.** The step returns the database's error and nothing is recorded, so the step runs again if the workflow is rewound, forked or recovered.
+- **A workflow's result can't be saved.** The workflow stays `PENDING` and is recovered later.
+
+If you use CockroachDB, keep step and workflow results under its message size limit (16 MiB by default), because it refuses to save larger ones.
+Put large values in [external storage](./external-storage.md) and return a reference instead.
 
 ### Workflow Versioning and Recovery
 
@@ -48112,7 +49103,7 @@ A common choice is your crate's version, `env!("CARGO_PKG_VERSION")`.
 
 When DBOS tries to recover workflows, it only recovers workflows whose version matches the current application version.
 This prevents unsafe recovery of workflows that depend on different code.
-To safely recover workflows started on an older version of your code, start a process running that code version.
+To safely recover workflows started on an older version of your code, start a process running that code version, or let DBOS [upgrade them](./upgrading-workflows.md#auto-upgrading-workflows) to the latest version.
 To change a workflow's code while executions of the old code are still in flight, without changing the version, use [patching](./upgrading-workflows.md).
 
 ---
@@ -53643,7 +54634,7 @@ If called from within a workflow, the operation is recorded as a step.
 - **partitionRateLimit**: A limit on the maximum number of workflows which may be started from any one partition in a given period. Takes the same fields as `rateLimit`.
 - **minPollingIntervalMs**: The minimum interval, in milliseconds, between dequeue attempts for this queue. Defaults to 1000ms. The actual polling interval includes random jitter and increases with backoff under contention, then scales back down when contention clears.
 - **onConflict**: How to behave when a queue with this name already exists in the system database:
-  - `'update_if_latest_version'` (default): overwrite the existing configuration only if the running application is the latest registered [application version](./methods.md#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration.
+  - `'update_if_latest_version'` (default): overwrite the existing configuration only if the running application is the latest registered [application version](./methods.md#version-management). This prevents older versions in a rolling deploy from overwriting a newer configuration. `DBOS.launch()` registers new application versions.
   - `'always_update'`: always overwrite the existing configuration.
   - `'never_update'`: leave the existing configuration unchanged. The returned queue reflects the persisted configuration, not the supplied parameters.
 
@@ -54728,7 +55719,7 @@ class Agent extends DurableObject {
 
 ---
 
-## External Storage(3)
+## External Storage(4)
 
 :::info
 External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
@@ -55683,6 +56674,9 @@ You can also do this from a [`DBOSClient`](../reference/client.md), which is use
 :::warning
 If your application calls [`DBOS.registerQueue`](../reference/queues.md#dbosregisterqueue) on startup, the next process to start can overwrite settings you applied at runtime via `set` methods.
 Either update the `registerQueue` call to match the new configuration, or pass `onConflict: "never_update"` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `DBOS.launch()`.
+From then on, older versions that call `DBOS.registerQueue` with the [default conflict policy](../reference/queues.md#dbosregisterqueue) leave existing queues unchanged.
 :::
 
 #### Setting Timeouts

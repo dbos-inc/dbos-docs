@@ -17,5 +17,20 @@ To use smol instead of Tokio:
 
 ```toml
 [dependencies]
-dbos = { version = "0.6", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
 ```
+
+## dbos-enterprise
+
+The `dbos-enterprise` crate, which provides the [DBOS Enterprise Extensions](../../enterprise-extensions.md), has the same three runtime features, also defaulting to `runtime-tokio`.
+Enable the one you enable on `dbos`:
+
+```toml
+[dependencies]
+dbos = { version = "0.7", default-features = false, features = ["engine", "macros", "runtime-smol"] }
+dbos-enterprise = { version = "0.7", default-features = false, features = ["runtime-smol"] }
+```
+
+Its `s3` feature, off by default, adds the [S3 external store](../tutorials/external-storage.md), which runs on Tokio only.
+
+`dbos` and `dbos-enterprise` must be at exactly the same version, so upgrade them together.
