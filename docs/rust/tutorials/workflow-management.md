@@ -152,7 +152,8 @@ When the awaiter is itself a workflow, this outcome is checkpointed like any oth
 
 You can resume a workflow from its last completed step with [`resume`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.resume).
 You can use this to resume workflows that are cancelled or that have passed their [recovery limit](./workflow-tutorial.md#limiting-recoveries).
-You can also use this to run a delayed or [suspended](./workflow-tutorial.md#suspending-workflows) workflow without waiting for its delay or wait to end.
+You can also use this to run a delayed workflow without waiting for its delay to end.
+A [suspended](./workflow-tutorial.md#suspending-workflows) workflow is resumed at once too, but it suspends again on the same wait unless that wait is over: a sleep keeps its recorded wake time, and a receive or an await still needs its message or the awaited workflow's result.
 `resume` returns a handle to the resumed workflow; its type parameters state the workflow's result and error types.
 
 ```rust
@@ -235,7 +236,8 @@ async fn rewind_example(dbos: &DBOS, workflow_id: &str) -> dbos::Result<()> {
 
 [`delete`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.delete) removes a workflow and everything recorded for it: its steps, inputs, outcome, events, messages and streams.
 `delete_all` deletes many at once, and takes `Children::Include` to delete their descendants too.
-Deleting a running workflow stops its execution at its next step, and code awaiting its result gets `Error::WorkflowNotFound`, so cancel it first.
+Deleting a running workflow stops its execution at its next step, so cancel it first.
+Code awaiting its result gets `Error::WorkflowNotFound`, except through a handle from `retrieve_workflow`, which keeps waiting: to that handle, a workflow with no row may be one that hasn't been created yet.
 To delete old workflows automatically, set a [retention policy](../../conductor/retention.md) in Conductor.
 
 ```rust

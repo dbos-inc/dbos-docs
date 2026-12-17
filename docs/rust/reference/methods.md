@@ -342,7 +342,8 @@ impl DBOS {
 // Free functions: dbos::resume_workflow(id), dbos::resume_workflow_with(id, options), dbos::resume_workflows(ids, options)
 ```
 
-Resume workflows from their last recorded step: a cancelled workflow, one that exceeded its recovery attempts, or a delayed or suspended one, without waiting for its delay or wait to end.
+Resume workflows from their last recorded step: a cancelled workflow, one that exceeded its recovery attempts, or a delayed one, without waiting for its delay to end.
+A suspended workflow is resumed too, but suspends again on the same wait unless that wait is over.
 Resuming a finished workflow (`SUCCESS` or `ERROR`) leaves it as it is.
 Each workflow is enqueued and its recovery-attempt count is reset.
 
@@ -399,7 +400,7 @@ impl DBOS {
 ```
 
 Remove workflows and everything recorded for them: steps, input, outcome, events, messages and streams.
-A running workflow is deleted too: its execution stops at its next durable call, and code awaiting its result gets `Error::WorkflowNotFound`. Cancel it first.
+A running workflow is deleted too: its execution stops at its next durable call, and code awaiting its result gets `Error::WorkflowNotFound`, except through a handle from [`retrieve_workflow`](#retrieve_workflow), which keeps waiting for the workflow to appear. Cancel it first.
 An unknown ID is not an error.
 `delete_all` returns how many workflows it deleted.
 
