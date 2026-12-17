@@ -78,7 +78,7 @@ pub async fn delete_queue(&self, name: &str) -> dbos::Result<()>;
 ```
 
 Remove a queue's registration. Removing one that isn't registered is not an error.
-Workflows already enqueued on it are left in place and aren't dequeued until the queue is registered again, so pause a queue with a concurrency of 0 instead.
+Workflows already enqueued on it are left in place and aren't dequeued until the queue is registered again or you [resume](./methods.md#resume) them onto another queue, so pause a queue with a concurrency of 0 instead.
 
 ### QueueOptions
 
@@ -130,7 +130,7 @@ impl<'a> QueueRequest<'a> {
 A queue to enqueue a workflow on, and what to ask of it. Build with `QueueRequest::new(name)` and struct update syntax.
 
 - **name**: The queue.
-- **deduplication_id**: While a workflow with this ID is enqueued or running on the queue, another enqueue with it is refused. Default: `None`.
+- **deduplication_id**: While a workflow with this ID is enqueued, delayed, suspended or running on the queue, another enqueue with it is refused. Default: `None`.
 - **duplication_policy**: What a refused enqueue does. [`DuplicationPolicy`](https://docs.rs/dbos/latest/dbos/enum.DuplicationPolicy.html)`::Reject` (default) fails with `dbos::sysdb::Error::QueueDeduplicated`; `ReturnExisting` returns a handle to the workflow holding the ID, discarding this call's input. `ReturnExisting` needs a `deduplication_id`.
 - **priority**: From 1 to 2,147,483,647; lower is dequeued first. Default: `None`, which is dequeued before any priority. `Some(0)` is refused.
 - **partition_key**: The workflow's partition on a partitioned queue. A workflow enqueued on a partitioned queue without one is never dequeued; on other queues the key is ignored. A deduplication ID applies across the whole queue, not per partition.

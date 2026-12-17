@@ -111,7 +111,7 @@ async fn call_order_service(dbos: &DBOS) -> dbos::Result<()> {
 If the applications are written in different languages, also set the serialization type to portable so the target application can read the arguments.
 See [Cross-Language Interaction](./portable-workflows.md) for details.
 
-You can do the same from a DBOS Client ([Python](../python/reference/client.md), [Java](../java/reference/client.md)), which additionally supports registering queues, creating schedules, and debouncing workflows on behalf of a named application.
+You can do the same from a DBOS Client ([Python](../python/reference/client.md), [Java](../java/reference/client.md), [Rust](../rust/reference/client.md)), which additionally supports registering queues, creating schedules, and debouncing workflows on behalf of a named application.
 Always set the client's application name if multiple applications share a system database.
 
 ## Unowned Rows

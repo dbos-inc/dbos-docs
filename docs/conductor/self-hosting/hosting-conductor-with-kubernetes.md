@@ -470,7 +470,7 @@ Applications connect to Conductor over `wss://`, so they verify the Ingress cert
 Note that no public CA will issue a certificate for an `*.elb.amazonaws.com` hostname, so this requires your own domain pointed at the load balancer.
 
 **To evaluate with the self-signed certificate**, your applications must be configured to trust it.
-Distribute it using a ConfigMap and configure `SSL_CERT_FILE` (Go, Python) / `NODE_EXTRA_CA_CERTS` (TypeScript) or the JDK `javax.net.ssl.trustStore` (Java) accordingly.
+Distribute it using a ConfigMap and configure `SSL_CERT_FILE` (Go, Python, Rust) / `NODE_EXTRA_CA_CERTS` (TypeScript) or the JDK `javax.net.ssl.trustStore` (Java) accordingly.
 :::
 
 </details>

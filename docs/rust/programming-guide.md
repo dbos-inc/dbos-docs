@@ -4,9 +4,9 @@ title: Learn DBOS Rust
 pagination_prev: quickstart
 ---
 
-:::caution Pre-production release
-DBOS Transact for Rust 0.6 is a pre-production release, and isn't yet supported for production use.
-Its API may still change in breaking ways between releases.
+:::note
+**DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.**
+We don't expect further breaking changes before 1.0, after which DBOS for Rust will follow a [standard SemVer deprecation policy](https://semver.org/#how-should-i-handle-deprecating-functionality).
 :::
 
 This guide shows you how to use DBOS to build Rust apps that are **resilient to any failure**.
@@ -76,8 +76,10 @@ async fn step_two() -> dbos::Result<()> {
 
 #[tokio::main]
 async fn main() -> dbos::Result<()> {
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     let workflow = dbos.register_workflow("workflow", workflow)?;
@@ -160,8 +162,10 @@ async fn start_workflow(State(workflow): State<WorkflowRef<(), String>>) -> Stat
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     let workflow = dbos.register_workflow("workflow", workflow)?;
@@ -270,8 +274,10 @@ async fn start_workflow(State(workflow): State<WorkflowRef<(), usize>>) -> Statu
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut config = Config::from_env("dbos-starter");
-    config.app_version = Some("0.1.0".to_owned());
+    let config = Config {
+        app_version: Some("0.1.0".to_owned()),
+        ..Config::from_env("dbos-starter")
+    };
     let dbos = DBOS::new(config);
 
     let task = dbos.register_workflow("task_workflow", task_workflow)?;

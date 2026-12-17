@@ -150,14 +150,22 @@ Without `dev.dbos:transact-enterprise` on the class path, `dbos.launch()` throws
 
 <TabItem value="rust" label="Rust">
 
-Add `dbos-enterprise` at the same version as `dbos`. Set the Conductor key and register the enterprise crate in your application's configuration.
+Connecting to Conductor requires the `dbos-enterprise` crate, at exactly the same version as `dbos`:
+
+```toml
+[dependencies]
+dbos = "0.7"
+dbos-enterprise = "0.7"
+```
+
+Then, set the Conductor key and register the enterprise crate in your application's configuration.
 
 ```rust
 let config = dbos::Config {
     conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
     enterprise: Some(dbos_enterprise::enterprise()),
     app_version: Some("0.1.0".to_owned()),
-    ..dbos::Config::from_env("fulfillment")
+    ..dbos::Config::from_env("my-app-name")
 };
 let dbos = dbos::DBOS::new(config);
 // Register the application's workflows and queues here.
@@ -244,6 +252,17 @@ DBOSConfig config = DBOSConfig.defaults(appName)
     .withConductorKey(conductorKey);
 ```
 </TabItem>
+<TabItem value="rust" label="Rust">
+
+```rust
+let config = dbos::Config {
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env(std::env::var("DBOS_APPLICATION_NAME")?)
+};
+```
+</TabItem>
 </Tabs>
 :::
 
@@ -259,6 +278,6 @@ In this mode, only workflow and step metadata (but not data, like workflow or st
 As a result, workflow data will not be visible from the console.
 Note that Conductor does not store application data in any mode.
 
-You can also enable metadata-only mode from your application, so it is enforced by the application process regardless of the setting in the console, by setting `conductor_metadata_only_mode` in your [Python configuration](../python/reference/configuration.md#conductor-settings), `conductorMetadataOnlyMode` in your [TypeScript launch options](../typescript/reference/dbos-class.md#dboslaunch), `ConductorMetadataOnlyMode` in your [Go configuration](../golang/reference/configuration.md#connecting-to-conductor), or `withConductorMetadataOnlyMode(true)` in your [Java configuration](../java/reference/lifecycle.md#dbosconfig).
+You can also enable metadata-only mode from your application, so it is enforced by the application process regardless of the setting in the console, by setting `conductor_metadata_only_mode` in your [Python configuration](../python/reference/configuration.md#conductor-settings), `conductorMetadataOnlyMode` in your [TypeScript launch options](../typescript/reference/dbos-class.md#dboslaunch), `ConductorMetadataOnlyMode` in your [Go configuration](../golang/reference/configuration.md#connecting-to-conductor), `withConductorMetadataOnlyMode(true)` in your [Java configuration](../java/reference/lifecycle.md#dbosconfig), or `conductor_metadata_only_mode` in your [Rust configuration](../rust/reference/configuration.md#conductor-settings).
 
 <img src={require('@site/static/img/conductor/metadata.png').default} alt="Workflow List" width="800" className="custom-img"/>

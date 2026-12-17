@@ -241,6 +241,21 @@ DBOSConfig config = DBOSConfig.defaults("dbos-java-starter")
     .withConductorDomain(conductorDomain);
 ```
 </TabItem>
+
+<TabItem value="rust" label="Rust">
+
+Connecting to Conductor requires the `dbos-enterprise` crate, at exactly the same version as `dbos` (see [Connecting to Conductor](../overview.md#connecting-to-conductor)).
+
+```rust
+let config = dbos::Config {
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    conductor_url: Some(std::env::var("DBOS_CONDUCTOR_URL")?),
+    enterprise: Some(dbos_enterprise::enterprise()),
+    app_version: Some("0.1.0".to_owned()),
+    ..dbos::Config::from_env("my-app-name")
+};
+```
+</TabItem>
 </Tabs>
 
 ## Licensing

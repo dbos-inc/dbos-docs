@@ -9,7 +9,7 @@ You can use the [DBOS Model Context Protocol (MCP) server](https://github.com/db
 This enables your LLM or agent to retrieve information on your applications' workflows and steps, for example to help you debug issues in development or production.
 To use the server, your application should be connected to [Conductor](./overview.md).
 
-You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md)) so your model has the most up-to-date information on DBOS.
+You may want to use the MCP server alongside the DBOS agent skills ([Python](../python/prompting.md), [TypeScript](../typescript/prompting.md), [Go](../golang/prompting.md), [Java](../java/prompting.md), [Rust](../rust/prompting.md)) so your model has the most up-to-date information on DBOS.
 For an overview of developing DBOS applications with AI coding agents, see [Develop with AI](../develop-with-ai.md).
 
 ## Setup
