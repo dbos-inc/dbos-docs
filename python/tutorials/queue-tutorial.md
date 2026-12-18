@@ -448,3 +448,18 @@ if __name__ == "__main__":
 ```
 
 Note that `DBOS.listen_queues` only controls what workflows are dequeued, not what workflows can be enqueued, so you can freely enqueue tasks onto the GPU queue from a CPU worker for execution on a GPU worker, and vice versa.
+
+## Waking Queues
+
+Each process polls its queues for new workflows at a regular interval, set by the queue's `polling_interval_sec` (one second by default).
+If you need an enqueued workflow to start sooner, call [`DBOS.wake_queue`](../reference/contexts.md#wake_queue) after enqueueing it to make the current process poll the queue immediately:
+
+```python
+DBOS.register_queue("example_queue")
+
+handle = DBOS.enqueue_workflow("example_queue", process_task, task)
+DBOS.wake_queue("example_queue")
+```
+
+`DBOS.wake_queue` only wakes the process that calls it, so that process must listen to the queue.
+The queue's concurrency and rate limits still apply.

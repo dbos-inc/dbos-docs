@@ -36664,6 +36664,31 @@ DBOS.list_queues_async(
 
 Coroutine version of [`list_queues`](#list_queues).
 
+#### wake_queue
+
+```python
+DBOS.wake_queue(name: str) -> None
+```
+
+Make this process poll a queue immediately instead of waiting for the queue's next polling interval.
+Use this to [reduce the latency](../tutorials/queue-tutorial.md#waking-queues) of starting newly enqueued workflows.
+
+This method returns immediately, without waiting for the poll.
+It only wakes the current process, not other processes listening to the queue.
+It may be called from within a workflow, but is not recorded as a step.
+
+**Parameters:**
+- `name`: The name of the queue to poll.
+
+Raises a `DBOSException` if DBOS is not launched, if this process does not [listen](./dbos-class.md#listen_queues) to the queue, or if the system database is [sharded](../tutorials/sharding.md).
+
+**Example syntax:**
+
+```python
+handle = DBOS.enqueue_workflow("email", send_email, "alice@example.com")
+DBOS.wake_queue("email")
+```
+
 #### enqueue_workflow
 
 ```python
@@ -40725,6 +40750,21 @@ if __name__ == "__main__":
 
 Note that `DBOS.listen_queues` only controls what workflows are dequeued, not what workflows can be enqueued, so you can freely enqueue tasks onto the GPU queue from a CPU worker for execution on a GPU worker, and vice versa.
 
+### Waking Queues
+
+Each process polls its queues for new workflows at a regular interval, set by the queue's `polling_interval_sec` (one second by default).
+If you need an enqueued workflow to start sooner, call [`DBOS.wake_queue`](../reference/contexts.md#wake_queue) after enqueueing it to make the current process poll the queue immediately:
+
+```python
+DBOS.register_queue("example_queue")
+
+handle = DBOS.enqueue_workflow("example_queue", process_task, task)
+DBOS.wake_queue("example_queue")
+```
+
+`DBOS.wake_queue` only wakes the process that calls it, so that process must listen to the queue.
+The queue's concurrency and rate limits still apply.
+
 ---
 
 ## Scheduling Workflows(Tutorials)
@@ -41060,6 +41100,7 @@ Each returned [`WorkflowStatus`](../reference/contexts.md#workflow-status) inclu
 The following features are not supported on a sharded system database:
 
 - [Queue deduplication](./queue-tutorial.md#deduplication) and [debouncing](../reference/contexts.md#debouncing).
+- [Waking queues](./queue-tutorial.md#waking-queues).
 - [Kafka consumers](./kafka-integration.md).
 - [Durable objects](./durable-objects.md).
 - [Auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows).
@@ -51230,7 +51271,7 @@ interface ClientEnqueueOptions {
 }
 
 class DBOSClient {
-    static create({systemDatabaseUrl, systemDatabasePool, serializer, systemDatabaseSchemaName, systemDatabasePoolSize, systemDatabasePollingConcurrency, logger, applicationName, observabilityQueryTimeoutMs, systemDatabaseIdleTransactionTimeoutMs, sharding, externalStores, workflowArchive}: {systemDatabaseUrl: string, systemDatabasePool?: Pool, serializer?: DBOSSerializer, systemDatabaseSchemaName?: string, systemDatabasePoolSize?: number, systemDatabasePollingConcurrency?: number, logger?: DLogger, applicationName?: string, observabilityQueryTimeoutMs?: number, systemDatabaseIdleTransactionTimeoutMs?: number, sharding?: boolean, externalStores?: ExternalStore[], workflowArchive?: WorkflowArchive}): Promise<DBOSClient>
+    static create({systemDatabaseUrl, systemDatabasePool, serializer, systemDatabaseSchemaName, systemDatabasePoolSize, systemDatabasePollingConcurrency, logger, applicationName, observabilityQueryTimeoutMs, systemDatabaseIdleTransactionTimeoutMs, systemDatabasePreparedStatements, sharding, externalStores, workflowArchive}: {systemDatabaseUrl: string, systemDatabasePool?: Pool, serializer?: DBOSSerializer, systemDatabaseSchemaName?: string, systemDatabasePoolSize?: number, systemDatabasePollingConcurrency?: number, logger?: DLogger, applicationName?: string, observabilityQueryTimeoutMs?: number, systemDatabaseIdleTransactionTimeoutMs?: number, systemDatabasePreparedStatements?: boolean, sharding?: boolean, externalStores?: ExternalStore[], workflowArchive?: WorkflowArchive}): Promise<DBOSClient>
     static create({conductorKey, applicationName, conductorURL, lazy, serializer, logger}: {conductorKey: string, applicationName: string, conductorURL?: string, lazy?: boolean, serializer?: DBOSSerializer, logger?: DLogger}): Promise<DBOSClient>
     checkConnection(): Promise<void>;
     destroy(): Promise<void>;
@@ -51315,6 +51356,7 @@ You construct a `DBOSClient` with the static `create` function.
 - **applicationName**: The application on whose behalf this client acts. Workflows the client enqueues and queues and schedules it registers are owned by that application, and the client's listing operations default to that application's rows. Always set this if multiple applications share a system database. Required with a `conductorKey`.
 - **observabilityQueryTimeoutMs**: An optional statement timeout, in milliseconds, applied to the client's observability queries (such as listing workflows, queued workflows, workflow steps, and application versions). A query that exceeds the timeout throws `DBOSQueryTimeoutError`. Defaults to 30000 (30 seconds). Set to `0` or a negative value to disable the timeout. See [`observabilityQueryTimeoutMs`](./configuration.md#database-connection-settings) in the configuration reference.
 - **systemDatabaseIdleTransactionTimeoutMs**: The Postgres `idle_in_transaction_session_timeout`, in milliseconds, set on the system database connections the client creates. Defaults to 60000 (60 seconds).
+- **systemDatabasePreparedStatements**: Whether to run the client's frequent system database queries as named prepared statements. Defaults to `true`. Set to `false` if you connect through a connection pooler that does not support prepared statements.
 - **sharding**: Whether to connect to a [sharded system database](../tutorials/sharding.md). Defaults to `false`.
 - **externalStores**: The stores for [external objects](../tutorials/external-storage.md), matching your application's. Requires the DBOS Enterprise Extensions.
 - **workflowArchive**: Your application's [workflow archive](../tutorials/workflow-archiving.md). Set it so workflows the client cancels are archived, and to import archived workflows. Requires the DBOS Enterprise Extensions.
@@ -52335,6 +52377,7 @@ export interface DBOSConfig {
   runMigrations?: boolean;
   observabilityQueryTimeoutMs?: number;
   systemDatabaseIdleTransactionTimeoutMs?: number;
+  systemDatabasePreparedStatements?: boolean;
   useListenNotify?: boolean;
   notificationCoalesceMs?: number;
 
@@ -52403,6 +52446,7 @@ Launch then verifies the schema instead of changing it: a system database that i
 A system database ahead of the required version is accepted, so a process with migrations disabled can run alongside newer peers.
 - **observabilityQueryTimeoutMs**: The statement timeout, in milliseconds, applied to observability queries (such as [listing workflows](./methods.md#dboslistworkflows), [queued workflows](./methods.md#dboslistqueuedworkflows), and [workflow steps](./methods.md#dboslistworkflowsteps)), so a slow query on a large system database does not hold resources indefinitely. A query that exceeds the timeout throws a `DBOSQueryTimeoutError`. Defaults to 30000 (30 seconds). Set to zero or a negative value to disable the timeout.
 - **systemDatabaseIdleTransactionTimeoutMs**: The Postgres `idle_in_transaction_session_timeout`, in milliseconds, set on the system database connections DBOS creates. Defaults to 60000 (60 seconds).
+- **systemDatabasePreparedStatements**: Whether to run frequent system database queries as named prepared statements, which Postgres parses and plans once per connection instead of on every call. Defaults to true. Set to false if you connect through a connection pooler that does not support prepared statements.
 - **useListenNotify**: Whether to use Postgres `LISTEN/NOTIFY` to promptly wake operations waiting on messages, events, or streams (such as [`recv`](./methods.md#dbosrecv), [`getEvent`](./methods.md#dbosgetevent), and [`readStream`](./methods.md#dbosreadstream)). Defaults to true. Set to false if your database does not support `LISTEN/NOTIFY` (for example, [CockroachDB](../../integrations/cockroachdb.md)); DBOS then polls the database instead, which can increase the latency of these operations.
 - **notificationCoalesceMs**: When `useListenNotify` is enabled, the interval, in milliseconds, over which DBOS batches the notifications for events and stream values this process writes before sending them. This bounds the extra latency before waiting readers are woken. Defaults to 10. Must be at least 1.
 

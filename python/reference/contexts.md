@@ -1098,6 +1098,31 @@ DBOS.list_queues_async(
 
 Coroutine version of [`list_queues`](#list_queues).
 
+### wake_queue
+
+```python
+DBOS.wake_queue(name: str) -> None
+```
+
+Make this process poll a queue immediately instead of waiting for the queue's next polling interval.
+Use this to [reduce the latency](../tutorials/queue-tutorial.md#waking-queues) of starting newly enqueued workflows.
+
+This method returns immediately, without waiting for the poll.
+It only wakes the current process, not other processes listening to the queue.
+It may be called from within a workflow, but is not recorded as a step.
+
+**Parameters:**
+- `name`: The name of the queue to poll.
+
+Raises a `DBOSException` if DBOS is not launched, if this process does not [listen](./dbos-class.md#listen_queues) to the queue, or if the system database is [sharded](../tutorials/sharding.md).
+
+**Example syntax:**
+
+```python
+handle = DBOS.enqueue_workflow("email", send_email, "alice@example.com")
+DBOS.wake_queue("email")
+```
+
 ### enqueue_workflow
 
 ```python

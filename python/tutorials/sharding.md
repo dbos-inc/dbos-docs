@@ -123,6 +123,7 @@ Each returned [`WorkflowStatus`](../reference/contexts.md#workflow-status) inclu
 The following features are not supported on a sharded system database:
 
 - [Queue deduplication](./queue-tutorial.md#deduplication) and [debouncing](../reference/contexts.md#debouncing).
+- [Waking queues](./queue-tutorial.md#waking-queues).
 - [Kafka consumers](./kafka-integration.md).
 - [Durable objects](./durable-objects.md).
 - [Auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows).
