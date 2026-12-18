@@ -110,7 +110,7 @@ The `operation` field, and the `operation` query filter, use these values:
 | Category | Operations |
 | --- | --- |
 | Applications | `application.create`, `application.update`, `application.delete`, `application.set_latest_version` |
-| Workflows | `workflow.cancel`, `workflow.resume`, `workflow.fork`, `workflow.rewind`, `workflow.fork_from_failure`, `workflow.delete`, `workflow.import`, `workflow.import_archived`, `workflow.bulk_cancel`, `workflow.bulk_delete`, `workflow.bulk_resume` |
+| Workflows | `workflow.cancel`, `workflow.resume`, `workflow.fork`, `workflow.rewind`, `workflow.update_attributes`, `workflow.fork_from_failure`, `workflow.delete`, `workflow.import`, `workflow.import_archived`, `workflow.bulk_cancel`, `workflow.bulk_delete`, `workflow.bulk_resume`, `workflow.bulk_rewind`, `workflow.bulk_update_attributes` |
 | Schedules | `schedule.pause`, `schedule.resume`, `schedule.backfill`, `schedule.trigger` |
 | Alerting rules | `alerting_rule.create`, `alerting_rule.delete` |
 | API keys | `token.create`, `token.revoke` |

@@ -250,6 +250,7 @@ Each executor that `GET .../executors` lists has a `workflowArchive` field, whic
 | Resume workflow | `POST .../workflows/{workflowId}/resume` |
 | Fork workflow | `POST .../workflows/{workflowId}/fork` |
 | Rewind workflow | `POST .../workflows/{workflowId}/rewind` |
+| Update workflow attributes | `PATCH .../workflows/{workflowId}/attributes` |
 | Delete workflow | `DELETE .../workflows/{workflowId}` |
 | Export workflow | `GET .../workflows/{workflowId}/export` |
 | Import workflow | `POST .../workflows/import` |
@@ -257,8 +258,16 @@ Each executor that `GET .../executors` lists has a `workflowArchive` field, whic
 | Bulk resume | `POST .../workflows/bulk-resume` |
 | Bulk delete | `POST .../workflows/bulk-delete` |
 | Bulk fork from failure | `POST .../workflows/bulk-fork-from-failure` |
+| Bulk rewind | `POST .../workflows/bulk-rewind` |
+| Bulk update attributes | `POST .../workflows/bulk-update-attributes` |
 
 The semantics of cancelling, resuming, forking, and rewinding are described in [Workflow Management](../workflow-management.md). **Rewind** takes an optional body with `startStep` (defaults to the workflow's first step), `appVersion` (defaults to the version the workflow last ran on), `queueName`, `queuePartitionKey`, and `shardKey` (required on a sharded system database), and returns `204`. The bulk variants take an array of workflow IDs and apply the same operation to each, which is far cheaper than issuing the calls one at a time. **Export** and **import** move a workflow and its steps between deployments as a JSON document — useful for reproducing a production failure in a development environment.
+
+**Bulk rewind** takes `workflowIds` and exactly one starting point: `fromLastFailure`, `fromLastStep`, `fromStep`, or `fromStepName`. It also accepts `appVersion`, `queueName`, and `queuePartitionKey`. If any listed workflow is unfinished, missing, or lacks the named step, none is rewound.
+
+**Update workflow attributes** and **bulk update attributes** change a workflow's [attributes](../../python/tutorials/workflow-management.md#workflow-attributes). Both take `set`, an object of keys to set, and `remove`, an array of keys to delete, and leave all other keys unchanged. Keys starting with `dbos.` are reserved and can't be changed. The single-workflow operation also takes `shardKey` (required on a sharded system database). The bulk operation also takes `workflowIds`, and if any listed workflow is missing, none is updated.
+
+Bulk rewind and bulk update attributes are not supported on a sharded system database.
 
 ### Workflow archive
 

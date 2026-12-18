@@ -1593,7 +1593,7 @@ The `operation` field, and the `operation` query filter, use these values:
 | Category | Operations |
 | --- | --- |
 | Applications | `application.create`, `application.update`, `application.delete`, `application.set_latest_version` |
-| Workflows | `workflow.cancel`, `workflow.resume`, `workflow.fork`, `workflow.rewind`, `workflow.fork_from_failure`, `workflow.delete`, `workflow.import`, `workflow.import_archived`, `workflow.bulk_cancel`, `workflow.bulk_delete`, `workflow.bulk_resume` |
+| Workflows | `workflow.cancel`, `workflow.resume`, `workflow.fork`, `workflow.rewind`, `workflow.update_attributes`, `workflow.fork_from_failure`, `workflow.delete`, `workflow.import`, `workflow.import_archived`, `workflow.bulk_cancel`, `workflow.bulk_delete`, `workflow.bulk_resume`, `workflow.bulk_rewind`, `workflow.bulk_update_attributes` |
 | Schedules | `schedule.pause`, `schedule.resume`, `schedule.backfill`, `schedule.trigger` |
 | Alerting rules | `alerting_rule.create`, `alerting_rule.delete` |
 | API keys | `token.create`, `token.revoke` |
@@ -2990,6 +2990,7 @@ Each executor that `GET .../executors` lists has a `workflowArchive` field, whic
 | Resume workflow | `POST .../workflows/{workflowId}/resume` |
 | Fork workflow | `POST .../workflows/{workflowId}/fork` |
 | Rewind workflow | `POST .../workflows/{workflowId}/rewind` |
+| Update workflow attributes | `PATCH .../workflows/{workflowId}/attributes` |
 | Delete workflow | `DELETE .../workflows/{workflowId}` |
 | Export workflow | `GET .../workflows/{workflowId}/export` |
 | Import workflow | `POST .../workflows/import` |
@@ -2997,8 +2998,16 @@ Each executor that `GET .../executors` lists has a `workflowArchive` field, whic
 | Bulk resume | `POST .../workflows/bulk-resume` |
 | Bulk delete | `POST .../workflows/bulk-delete` |
 | Bulk fork from failure | `POST .../workflows/bulk-fork-from-failure` |
+| Bulk rewind | `POST .../workflows/bulk-rewind` |
+| Bulk update attributes | `POST .../workflows/bulk-update-attributes` |
 
 The semantics of cancelling, resuming, forking, and rewinding are described in [Workflow Management](../workflow-management.md). **Rewind** takes an optional body with `startStep` (defaults to the workflow's first step), `appVersion` (defaults to the version the workflow last ran on), `queueName`, `queuePartitionKey`, and `shardKey` (required on a sharded system database), and returns `204`. The bulk variants take an array of workflow IDs and apply the same operation to each, which is far cheaper than issuing the calls one at a time. **Export** and **import** move a workflow and its steps between deployments as a JSON document — useful for reproducing a production failure in a development environment.
+
+**Bulk rewind** takes `workflowIds` and exactly one starting point: `fromLastFailure`, `fromLastStep`, `fromStep`, or `fromStepName`. It also accepts `appVersion`, `queueName`, and `queuePartitionKey`. If any listed workflow is unfinished, missing, or lacks the named step, none is rewound.
+
+**Update workflow attributes** and **bulk update attributes** change a workflow's [attributes](../../python/tutorials/workflow-management.md#workflow-attributes). Both take `set`, an object of keys to set, and `remove`, an array of keys to delete, and leave all other keys unchanged. Keys starting with `dbos.` are reserved and can't be changed. The single-workflow operation also takes `shardKey` (required on a sharded system database). The bulk operation also takes `workflowIds`, and if any listed workflow is missing, none is updated.
+
+Bulk rewind and bulk update attributes are not supported on a sharded system database.
 
 #### Workflow archive
 
@@ -6574,6 +6583,16 @@ Release notes for the self-hosted Conductor image ([`dbosdev/conductor`](https:/
 It is always safe to upgrade directly from any past version to any later version; see [Upgrading](./hosting-conductor.md#upgrading) for details.
 
 To be notified of new releases, subscribe to the [RSS feed](https://docs.dbos.dev/conductor/self-hosting/release-notes.xml).
+
+### v0.23.0
+
+*December 18, 2026*
+
+- Applications can now [communicate with each other through Conductor](../cross-app-communication.md), without access to each other's system databases.
+- Support for [workflow archives](../../python/tutorials/workflow-archiving.md): search and view an application's archived workflows, and import them back into its system database.
+- Support for [durable objects](../../python/tutorials/durable-objects.md): workflows and schedules now report the durable object they run on, and workflows can be filtered by it.
+- Multiple workflows can now be [rewound](../workflow-management.md#rewinding-workflows) at once.
+- [Workflow attributes](../../python/tutorials/workflow-management.md#workflow-attributes) can now be updated through Conductor, for one workflow or many at once.
 
 ### v0.22.0
 
