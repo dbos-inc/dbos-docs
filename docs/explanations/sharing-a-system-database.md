@@ -17,6 +17,7 @@ Ownership determines which application runs what:
 - A queue is polled only by the application that registered it, even if another application enqueues workflows on it.
 - A schedule is fired only by the application that created it, and its workflows are owned by that application.
 - Application versions are tracked per application, so one application's deployments do not affect which version its peers consider latest.
+- Durable object state is scoped per application, so applications using the same object name and ID each see their own state.
 
 [Retention policies](../conductor/retention.md) are an exception: their time and rows thresholds apply to the entire system database, including workflows owned by other applications. The global timeout remains scoped to the application that configures it.
 
@@ -110,7 +111,7 @@ async fn call_order_service(dbos: &DBOS) -> dbos::Result<()> {
 If the applications are written in different languages, also set the serialization type to portable so the target application can read the arguments.
 See [Cross-Language Interaction](./portable-workflows.md) for details.
 
-You can do the same from a DBOS Client ([Python](../python/reference/client.md), [Java](../java/reference/client.md)), which additionally supports registering queues, creating schedules, and debouncing workflows on behalf of a named application.
+You can do the same from a DBOS Client ([Python](../python/reference/client.md), [Java](../java/reference/client.md), [Rust](../rust/reference/client.md)), which additionally supports registering queues, creating schedules, and debouncing workflows on behalf of a named application.
 Always set the client's application name if multiple applications share a system database.
 
 ## Unowned Rows

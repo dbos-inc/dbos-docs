@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: Deploying Conductor on Kubernetes
+description: Deploy self-hosted DBOS Conductor and the DBOS Console on Kubernetes, covering the resources they need, authentication, the Ingress, and secrets such as the license key, with a full walkthrough on AWS EKS.
 ---
 
 :::info
@@ -30,7 +31,7 @@ Its `DBOS_CONDUCTOR_URL` is the in-cluster Conductor Service address, `conductor
 
 :::info Updating Conductor
 
-Conductor is architecturally **out-of-band** — it is not on the critical path of your application.
+Conductor is off your workflow execution path: it is not on the critical path of your application.
 To upgrade, update the container image tag in `conductor.yaml` and `console.yaml`, (`latest` by default) then `kubectl rollout restart`. Prefer updating both Conductor and the console together.
 Applications seamlessly reconnect to the new Conductor version with no impact on their availability.
 :::
@@ -469,7 +470,7 @@ Applications connect to Conductor over `wss://`, so they verify the Ingress cert
 Note that no public CA will issue a certificate for an `*.elb.amazonaws.com` hostname, so this requires your own domain pointed at the load balancer.
 
 **To evaluate with the self-signed certificate**, your applications must be configured to trust it.
-Distribute it using a ConfigMap and configure `SSL_CERT_FILE` (Go, Python) / `NODE_EXTRA_CA_CERTS` (TypeScript) or the JDK `javax.net.ssl.trustStore` (Java) accordingly.
+Distribute it using a ConfigMap and configure `SSL_CERT_FILE` (Go, Python, Rust) / `NODE_EXTRA_CA_CERTS` (TypeScript) or the JDK `javax.net.ssl.trustStore` (Java) accordingly.
 :::
 
 </details>

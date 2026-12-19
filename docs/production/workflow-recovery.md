@@ -20,7 +20,7 @@ See [Distributed Recovery](../conductor/distributed-recovery.md) for details.
 When an executor launches, it recovers its own `PENDING` workflows.
 On a single server, this means that each time you restart your application, DBOS recovers all workflows that were executing before the restart.
 
-In a distributed setting, give each executor a unique, stable executor ID through DBOS configuration ([Python](../python/reference/configuration.md#application-settings), [TypeScript](../typescript/reference/configuration.md#application-settings)).
+In a distributed setting, give each executor a unique, stable executor ID through DBOS configuration ([Python](../python/reference/configuration.md#application-settings), [TypeScript](../typescript/reference/configuration.md#application-settings), [Rust](../rust/reference/configuration.md#config)).
 An executor that restarts with the same ID recovers its own workflows.
 If an executor is gone for good (for example, its host failed or it was scaled down), recover its workflows from any other executor:
 
@@ -41,6 +41,15 @@ const handles = await DBOS.recoverWorkflows(["executor-1"]);
 ```
 
 See [`DBOS.recoverWorkflows`](../typescript/reference/methods.md#dbosrecoverworkflows).
+
+</TabItem>
+<TabItem value="rust" label="Rust">
+
+```rust
+let workflow_ids = dbos.recover_workflows(&["executor-1"]).await?;
+```
+
+See [`DBOS::recover_workflows`](../rust/reference/lifecycle.md#recover_workflows).
 
 </TabItem>
 </Tabs>

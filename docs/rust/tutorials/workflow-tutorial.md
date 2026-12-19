@@ -216,7 +216,8 @@ async fn good_workflow(_: ()) -> dbos::Result<String> {
 ```
 
 When a recovery does reach a different step than the one recorded at that position, DBOS refuses it with `dbos::sysdb::Error::UnexpectedStep` (inside `Error::SystemDatabase`) rather than replaying the wrong result.
-The refusal isn't recorded as the workflow's outcome: the workflow stays `PENDING`, recovery tries it again, and after 100 attempts it is parked as `MAX_RECOVERY_ATTEMPTS_EXCEEDED`.
+A workflow that returns that error ends with status `ERROR` and isn't recovered again.
+Once you've fixed the code, [rewind](./workflow-management.md#rewinding-workflows) or [fork](./workflow-management.md#forking-workflows) the workflow to run it again.
 
 **Most divergence reports nothing**, so don't rely on that error.
 DBOS compares step names, not inputs, so a recovery that reaches the same step with different inputs isn't detected.
@@ -266,7 +267,7 @@ DBOS records step results, not which future won a race, so a recovery can take a
 - **Spawning a durable call.** DBOS finds the running workflow through a task-local, which a spawned task doesn't inherit, on any runtime. What happens then depends on the call and on where it was built, and the commonest cases are silent:
   - Built inside the spawned task, a step or `dbos::sleep` runs as a plain call and records nothing, and so do a handle's `result()` and the methods on `DBOS`.
   - Built inside the spawned task, `start` and `run` start a new top-level workflow with no parent, so each recovery that repeats the spawn starts another.
-  - Built inside the spawned task, `send`, `recv`, `set_event`, `get_event` and the management functions fail with `Error::NotInWorkflow`.
+  - Built inside the spawned task, `send`, `recv`, `set_event`, `get_event`, the [suspending waits](#suspending-workflows) and the management functions fail with `Error::NotInWorkflow`.
   - Built in the workflow and awaited in the spawned task, any of them fails with `Error::StepBuiltElsewhere`.
 
   The ways to spawn include:
@@ -284,7 +285,7 @@ These are supported in a workflow body:
   Each waits for all of its elements and returns results in input order, and each call took its ID when it was built.
   They work on every runtime DBOS supports.
   - **An `async` block isn't one durable call.** The calls in it are built when it is polled, so several such blocks take IDs in the order they happen to run, which a recovery doesn't reproduce. Work needing several calls in one branch is a child workflow or a single step.
-  - **Some calls don't belong in a join.** `dbos::patch` and `dbos::deprecate_patch` claim their positions when awaited, and a debouncer's `debounce` can claim more when awaited: await each of those on its own.
+  - **Some calls don't belong in a join.** `dbos::patch` and `dbos::deprecate_patch` claim their positions when awaited, and a debouncer's `debounce` can claim more when awaited. The [suspending waits](#suspending-workflows) end the whole execution. Await each of those on its own.
 - `tokio::try_join!`, `futures::try_join!`, `futures::future::try_join_all` and `futures_lite::future::try_zip`, under the same rules, **only when the error goes straight out of the workflow**.
   These stop at the first failure and drop the rest, which makes them a race on the error path: nothing records which error came back, so code that branches on it can take a different path on a recovery.
   To handle a failure, use an all-wait and inspect the results.
@@ -382,7 +383,7 @@ async fn timeout_example(example_workflow: &WorkflowRef<String, String>) -> dbos
 
 When the timeout expires, the workflow is cancelled, along with the children that inherited its deadline; a child with its own timeout, or `Timeout::None`, is left running.
 In the process running the workflow, the timeout drops the workflow at once, including a step in progress (whose [cancellation token](./step-tutorial.md#step-timeouts) fires): its code stops at its current `.await`, and the step records nothing and runs again if the workflow is resumed.
-A workflow no process is running is marked `CANCELLED` by a sweep.
+A workflow no process is running, such as a [suspended](#suspending-workflows) one, is marked `CANCELLED` by a sweep.
 Awaiting a timed-out workflow's handle returns `Error::WorkflowCancelled` (or `Error::AwaitedWorkflowCancelled`, from inside a workflow).
 See [cancelling workflows](./workflow-management.md#cancelling-workflows) for details.
 
@@ -414,6 +415,98 @@ async fn reminder_workflow(input: Reminder) -> dbos::Result<String> {
     step("run_task", || run_task(&input.task)).await
 }
 ```
+
+A sleeping workflow stays in memory. To free its memory and queue capacity during long sleeps, [suspend it](#suspending-workflows).
+
+## Suspending Workflows
+
+:::info
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
+:::
+
+Normally, a workflow that is waiting stays in memory, holding a task and potentially queue capacity until the wait ends.
+If your application has many workflows with long waits, you can instead **suspend** them.
+A suspended workflow's execution exits and its status becomes `SUSPENDED`, so it uses no memory, tasks, or queue capacity.
+When its wait ends, DBOS returns it to the queue it was running on (or an internal queue, if it wasn't enqueued) and it resumes from its last completed step, just as it would after a crash.
+
+To enable suspending, add the [`dbos-enterprise`](../../enterprise-extensions.md#installation) crate and set [`suspend_mode`](../reference/configuration.md#dbos-enterprise-extensions-settings) in your DBOS configuration:
+
+```rust
+let config = dbos::Config {
+    enterprise: Some(dbos_enterprise::enterprise()),
+    conductor_key: Some(std::env::var("DBOS_CONDUCTOR_KEY")?),
+    app_version: Some("0.1.0".to_owned()),
+    suspend_mode: true,
+    ..dbos::Config::from_env("my-app")
+};
+```
+
+Then use the suspending form of a wait, whose name ends in `_suspend`.
+There is one for sleeping, for waiting for a message, and for waiting for other workflows.
+
+When using workflow suspension, keep in mind that:
+
+- **Suspending returns `Error::WorkflowSuspended`** to exit the execution. Return it from your workflow, which is what `?` does. Don't catch it and carry on.
+- **Await each suspending call on its own**, with no other step or durable call in progress. It can't be a branch of `select_step!`, and you must not pass it to `tokio::join!`.
+- **Queue limits apply upon wake.** A suspended workflow doesn't count against its queue's concurrency limits, but when it wakes it must wait for capacity like any other enqueued workflow.
+- **Workflow timeouts and cancellation still apply** while a workflow is suspended.
+- **Turn suspend mode on in every process of your application.** In a process without it, a workflow that reaches a suspending call fails with `Error::Config`, even if the wait was already recorded. Only processes with it on wake suspended workflows.
+- **Every process that shares the system database must know the `SUSPENDED` status** before you turn suspend mode on: DBOS Rust 0.7, Python 3.5.0, TypeScript 5.5, Go 1.9.0, Java 1.4, or later. An older one fails on, or misreads, a suspended workflow.
+
+### Suspending While Sleeping
+
+Use [`dbos::sleep_suspend`](../reference/methods.md#sleep_suspend) to suspend the workflow until the sleep ends.
+A sleep with at most one second left doesn't suspend.
+
+```rust
+async fn send_reminder(user: String) -> dbos::Result<()> {
+    // Sleep suspended for 30 days, then send the reminder.
+    dbos::sleep_suspend(Duration::from_secs(30 * 24 * 60 * 60)).await?;
+    step("send_email", || send_email(&user)).await
+}
+```
+
+### Suspending While Waiting for a Message
+
+Use [`dbos::recv_suspend`](../reference/methods.md#recv_suspend) to suspend the workflow until a message arrives on its topic or the timeout passes.
+If a message is already waiting, it returns it without suspending.
+
+```rust
+async fn await_payment(order_id: String) -> dbos::Result<()> {
+    // Suspend for up to a day waiting for payment confirmation.
+    let day = Duration::from_secs(24 * 60 * 60);
+    let payment: Option<String> = dbos::recv_suspend(Some("payment"), day).await?;
+    match payment {
+        Some(_) => step("ship_order", || ship_order(&order_id)).await,
+        None => step("cancel_order", || cancel_order(&order_id)).await,
+    }
+}
+```
+
+### Suspending While Waiting for Another Workflow
+
+Use a handle's [`result_suspend`](../reference/workflows-steps.md#workflowhandleresult_suspend) to suspend the workflow until the workflow it awaits completes, whether it succeeds, fails, or is cancelled.
+To wait for the first of several workflows, use [`dbos::select_workflow_suspend`](../reference/workflows-steps.md#select_workflow_suspend).
+If an awaited workflow has already completed, the call returns at once without suspending.
+
+```rust
+async fn publish_report(
+    build_report: WorkflowRef<String, String>,
+    region: String,
+) -> dbos::Result<()> {
+    let options = StartOptions {
+        queue: Some(QueueRequest::new("reports")),
+        ..StartOptions::default()
+    };
+    let handle = build_report.start_with(region, options).await?;
+    // Suspend until build_report completes, then return its result.
+    let report = handle.result_suspend().await?;
+    step("publish", || publish(&report)).await
+}
+```
+
+Don't delete a workflow that a suspended workflow is waiting for, because deleting it doesn't wake the waiter.
+On CockroachDB, it also isn't woken by a workflow that a Python, TypeScript or Go application completes, so use `result` to wait for one of those.
 
 ## Scheduled Workflows
 
@@ -496,7 +589,49 @@ This is because errors returned from a workflow are assumed to be nonrecoverable
 If your workflow performs operations that may transiently fail (for example, sending HTTP requests to unreliable services), those should be performed in [steps with configured retries](./step-tutorial.md#configurable-retries).
 DBOS provides [tooling](./workflow-management.md) to help you identify failed workflows and examine their errors.
 
-A **panic** in a workflow is not an error: DBOS logs it with the workflow's ID and records nothing, so the workflow stays `PENDING`, exactly as if the process had crashed, and is recovered from its last completed step the next time the application launches.
+A **panic** in a workflow, or in a step it runs, also terminates it: DBOS sets the workflow's status to `ERROR` and records the panic's message as `Error::WorkflowPanic`.
+A step that panics isn't retried, and nothing is recorded for it, so if you [rewind or fork](./workflow-management.md#rewinding-workflows) the workflow after fixing the bug, the step runs again.
+If you build with `panic = "abort"`, a panic ends the process instead, and the workflow is recovered as after any crash.
+
+### Limiting Recoveries
+
+A workflow that is interrupted again and again may be what is crashing your application, for example by running it out of memory.
+So that it doesn't do so forever, DBOS recovers a workflow at most 100 times.
+The next recovery sets its status to `MAX_RECOVERY_ATTEMPTS_EXCEEDED` instead of running it.
+After fixing the problem, [resume the workflow](./workflow-management.md#resuming-workflows) to start it again.
+
+To change the limit for a workflow, set `max_recovery_attempts` when you [register it](../reference/workflows-steps.md#register_workflow_with):
+
+```rust
+let options = WorkflowOptions {
+    max_recovery_attempts: Some(10),
+    ..WorkflowOptions::default()
+};
+let process_order = dbos.register_workflow_with("process_order", options, process_order)?;
+```
+
+`Some(10)` allows the first run and 10 recoveries, `Some(0)` never recovers the workflow, and `None` removes the limit.
+
+Every interruption counts, not only a crash: a restart or an [auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows) that stops the workflow before it finishes uses up a recovery.
+Set the limit higher than the number of deployments you expect the workflow to run through.
+The count starts again when a workflow is resumed or rewound, and when it wakes from being [suspended](#suspending-workflows).
+
+### Database Failures
+
+If DBOS loses its connection to the system database, or can't log in to it (for example, while a password is being rotated), its calls wait until the database is available again, and then your workflow carries on.
+DBOS also retries transactions that fail because they conflict with another one.
+
+Any other database failure, such as a statement timeout, a lock timeout or a missing permission, is returned as `dbos::Error::SystemDatabase`.
+Return it from your workflow, which is what `?` does: the workflow ends with status `ERROR`, and you can [rewind or fork it](./workflow-management.md#rewinding-workflows) once the problem is fixed.
+Not every call records such a failure, so if your workflow handles it and carries on instead, a recovery may make the call again and get a different answer.
+
+Two failures happen after your code has already run:
+
+- **A step's result can't be saved.** The step returns the database's error and nothing is recorded, so the step runs again if the workflow is rewound, forked or recovered.
+- **A workflow's result can't be saved.** The workflow stays `PENDING` and is recovered later.
+
+If you use CockroachDB, keep step and workflow results under its message size limit (16 MiB by default), because it refuses to save larger ones.
+Put large values in [external storage](./external-storage.md) and return a reference instead.
 
 ## Workflow Versioning and Recovery
 
@@ -507,5 +642,5 @@ A common choice is your crate's version, `env!("CARGO_PKG_VERSION")`.
 
 When DBOS tries to recover workflows, it only recovers workflows whose version matches the current application version.
 This prevents unsafe recovery of workflows that depend on different code.
-To safely recover workflows started on an older version of your code, start a process running that code version.
+To safely recover workflows started on an older version of your code, start a process running that code version, or let DBOS [upgrade them](./upgrading-workflows.md#auto-upgrading-workflows) to the latest version.
 To change a workflow's code while executions of the old code are still in flight, without changing the version, use [patching](./upgrading-workflows.md).

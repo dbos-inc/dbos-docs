@@ -20,9 +20,16 @@ import { RiCustomerService2Line } from "react-icons/ri";
 import { TbClock2 } from "react-icons/tb";
 import { VscGraphLine } from "react-icons/vsc";
 import { FiInbox } from "react-icons/fi";
-import { GiHoneypot } from "react-icons/gi";
+import { GiHoneypot, GiBinoculars } from "react-icons/gi";
 
   <section className="row list">
+  <CardLink
+    label="Durable Scouts"
+    href="python/examples/scouts"
+    description="Use DBOS durable objects to build always-on AI agents that watch Hacker News for you."
+    icon={<GiBinoculars color="white" size={50}/>}
+    language="python"
+  />
   <CardLink
     label="Hacker News Research Agent"
     href="python/examples/hacker-news-agent"

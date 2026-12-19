@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 title: Release Notes
+description: Release notes for the self-hosted DBOS Conductor image (dbosdev/conductor). Upgrading directly from any past version to any later version is always safe.
 ---
 
 <head>
@@ -11,6 +12,16 @@ Release notes for the self-hosted Conductor image ([`dbosdev/conductor`](https:/
 It is always safe to upgrade directly from any past version to any later version; see [Upgrading](./hosting-conductor.md#upgrading) for details.
 
 To be notified of new releases, subscribe to the [RSS feed](https://docs.dbos.dev/conductor/self-hosting/release-notes.xml).
+
+## v0.23.0
+
+*December 18, 2026*
+
+- Applications can now [communicate with each other through Conductor](../cross-app-communication.md), without access to each other's system databases.
+- Support for [workflow archives](../../python/tutorials/workflow-archiving.md): search and view an application's archived workflows, and import them back into its system database.
+- Support for [durable objects](../../python/tutorials/durable-objects.md): workflows and schedules now report the durable object they run on, and workflows can be filtered by it.
+- Multiple workflows can now be [rewound](../workflow-management.md#rewinding-workflows) at once.
+- [Workflow attributes](../../python/tutorials/workflow-management.md#workflow-attributes) can now be updated through Conductor, for one workflow or many at once.
 
 ## v0.22.0
 

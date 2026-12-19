@@ -64,6 +64,8 @@ impl DBOS {
 [`register_workflow`](#register_workflow), with [`WorkflowOptions`](https://docs.rs/dbos/latest/dbos/struct.WorkflowOptions.html):
 
 - **serialization**: A [`SerializationFormat`](#serializationformat) for the workflow's input, output and error, unless a start chooses otherwise. `Portable` for a workflow other languages start or await. Default: `Default`, the configured serializer.
+- **auto_upgrade**: Whether to [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) the workflow: `Some(true)` or `Some(false)`. Default: `None`, which follows [`Config::auto_upgrade`](./configuration.md#dbos-enterprise-extensions-settings).
+- **max_recovery_attempts**: How many times an interrupted workflow is [recovered](../tutorials/workflow-tutorial.md#limiting-recoveries) before DBOS gives up on it and sets its status to `MAX_RECOVERY_ATTEMPTS_EXCEEDED`. `Some(0)` never recovers it, and `None` is no limit. Default: `Some(100)`.
 
 ```rust
 let greet = dbos.register_workflow_with(
@@ -204,13 +206,66 @@ Inside a workflow, the wait is recorded, so a recovery gets the same outcome wit
 If the workflow was cancelled, awaiting it returns `Error::AwaitedWorkflowCancelled` inside a workflow and `Error::WorkflowCancelled` outside one.
 Consumes the handle.
 
+#### WorkflowHandle::result_suspend
+
+```rust
+pub fn result_suspend<'a>(self) -> PendingSuspend<'a, R, E>;
+```
+
+[`result`](#workflowhandleresult), but [suspending the calling workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the awaited workflow finishes.
+If it has already finished, it returns the result without suspending.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
+
 #### WorkflowHandle::status
 
 ```rust
-pub async fn status(&self) -> dbos::Result<WorkflowStatus>;
+pub fn status(&self) -> PendingStep<'_, WorkflowStatus>;
 ```
 
-The workflow's current [status](https://docs.rs/dbos/latest/dbos/sysdb/types/enum.WorkflowStatus.html): `Pending`, `Enqueued`, `Delayed`, `Success`, `Error`, `Cancelled` or `MaxRecoveryAttemptsExceeded`.
+The workflow's current [`WorkflowStatus`](#workflowstatus), without its input, output and error.
+The state itself is its `status` field.
+Inside a workflow, the status read is recorded, so a recovery reads the same one.
+Returns `Error::WorkflowNotFound` if there's no such workflow.
+
+```rust
+let status = handle.status().await?;
+if status.status.is_terminal() {
+    println!("{} finished on queue {:?}", status.workflow_id, status.queue_name);
+}
+```
+
+### WorkflowStatus
+
+A workflow as recorded in the system database, returned by a handle's `status` and by [`list_workflows`](./methods.md#list_workflows).
+[`WorkflowStatus`](https://docs.rs/dbos/latest/dbos/struct.WorkflowStatus.html) has the workflow's `workflow_id`, `status` (its [`WorkflowState`](#workflowstate)), `name`, `queue_name`, `app_version`, `executor_id`, `recovery_attempts`, `created_at`, `updated_at`, `completed_at`, `attributes`, parent and fork lineage, and more.
+Its `input`, `output` and `error` are encoded, and filled in only by `list_workflows`.
+
+### WorkflowState
+
+```rust
+#[non_exhaustive]
+pub enum WorkflowState {
+    Pending,
+    Enqueued,
+    Delayed,
+    Suspended,
+    Success,
+    Error,
+    Cancelled,
+    MaxRecoveryAttemptsExceeded,
+    Unknown(UnknownState),
+}
+
+impl WorkflowState {
+    pub fn as_str(&self) -> &str;
+    pub fn is_active(&self) -> bool;
+    pub fn is_terminal(&self) -> bool;
+}
+```
+
+Where a workflow is in its life.
+`is_active` is true of the first four states, and `is_terminal` of the next four.
+`Unknown` is a state that a newer version of DBOS wrote; neither is true of it.
 
 ## Steps
 
@@ -271,7 +326,7 @@ Build with `..StepOptions::default()`.
 - **max_interval**: The longest the wait may grow to. Default: 1 hour.
 - **timeout**: The longest one attempt may run. Default: `None`. An attempt that runs past it is dropped and fails with `Error::StepTimeout`, which counts as a failed attempt and is offered to `should_retry`.
 - **preemptible**: Whether to stop the step as soon as its workflow is seen to be cancelled. Default: `false`, so a running step finishes. DBOS checks by polling the workflow's status while the step runs.
-- **should_retry**: Decides whether a failure is retried; one it declines ends the step at once, whatever attempts are left. Default: `None` (retry every failure). Set it with `StepOptions::should_retry`. Cancellations, shutdowns and database failures are never retried and never reach it.
+- **should_retry**: Decides whether a failure is retried; one it declines ends the step at once, whatever attempts are left. Default: `None` (retry every failure). Set it with `StepOptions::should_retry`. Cancellations, shutdowns, panics and temporary failures of the system database are never retried and never reach it.
 
 With `max_attempts` above 1, a step that fails every attempt, or whose `should_retry` declines a failure after earlier failed attempts, returns `Error::MaxStepRetriesExceeded`, carrying every attempt's error. A step that fails its only attempt (the default of 1, or a failure declined on the first attempt) returns its own error unwrapped.
 
@@ -295,7 +350,7 @@ let options = StepOptions {
 ### Calls inside a step
 
 A step is a leaf: only its result is recorded.
-These return `Error::InsideStep` when called from inside a step: starting or enqueueing a workflow, `recv`, `set_event`, `patch` and `deprecate_patch`, and a debouncer's `debounce`.
+These return `Error::InsideStep` when called from inside a step: starting or enqueueing a workflow, `recv`, `set_event`, `patch` and `deprecate_patch`, the `_suspend` waits, and a debouncer's `debounce`.
 Nested steps, `dbos::sleep`, `send`, `get_event`, stream writes and the management calls run plainly inside a step, as part of it, so they happen again if the step is retried.
 
 ## Durable Calls
@@ -307,7 +362,7 @@ pub struct PendingStep<'a, T, E = EngineOnly>;
 impl<T, E> Future for PendingStep<'_, T, E> { type Output = dbos::Result<T, E>; }
 ```
 
-The future returned by `step` and by most durable calls (`sleep`, `send`, `recv`, `set_event`, `get_event`, a handle's `result`, stream reads, and the management calls).
+The future returned by `step` and by most durable calls (`sleep`, `send`, `recv`, `set_event`, `get_event`, a handle's `result` and `status`, stream reads, the management calls, and a client's calls).
 It takes its **step ID when it is built**, not when it is first polled, so durable calls built in a fixed order get the same IDs on every execution, however they are later awaited.
 A `PendingStep` that is built and dropped has still used its ID.
 A `PendingStep` must be awaited in the workflow it was built in; one built outside a workflow and awaited inside one, or carried into another workflow or across a step boundary, fails with `Error::StepBuiltElsewhere`.
@@ -355,9 +410,22 @@ A `PendingStart` can't be a [`select_step!`](#select_step) branch: whether a wor
 
 `PendingRun<'a, R, E>`, returned by `run`, is a future of `dbos::Result<R, E>`.
 
+### PendingSuspend
+
+```rust
+pub struct PendingSuspend<'a, T, E = EngineOnly>;
+impl<T, E> Future for PendingSuspend<'_, T, E> { type Output = dbos::Result<T, E>; }
+```
+
+The future returned by the waits that can [suspend the workflow](../tutorials/workflow-tutorial.md#suspending-workflows): [`sleep_suspend`](./methods.md#sleep_suspend), [`recv_suspend`](./methods.md#recv_suspend), [`result_suspend`](#workflowhandleresult_suspend) and [`select_workflow_suspend`](#select_workflow_suspend).
+Like a `PendingStep`, it takes its step ID when it is built.
+
+Suspending ends the whole execution, so await a `PendingSuspend` on its own, with no other durable call in progress.
+`select_step!` doesn't accept one, and `tokio::join!` or `tokio::select!` must not be given one.
+
 ## Concurrency
 
-Building durable calls and joining them with `tokio::join!`, `futures::join!` or `futures::future::join_all` is deterministic when each element is one durable call, not an `async` block, except for `patch`, `deprecate_patch` and `debounce`, which can claim positions when awaited and must be awaited on their own.
+Building durable calls and joining them with `tokio::join!`, `futures::join!` or `futures::future::join_all` is deterministic when each element is one durable call, not an `async` block, except for `patch`, `deprecate_patch` and `debounce`, which can claim positions when awaited, and the [`_suspend` waits](#pendingsuspend), which end the execution. Await those on their own.
 `tokio::try_join!` and `try_join_all` stop at the first failure, so they're only safe when the error goes straight out of the workflow.
 Racing them, wrapping them in timeouts, consuming them in completion order, or spawning them is not: see [Determinism](../tutorials/workflow-tutorial.md#concurrency-in-workflows).
 
@@ -380,7 +448,8 @@ Requires the `macros` Cargo feature (on by default).
 - Every branch has the same error type; convert a branch with `lift()` or `map_error()` on the call.
 - Branches are polled in source order. `if` guards, `else` arms, `biased;` and fewer than two branches are refused at compile time.
 - A losing step is dropped and records nothing; its cancellation token fires. A losing `result()` stops waiting, but the child keeps running.
-- A branch that ends in a cancellation or database failure is not recorded as the winner: the error is returned, and a recovery races every branch again.
+- A branch that ends in a cancellation or a temporary database failure is not recorded as the winner: the error is returned, and a recovery races every branch again.
+- A branch can win with another [database failure](../tutorials/workflow-tutorial.md#database-failures) that it didn't record. A recovery then runs that branch again, without the others. Give a branch that can wait, such as `recv`, its own timeout, so that it can't wait forever.
 - The value is a `dbos::Result` of the arm's type, because the race itself can fail.
 
 ```rust
@@ -403,6 +472,15 @@ Wait until one of several workflows finishes and return its ID.
 Inside a workflow, the answer is recorded.
 It takes one query per poll however many workflows it waits on.
 Outside a workflow, call [`DBOS::select_workflow`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.select_workflow).
+
+### select_workflow_suspend
+
+```rust
+pub fn select_workflow_suspend<'a, E: DurableError + 'a>(workflow_ids: &'a [&'a str]) -> PendingSuspend<'a, String, E>;
+```
+
+[`select_workflow`](#select_workflow), but [suspending the workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until one of the workflows finishes.
+Workflow body only, and it requires [`Config::suspend_mode`](./configuration.md#dbos-enterprise-extensions-settings).
 
 ### join_workflows
 
@@ -492,30 +570,40 @@ async fn checkout(cart: u32) -> dbos::Result<u32, CheckoutError> {
 | `NotLaunched` / `AlreadyLaunched` | A call needs a launched instance, or an unlaunched one (registering a workflow). |
 | `NotInWorkflow` | A call that needs a workflow (`send`, `recv`, `set_event`, `get_event`, management free functions) was made outside one. |
 | `InsideStep` | A call that can't run in a step was made inside one. |
-| `InsideWorkflow` | `apply_schedules`, `backfill_schedule` or `trigger_schedule` was called from a workflow. |
+| `InsideWorkflow` | `apply_schedules`, `backfill_schedule`, `trigger_schedule` or `recover_workflows` was called on `DBOS` from a workflow. |
+| `InWorkflowBody` | A call that must be made from a step, such as `load_external_object` or a client's `trigger_schedule`, was made from a workflow body. |
 | `WrongInstance` | A `DBOS` method was called from a workflow another instance runs. |
 | `Config` | The configuration is invalid. |
+| `Entitlement` | Conductor didn't report your organization entitled to a [DBOS Enterprise Extensions](../../enterprise-extensions.md) feature that is turned on. |
 | `InvalidArgument` | An argument is out of range or inconsistent, such as priority 0 or a zero duration. |
 | `AlreadyRegistered` / `NotRegistered` | A workflow name is already registered, or isn't. |
-| `Serialization` / `Deserialization` / `UnknownSerialization` | A payload couldn't be encoded or decoded, or was written by a serializer this process doesn't have. |
+| `Serialization` / `Deserialization` / `UnknownSerialization` | A payload couldn't be encoded or decoded, or was written by a serializer this process doesn't have. A workflow whose input doesn't decode ends `ERROR` with `Deserialization`; [rewind](./methods.md#rewind) it once the code can read the input. |
 | `WorkflowNotFound` | No workflow has the ID. |
-| `Interrupted` | Shutdown interrupted the workflow; it stays `PENDING`. |
+| `Interrupted` | The workflow was interrupted, usually by shutdown. It stays `PENDING` and is recovered later. |
 | `WorkflowFailed` | A workflow failed with an error this process can't rebuild as its type. |
+| `WorkflowPanic` | The workflow, or a step it ran, [panicked](../tutorials/workflow-tutorial.md#workflow-guarantees). The workflow ends `ERROR`. |
 | `Portable` | A workflow failed with a [portable error](../../explanations/portable-workflows.md#portable-errors) (`name`, `message`, `code`, `data`) this process has no type for. |
 | `WorkflowCancelled` | Outside a workflow, the workflow a handle awaited was cancelled or timed out. Inside a workflow, that workflow was cancelled: its step in progress couldn't record its result, a later call that checkpoints was refused, or a `preemptible` step was stopped. Return it. |
+| `WorkflowSuspended` | The workflow [suspended](../tutorials/workflow-tutorial.md#suspending-workflows), so this execution of it is over. Return it. |
 | `AwaitedWorkflowCancelled` | Inside a workflow, a workflow it awaited was cancelled. |
-| `MaxRecoveryAttemptsExceeded` | The workflow was recovered too many times and was parked. |
+| `MaxRecoveryAttemptsExceeded` | The workflow passed its [recovery limit](../tutorials/workflow-tutorial.md#limiting-recoveries), so DBOS stopped recovering it. A workflow that awaits it records this, so a recovery gets the same answer even if the awaited workflow has since been resumed. |
 | `StepFailed` | A recorded step error couldn't be rebuilt as its type. |
 | `StepBuiltElsewhere` | A durable call was awaited somewhere other than where it was built. |
 | `PatchNondeterminism` | Another durable call took the position a patch was built at. |
 | `StepTimeout` | A step attempt ran past its `timeout`. |
 | `StreamTimeout` | A stream read timed out, or the stream ended without a value at the offset. |
 | `MaxStepRetriesExceeded` | A step with `max_attempts` above 1 failed every attempt. |
+| `ConductorRequest` | A request from a [client connected through Conductor](./client.md#connecting-through-conductor) failed. `retriable` is whether it may succeed later. |
+| `NotSupportedThroughConductor` | A client connected through Conductor can't make the call. |
+| `ExternalStoreNotConfigured` | No [external store](../tutorials/external-storage.md) is configured, or not the one asked for. |
+| `ExternalObjectMissing` / `ExternalObjectIntegrity` | An external object is gone from its store, or doesn't match its reference. |
+| `ExternalStoreFailed` | An external store failed to store or load an object. |
 | `SystemDatabase(e)` | The system database refused or failed the call; see below. |
 
 ### sysdb::Error
 
 [`dbos::sysdb::Error`](https://docs.rs/dbos/latest/dbos/sysdb/error/enum.Error.html) is what the system database reports, inside `Error::SystemDatabase`.
+It is `#[non_exhaustive]`.
 The variants you're most likely to match on:
 
 | Variant | Raised when |
@@ -524,11 +612,12 @@ The variants you're most likely to match on:
 | `QueueDeduplicated` | An enqueue's deduplication ID is held by a workflow on the queue. |
 | `ConflictingWorkflow` | A workflow ID is already used by a different workflow. |
 | `WorkflowCancelled` | The workflow has been cancelled. A workflow's own calls report this as `Error::WorkflowCancelled`, so you see this one only by calling `SystemDatabase` directly. |
-| `UnexpectedStep` | A recovery reached a different step than the one recorded at that position. The workflow stays `PENDING` and is retried, then parked. |
-| `WorkflowConflict` | The workflow was taken over (resumed or recovered) while this execution ran it, such as a step finishing after a recovery. Return it; the stale execution adopts the outcome of whatever owns the workflow now. |
-| `NonExistentWorkflow` | The workflow no longer exists, for example because it was deleted while running. |
+| `UnexpectedStep` | A recovery reached a different step than the one recorded at that position. The workflow ends `ERROR`; [rewind or fork](../tutorials/workflow-management.md) it to run it again. |
+| `WorkflowConflict` | The workflow was taken over (resumed, recovered or upgraded) or deleted while this execution ran it, such as a step finishing after a recovery. Return it; the stale execution adopts the outcome of whatever owns the workflow now. |
+| `NonExistentWorkflow` | A call named a workflow that doesn't exist. |
+| `NotRegistered` | A schedule named a queue that isn't registered. |
 | `WorkflowNotRewindable` | A rewind named a workflow that hasn't finished. |
-| `Backend` | The database connection or a query failed. |
+| `Backend` | A query failed, for example with a statement timeout or a missing permission. Lost connections and transaction conflicts are [retried](../tutorials/workflow-tutorial.md#database-failures) instead of returned. |
 
 ```rust
 match process_order.start_with(order, options).await {

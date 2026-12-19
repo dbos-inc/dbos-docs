@@ -70,6 +70,8 @@ func runWorkflowExample(dbosContext dbos.Context, input string) error {
 }
 ```
 
+You can also register workflow methods on [durable objects](./durable-objects.md) to keep state across calls, for example a user's chat history.
+
 ## Workflow IDs and Idempotency
 
 Every time you execute a workflow, that execution is assigned a unique ID, by default a [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier).
@@ -109,6 +111,7 @@ func example(dbosContext dbos.Context, input string) error {
 ```
 
 By default, if you start a workflow with an ID that is already in use, DBOS returns a handle to the existing workflow instead of starting a new one.
+If the workflow name, class, configuration, or durable object differs, DBOS returns an error matching `dbos.ErrUnexpectedWorkflow`. If only the queue differs, DBOS logs a warning and keeps the original queue.
 To instead return an error when a workflow ID is already in use, pass [`WithWorkflowIDReusePolicy`](../reference/workflows-steps.md#withworkflowidreusepolicy) with `dbos.WorkflowIDReusePolicyReject` (or [`WithEnqueueWorkflowIDReusePolicy`](../reference/methods.md#withenqueueworkflowidreusepolicy) when enqueueing from a client):
 
 ```go
@@ -244,13 +247,14 @@ func exampleWorkflow(ctx dbos.Context, input struct {
 ### Suspending Workflows
 
 :::info
-Suspending workflows is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Suspending workflows is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 :::
 
-Normally, a workflow stays in memory while it waits in `Sleep` or [`Recv`](./workflow-communication.md#recv).
+Normally, a workflow stays in memory while it sleeps, waits for a [message](./workflow-communication.md#recv), or waits for another workflow's result.
 If your application has many workflows with long waits, you can instead suspend them, so they use no memory, goroutines, or queue capacity until they wake.
 
-To suspend workflows, set [`SuspendMode`](../reference/configuration.md#dbos-transact-enterprise-settings) in your DBOS configuration, then pass [`WithSleepSuspend`](../reference/methods.md#withsleepsuspend) to `Sleep` or [`WithRecvSuspend`](../reference/methods.md#withrecvsuspend) to `Recv`:
+To suspend workflows, enable [`SuspendMode`](../reference/configuration.md#dbos-transact-enterprise-settings) in your DBOS configuration.
+Then pass [`WithSleepSuspend`](../reference/methods.md#withsleepsuspend) to `Sleep`, [`WithRecvSuspend`](../reference/methods.md#withrecvsuspend) to `Recv`, or [`WithHandleSuspend`](../reference/workflows-steps.md#withhandlesuspend) to `GetResult`.
 
 ```go
 dbosContext, err := dbos.NewContext(context.Background(), dbos.Config{
@@ -270,15 +274,34 @@ func sendReminder(ctx dbos.Context, user string) (string, error) {
 }
 ```
 
-When a workflow suspends, `Sleep` or `Recv` returns an error matching `dbos.ErrWorkflowSuspended`, which the workflow function must return: its current execution exits and its status becomes `SUSPENDED`.
+When a workflow suspends, the call returns an error matching `dbos.ErrWorkflowSuspended`. Return this error from your workflow so the current execution exits with status `SUSPENDED`.
 When it wakes, DBOS returns it to the queue it was running on (or to an internal queue if it wasn't enqueued), and it resumes from its last completed step, just as it would after a crash.
 
 Keep in mind:
 
-- **Return the error from `Sleep` and `Recv`**, as is or wrapped with `%w`. DBOS recognizes it with `errors.Is(err, dbos.ErrWorkflowSuspended)` to end the execution without recording an outcome for the workflow.
+- **Return the error from `Sleep`, `Recv`, or `GetResult`**, as is or wrapped with `%w`. DBOS recognizes it with `errors.Is(err, dbos.ErrWorkflowSuspended)` to end the execution without recording an outcome for the workflow.
 - **Queue limits apply upon wake.** A suspended workflow doesn't count against its queue's concurrency limits, but when it wakes it must wait for capacity like any other enqueued workflow.
 - **Workflow timeouts and cancellation still apply** while a workflow is suspended. Anything waiting for the workflow's result, such as a [handle](../reference/workflows-steps.md#workflowhandle), keeps waiting.
 - **Short sleeps aren't suspended.** A `Sleep` with one second or less left stays in memory, as does a `Recv` whose message has already arrived.
+
+### Suspending While Waiting for Another Workflow
+
+Pass `dbos.WithHandleSuspend()` to a handle's [`GetResult`](../reference/workflows-steps.md#workflowhandlegetresult) to suspend until the workflow you're waiting for succeeds, fails, or is cancelled.
+You can wait on a child workflow or [retrieve a handle](../reference/methods.md#retrieveworkflow) by workflow ID.
+
+```go
+func awaitApproval(ctx dbos.Context, approvalID string) (bool, error) {
+    handle, err := dbos.RetrieveWorkflow[bool](ctx, approvalID)
+    if err != nil {
+        return false, err
+    }
+    return handle.GetResult(dbos.WithHandleSuspend(), dbos.WithHandleTimeout(24*time.Hour))
+}
+```
+
+If the result is already available, `GetResult` returns immediately.
+With `WithHandleTimeout`, DBOS records the deadline so the timeout doesn't restart when the workflow wakes.
+Use the calling workflow's context to obtain the handle. This option is unavailable on standalone clients, CockroachDB, and sharded system databases.
 
 ## Scheduled Workflows
 
@@ -341,6 +364,7 @@ Key behaviors:
 - When the delay expires without another call, the workflow executes with the most recent input.
 - The optional [`WithDebouncerTimeout`](../reference/queues.md#withdebouncertimeout) caps the maximum wait time from the first call. If the timeout is zero (the default), the delay can be pushed back indefinitely.
 - Different keys debounce independently, so you can debounce per-user, per-tenant, or per-resource.
+- Pass `dbos.WithQueuePartitionKey(key)` to `Debounce` on a partitioned queue. Calls with the same debounce key in different partitions or on different [durable objects](./durable-objects.md#scheduling-and-debouncing) debounce independently.
 - You can create multiple debouncers per workflow, with different timeouts.
 - Debouncers can be created at any time, before or after `Launch()`.
 - To debounce a workflow method of a configured instance (registered with [`WithInstance`](../reference/workflows-steps.md#withinstance)), pass the instance with [`WithDebouncerInstance`](../reference/queues.md#withdebouncerinstance): `dbos.NewDebouncer(ctx, slack.Send, dbos.WithDebouncerInstance(slack))`. From a [`DebouncerClient`](../reference/queues.md#newdebouncerclient), pass the instance's config name with [`WithDebouncerConfigName`](../reference/queues.md#withdebouncerconfigname) instead.
@@ -515,4 +539,3 @@ When using versioning, we recommend **blue-green** code upgrades.
 When deploying a new version of your code, launch new processes running your new code version, but retain some processes running your old code version.
 Direct new traffic to your new processes while your old processes "drain" and complete all workflows of the old code version.
 Then, once all workflows of the old version are complete (you can use [`ListWorkflows`](../reference/methods.md#listworkflows) to check), you can retire the old code version.
-

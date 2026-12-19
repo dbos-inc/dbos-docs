@@ -43,6 +43,7 @@ export interface DBOSConfig {
   runMigrations?: boolean;
   observabilityQueryTimeoutMs?: number;
   systemDatabaseIdleTransactionTimeoutMs?: number;
+  systemDatabasePreparedStatements?: boolean;
   useListenNotify?: boolean;
   notificationCoalesceMs?: number;
 
@@ -77,9 +78,9 @@ If you rename an application, transfer ownership of its data with [`npx dbos ren
 
 ### DBOS Enterprise Extensions Settings {#dbos-transact-enterprise-settings}
 
-All of the following settings require the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+All of the following settings require the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 
-- **transactEnterpriseKey**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by passing a [`conductorKey`](./dbos-class.md#dboslaunch) to `DBOS.launch`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **transactEnterpriseKey**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by passing a [`conductorKey`](./dbos-class.md#dboslaunch) to `DBOS.launch`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 - **autoUpgrade**: If `true`, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) all workflows in this application, except those that set `autoUpgrade: false` in their [`WorkflowConfig`](./workflows-steps.md#dbosworkflow). Defaults to `false`.
 - **autoUpgradeIntervalMs**: How often, in milliseconds, to check for workflows to auto-upgrade. Defaults to 30000 (30 seconds).
 - **autoUpgradeGraceMs**: How long, in milliseconds, the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED`, `DELAYED`, and `SUSPENDED` workflows are moved without waiting. Defaults to 0.
@@ -111,6 +112,7 @@ Launch then verifies the schema instead of changing it: a system database that i
 A system database ahead of the required version is accepted, so a process with migrations disabled can run alongside newer peers.
 - **observabilityQueryTimeoutMs**: The statement timeout, in milliseconds, applied to observability queries (such as [listing workflows](./methods.md#dboslistworkflows), [queued workflows](./methods.md#dboslistqueuedworkflows), and [workflow steps](./methods.md#dboslistworkflowsteps)), so a slow query on a large system database does not hold resources indefinitely. A query that exceeds the timeout throws a `DBOSQueryTimeoutError`. Defaults to 30000 (30 seconds). Set to zero or a negative value to disable the timeout.
 - **systemDatabaseIdleTransactionTimeoutMs**: The Postgres `idle_in_transaction_session_timeout`, in milliseconds, set on the system database connections DBOS creates. Defaults to 60000 (60 seconds).
+- **systemDatabasePreparedStatements**: Whether to run frequent system database queries as named prepared statements, which Postgres parses and plans once per connection instead of on every call. Defaults to true. Set to false if you connect through a connection pooler that does not support prepared statements.
 - **useListenNotify**: Whether to use Postgres `LISTEN/NOTIFY` to promptly wake operations waiting on messages, events, or streams (such as [`recv`](./methods.md#dbosrecv), [`getEvent`](./methods.md#dbosgetevent), and [`readStream`](./methods.md#dbosreadstream)). Defaults to true. Set to false if your database does not support `LISTEN/NOTIFY` (for example, [CockroachDB](../../integrations/cockroachdb.md)); DBOS then polls the database instead, which can increase the latency of these operations.
 - **notificationCoalesceMs**: When `useListenNotify` is enabled, the interval, in milliseconds, over which DBOS batches the notifications for events and stream values this process writes before sending them. This bounds the extra latency before waiting readers are woken. Defaults to 10. Must be at least 1.
 

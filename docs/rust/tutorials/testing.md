@@ -52,12 +52,14 @@ use dbos::{Config, DBOS, StartOptions};
 
 async fn launch_for_test() -> dbos::Result<(DBOS, dbos::WorkflowRef<String, u32>)> {
     // A database for tests alone: DBOS creates it if it doesn't exist.
-    let mut config = Config::new(
-        "pricing-tests",
-        std::env::var("TEST_DATABASE_URL")
-            .unwrap_or_else(|_| "postgres://postgres:dbos@localhost:5432/pricing_test".to_owned()),
-    );
-    config.app_version = Some("test".to_owned());
+    let config = Config {
+        app_version: Some("test".to_owned()),
+        ..Config::new(
+            "pricing-tests",
+            std::env::var("TEST_DATABASE_URL")
+                .unwrap_or_else(|_| "postgres://postgres:dbos@localhost:5432/pricing_test".to_owned()),
+        )
+    };
     let dbos = DBOS::new(config);
     let quote = dbos.register_workflow("quote", quote)?;
     dbos.launch().await?;

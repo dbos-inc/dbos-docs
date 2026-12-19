@@ -5,7 +5,7 @@ toc_max_heading_level: 3
 ---
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.
@@ -127,7 +127,9 @@ Each returned [`WorkflowStatus`](../reference/contexts.md#workflow-status) inclu
 The following features are not supported on a sharded system database:
 
 - [Queue deduplication](./queue-tutorial.md#deduplication) and [debouncing](../reference/contexts.md#debouncing).
+- [Waking queues](./queue-tutorial.md#waking-queues).
 - [Kafka consumers](./kafka-integration.md).
+- [Durable objects](./durable-objects.md).
 - [Auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows).
 - The `"reject"` [workflow ID reuse policy](../reference/contexts.md#setworkflowid), for workflows started from inside another workflow.
 - [Renaming an application](../reference/cli.md#dbos-rename-application) and [resetting the system database](../reference/cli.md#dbos-reset).

@@ -11,6 +11,7 @@ In particular, integrating DBOS to your agents gives you:
 
 - [**Resilience to failure**](../python/tutorials/workflow-tutorial.md): Automatically recover your agents from server restarts, process crashes, network hiccups or outages, and other unexpected events.
 - [**Observability and reproducibility**](./debugging.md): Monitor your agentic workflows in real time. If they exhibit unexpected behavior, use saved workflow progress to reproduce it in a development environment to identify and fix the root cause.
+- [**Long-lived, stateful agents**](./stateful-agents.md): Build agents that live indefinitely, remember everything across conversations, and process their messages one at a time, using durable objects.
 - [**Support for long-running agents and human-in-the-loop**](./hitl.md): Build agents that run for hours, days, or weeks (potentially waiting for human responses) and seamlessly recover from any interruption.
 - [**Durable streaming**](./streaming.md): Stream output from your agents as it's generated to build interactive or conversational flows that recover from any failure.
 - [**Parallel, scalable, and distributed agents**](./distributing-agents.md): Use durable queues to build agents with parallel tool calls or tasks, potentially distributing it across many servers with managed flow control.
@@ -476,13 +477,5 @@ To learn more, check out the [Vercel AI SDK integration guide](../integrations/v
 
 ## Using Coding Agents
 
-DBOS provides skills and prompts to help you use coding agents to add DBOS to your AI applications.
-Learn more about them here:
-
-- [AI-assisted development in Python](../python/prompting.md)
-- [AI-assisted development in TypeScript](../typescript/prompting.md)
-- [AI-assisted development in Go](../golang/prompting.md)
-- [AI-assisted development in Java](../java/prompting.md)
-
-Additionally, DBOS provides an MCP server so your agents can observe and monitor your workflows and help you find and catch issues.
-Learn more about it [here](../integrations/mcp.md).
+To use coding agents such as Claude Code, Cursor, or Codex to add DBOS to your AI applications, see [Develop with AI](../develop-with-ai.md).
+It covers installing the DBOS agent skills, debugging workflows with the DBOS MCP server, and AI-readable DBOS documentation.

@@ -64,6 +64,7 @@ func WithInstance(instance ConfiguredInstance) WorkflowRegistrationOption
 ```
 
 Register a workflow method bound to a specific configured instance.
+For long-lived entities that you address by ID and whose state DBOS persists across workflows, see [durable objects](../tutorials/durable-objects.md).
 Method values bound to different receivers (e.g. `a.Run` and `b.Run`) share a function name, so each instance's method must be registered under a per-instance key, derived from the instance's config name.
 
 The instance must implement the `ConfiguredInstance` interface:
@@ -102,13 +103,26 @@ dbos.RegisterWorkflow(ctx, slack.Send, dbos.WithInstance(slack))
 dbos.RegisterWorkflow(ctx, email.Send, dbos.WithInstance(email))
 ```
 
+#### WithWorkflowPortable
+
+```go
+func WithWorkflowPortable() WorkflowRegistrationOption
+```
+
+Register a workflow to use [portable JSON](../../explanations/portable-workflows.md) for all starts from this process, including child workflows, local enqueues, schedules, and debounced calls.
+A separate client doesn't have the workflow registry. When enqueueing from a client, use [`WithEnqueuePortableWorkflow`](./methods.md#withenqueueportableworkflow) or [`PortableWorkflowArgs`](./methods.md#portableworkflowargs).
+
+```go
+dbos.RegisterWorkflow(ctx, processOrder, dbos.WithWorkflowPortable())
+```
+
 #### WithAutoUpgrade
 
 ```go
 func WithAutoUpgrade(enabled bool) WorkflowRegistrationOption
 ```
 
-Enroll the workflow in, or withdraw it from, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), which moves workflows left on older application versions to the latest one and is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Enroll the workflow in, or withdraw it from, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows), which moves workflows left on older application versions to the latest one and is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 A workflow registered with `WithAutoUpgrade(true)` is auto-upgraded even if [`Config.AutoUpgrade`](./configuration.md#dbos-transact-enterprise-settings) is not set, and a workflow registered with `WithAutoUpgrade(false)` is never auto-upgraded.
 Without this option, the workflow follows `Config.AutoUpgrade`.
 Enrolling a workflow requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key; see [DBOS Enterprise Extensions](./configuration.md#dbos-transact-enterprise).
@@ -116,6 +130,60 @@ Enrolling a workflow requires importing `go.dbos.dev/dbos-enterprise-go` and an 
 ```go
 dbos.RegisterWorkflow(ctx, processOrder, dbos.WithAutoUpgrade(true))
 ```
+
+### RegisterDurableObject
+
+```go
+dbos.RegisterDurableObject[Agent](ctx, "Agent", nil)
+```
+
+Register a [durable object](../tutorials/durable-objects.md) type under a unique, non-empty name before `Launch`.
+The type must be a non-generic struct that embeds `dbos.DurableObject` by value and doesn't implement `ConfiguredInstance`.
+The third argument is an optional initializer of type `func(*Agent) error`.
+Use it to set up dependencies such as an API client. DBOS calls it after setting `ObjectName()` and `ObjectID()` each time it builds a reference, including during recovery.
+
+Pass `dbos.WithDurableObjectPortable()` to use portable JSON for state writes and method calls started with `RunWorkflow` or `NewDebouncer`.
+To make an individual state write portable, pass `dbos.WithPortableSetObjectState()` to `SetObjectState` or `SetObjectStates`.
+
+### RegisterObjectWorkflow
+
+```go
+func RegisterObjectWorkflow[T, P, R any](ctx Context, fn func(*T, Context, P) (R, error), opts ...WorkflowRegistrationOption)
+```
+
+Register a method expression such as `(*Agent).OnMessage` after registering the object type and before `Launch`.
+Declare the method directly on the type with a pointer receiver.
+Use [`WithWorkflowName`](#withworkflowname) to choose a stable name. You can also configure portable serialization, auto-upgrade, and recovery attempts.
+`WithInstance` is incompatible with durable objects.
+
+### Ref
+
+```go
+func Ref[T any](ctx Context, objectID string) (*T, error)
+```
+
+Build a reference to a registered durable object with a non-empty ID.
+Each call returns a fresh pointer or an error if initialization fails.
+Use the reference to [access state](../tutorials/durable-objects.md#durable-object-state) or to run a method with [`WithRunObject`](#withrunobject).
+
+### Durable Object State
+
+Use a launched `Context` and pass the pointer returned by [`dbos.Ref`](#ref) as `object`. Use the same type `T` to read and write a value.
+
+```go
+func GetObjectState[T any](ctx Context, object durableObjectRef, key string) (T, bool, error)
+func GetObjectStates[T any](ctx Context, object durableObjectRef, keys []string) (map[string]T, error)
+func SetObjectState[T any](ctx Context, object durableObjectRef, key string, value T, opts ...SetObjectStateOption) error
+func SetObjectStates[T any](ctx Context, object durableObjectRef, values map[string]T, opts ...SetObjectStateOption) error
+func ObjectStateKeys(ctx Context, object durableObjectRef) ([]string, error)
+func ClearObjectState(ctx Context, object durableObjectRef, key string) error
+func ClearAllObjectState(ctx Context, object durableObjectRef) error
+```
+
+`GetObjectState` returns the value, a boolean indicating whether the key exists, and an error.
+`GetObjectStates` takes a `[]string` and returns a `map[string]T` containing only the keys that exist.
+`SetObjectStates` writes the whole map atomically. Both write functions accept `dbos.WithPortableSetObjectState()`.
+See [Durable Object State](../tutorials/durable-objects.md#durable-object-state) for checkpointing and concurrency.
 
 ### RunWorkflow
 
@@ -179,6 +247,8 @@ const (
 
 What to do if a workflow with the ID given by [`WithWorkflowID`](#withworkflowid) already exists, whatever its status.
 Defaults to `WorkflowIDReusePolicyReturnExisting`.
+With this default, a different workflow name, class name, configuration name, or durable object returns `dbos.ErrUnexpectedWorkflow`.
+If only the queue differs, DBOS logs a warning and returns the existing workflow on its original queue.
 
 - `WorkflowIDReusePolicyReturnExisting`: return a handle to the existing workflow without starting a new one. The new input is ignored; `GetResult` returns the recorded result.
 - `WorkflowIDReusePolicyReject`: return an error matching `dbos.ErrWorkflowIDInUse` without starting a new workflow or modifying the existing one. The error's `WorkflowID` and `RecordedName` fields describe the existing workflow. When a workflow starts a child with this policy, the rejection is checkpointed as the child-start step's outcome, so a replay returns it even if the ID has been freed since. Cannot be used with a [debouncer](./queues.md#debouncer), nor, on a [sharded system database](../tutorials/sharding.md), for a workflow started from inside another workflow.
@@ -191,6 +261,15 @@ if errors.Is(err, dbos.ErrWorkflowIDInUse) {
     // A workflow with this ID already exists
 }
 ```
+
+#### WithRunObject
+
+```go
+handle, err := dbos.RunWorkflow(ctx, agent.OnMessage, "hello", dbos.WithRunObject(agent))
+```
+
+Run a registered workflow method on the object returned by [`Ref`](#ref).
+The method's receiver and the object passed to `WithRunObject` must identify the same instance.
 
 #### WithRunInstance
 
@@ -298,7 +377,7 @@ handle, err := dbos.RunWorkflow(ctx, ProcessUserTask, taskData,
 :::info
 - Partition keys are required when enqueueing to a partitioned queue.
 - Partition keys cannot be used with non-partitioned queues.
-- Partition keys and deduplication IDs cannot be used together.
+- You can combine a partition key and a deduplication ID. Deduplication IDs are unique across the entire queue, including all partitions.
 :::
 
 #### WithShardKey
@@ -351,7 +430,7 @@ func WithPortableWorkflow() WorkflowOption
 
 Mark the workflow to use the [portable JSON serialization format](../../explanations/portable-workflows.md) for cross-language interoperability.
 When set, workflow inputs, outputs, and errors are serialized using portable JSON so they can be read by applications in other languages.
-A DBOS Go portable workflow inputs will be type-asserted into the workflow input type.
+DBOS converts the input to the Go workflow's parameter type. To use portable JSON for every run, register the workflow with [`WithWorkflowPortable`](#withworkflowportable).
 
 ```go
 handle, err := dbos.RunWorkflow(dbosContext, processOrder, "order-123",
@@ -497,10 +576,11 @@ When set, a failed step is retried only if the predicate returns true for the er
 ### Calling DBOS operations from steps
 
 A step body is a strict scope: DBOS operations that write a checkpoint cannot run inside one.
-Calling any of the following from inside a step returns an `ErrorCodeStepExecution` error: [`RunWorkflow`](#runworkflow) (spawning a child workflow), [`RunAsTransaction`](./datasources.md#runastransaction), [`Go`](#go), [`Enqueue`](./methods.md#enqueue), [`Send`](./methods.md#send), [`Recv`](./methods.md#recv), [`GetEvent`](./methods.md#getevent), [`Sleep`](./methods.md#sleep), [`CloseStream`](./methods.md#closestream), [`GetResult`](#workflowhandlegetresult) on a workflow handle, [`Patch`](#patch), [`DeprecatePatch`](#deprecatepatch), [`Debounce`](./queues.md#debouncerdebounce), workflow-management writes ([`CancelWorkflow(s)`](./methods.md#cancelworkflow), [`ResumeWorkflow(s)`](./methods.md#resumeworkflow), [`ForkWorkflow(s)`](./methods.md#forkworkflow), [`DeleteWorkflows`](./methods.md#deleteworkflows), [`SetWorkflowAttributes`](./methods.md#setworkflowattributes), [`SetWorkflowDelay`](./methods.md#setworkflowdelay)), and schedule writes ([`CreateSchedule`](./methods.md#createschedule), [`PauseSchedule`](./methods.md#pauseschedule), [`ResumeSchedule`](./methods.md#resumeschedule), [`DeleteSchedule`](./methods.md#deleteschedule)).
+Calling any of the following from inside a step returns an `ErrorCodeStepExecution` error: [`RunWorkflow`](#runworkflow) (spawning a child workflow), [`RunAsTransaction`](./datasources.md#runastransaction), [`Go`](#go), [`Enqueue`](./methods.md#enqueue), [`Send`](./methods.md#send), [`Recv`](./methods.md#recv), [`GetEvent`](./methods.md#getevent), [`Sleep`](./methods.md#sleep), [`CloseStream`](./methods.md#closestream), [`GetResult`](#workflowhandlegetresult) on a workflow handle, [`Patch`](#patch), [`DeprecatePatch`](#deprecatepatch), [`Debounce`](./queues.md#debouncerdebounce), workflow-management writes ([`CancelWorkflow(s)`](./methods.md#cancelworkflow), [`ResumeWorkflow(s)`](./methods.md#resumeworkflow), [`ForkWorkflow(s)`](./methods.md#forkworkflow), [`DeleteWorkflow(s)`](./methods.md#deleteworkflow), [`SetWorkflowAttributes`](./methods.md#setworkflowattributes), [`SetWorkflowDelay`](./methods.md#setworkflowdelay)), and schedule writes ([`CreateSchedule`](./methods.md#createschedule), [`PauseSchedule`](./methods.md#pauseschedule), [`ResumeSchedule`](./methods.md#resumeschedule), [`DeleteSchedule`](./methods.md#deleteschedule)).
 
 Allowed from inside a step:
 
+- [Durable object state operations](../tutorials/durable-objects.md#durable-object-state) and [external storage operations](./methods.md#external-storage) run as part of the enclosing step.
 - Calling another step function — it runs inline as part of the enclosing step, without its own checkpoint.
 - [`SetEvent`](./methods.md#setevent) and [`WriteStream`](./methods.md#writestream) — at-least-once, attributed to the enclosing step.
 - Read and list operations ([`ListWorkflows`](./methods.md#listworkflows), [`GetWorkflowSteps`](./methods.md#getworkflowsteps), [`RetrieveWorkflow`](./methods.md#retrieveworkflow), [`ReadStream`](./methods.md#readstream), [aggregates](./methods.md#getworkflowaggregates), [schedule](./methods.md#getschedule) and [queue](./queues.md#listqueues) reads) — they run within the enclosing step's durability scope, without their own checkpoint.
@@ -633,6 +713,17 @@ func WithHandleTimeout(timeout time.Duration) GetResultOption
 Specify a timeout for obtaining a workflow result.
 On expiry, the error matches `context.DeadlineExceeded`.
 
+##### WithHandleSuspend
+
+```go
+func WithHandleSuspend() GetResultOption
+```
+
+[Suspend the calling workflow](../tutorials/workflow-tutorial.md#suspending-workflows) until the awaited workflow finishes or the optional [`WithHandleTimeout`](#withhandletimeout) expires.
+Enable `Config.SuspendMode` and return the error matching `dbos.ErrWorkflowSuspended` from your workflow.
+Use a handle obtained with the calling workflow's `Context`. A standalone client handle can't suspend.
+Suspending on a result is unavailable on CockroachDB and sharded system databases.
+
 ##### WithHandlePollingInterval
 
 ```go
@@ -648,7 +739,7 @@ Only positive interval values will be considered.
 WorkflowHandle.GetStatus() (WorkflowStatus, error)
 ```
 
-Retrieve the WorkflowStatus of the workflow.
+Retrieve the workflow's [status](./methods.md#workflow-status). On a `Context` before `Launch`, this omits inputs and outputs. A standalone database client can load both.
 
 #### WorkflowHandle.GetWorkflowID
 
@@ -705,6 +796,7 @@ type Serializer[T any] interface {
 ```
 
 A built-in [gob](https://pkg.go.dev/encoding/gob) serializer is available with `dbos.NewGobSerializer()`, which handles arbitrary Go types (you must register your program's concrete types with `gob.Register`).
+DBOS registers its own checkpoint types. See [`NewGobSerializer`](https://pkg.go.dev/github.com/dbos-inc/dbos-transact-golang/dbos#NewGobSerializer) for the reserved type names.
 
 #### Custom serializers must be total
 
@@ -796,7 +888,7 @@ Classify with `errors.Is`, not the `Code` field of the outermost error: DBOS wra
 | `ErrorCodeConflictingID` | `ErrConflictingWorkflowID` | Return | This execution no longer owns the workflow: it was recovered, resumed, or completed by another execution, and its writes are refused. Every execution holds a fencing token, so a stale one cannot checkpoint over the current owner. DBOS handles this error at the workflow level: returning it parks your execution until the owning one settles, and it adopts that outcome. Swallowing it makes the two executions race step by step. See [Concurrent Executions](../../explanations/concurrent-executions.md). |
 | `ErrorCodeInitialization` | — | — | The DBOS context could not be initialized (invalid configuration, system database unreachable, or migrations failed). |
 | `ErrorCodeNonExistentWorkflow` | `ErrNonExistentWorkflow` | Handle | The referenced workflow does not exist (e.g., `RetrieveWorkflow` or a management method with an unknown ID). |
-| `ErrorCodeUnexpectedWorkflow` | `ErrUnexpectedWorkflow` | Return | A workflow ID was reused by a different workflow function or on a different queue, indicating non-determinism or conflicting ID reuse. Continuing would write your checkpoints into another workflow's history. |
+| `ErrorCodeUnexpectedWorkflow` | `ErrUnexpectedWorkflow` | Return | A workflow ID was reused by a different workflow, class, configuration, or durable object, indicating non-determinism or conflicting ID reuse. Continuing would write your checkpoints into another workflow's history. |
 | `ErrorCodeWorkflowCancelled` | `ErrWorkflowCancelled` | Return | This workflow was cancelled during execution. Once cancelled, nothing more is checkpointed: steps are interrupted without recording an outcome, so anything you run after swallowing this error is a non-durable side effect that re-executes on resume. Match it with `errors.Is` (step wrappers may enclose it). When the cancellation came from a cancelled context or expired durable timeout, the wrapped cause also matches `context.Canceled` / `context.DeadlineExceeded`; an API `CancelWorkflow` carries no stdlib cause. See [workflow cancellation](../tutorials/workflow-management.md#cancelling-workflows). |
 | `ErrorCodeUnexpectedStep` | — | Return | During replay, the step executing at a position differs from the step recorded there: the workflow function is non-deterministic or its code changed. See [Upgrading Workflow Code](../tutorials/upgrading-workflows.md). |
 | `ErrorCodeAwaitedWorkflowCancelled` | `ErrAwaitedWorkflowCancelled` | Handle | A workflow you were awaiting (via a handle, `GetEvent`, or a child workflow) was cancelled. Unlike `ErrorCodeWorkflowCancelled`, this is the *awaiter's* error: it is checkpointed as the await's outcome, so the caller may handle it and continue. |
@@ -816,4 +908,8 @@ Classify with `errors.Is`, not the `Code` field of the outermost error: DBOS wra
 | `ErrorCodeWorkflowPanic` | `ErrWorkflowPanic` | Handle | The workflow function (or a step run with [`Go`](#go)) panicked. DBOS recovers the panic on the goroutine it owns, logs it with its stack, and records it as the workflow's error instead of crashing the process. When the panic value is an `error`, it is wrapped, so `errors.Is`/`errors.As` still reach it. Awaiting the workflow returns this error. |
 | `ErrorCodeStepNondeterminism` | `ErrStepNondeterminism` | Return | This execution recorded a step ID it had already recorded with a different result, so the workflow function is non-deterministic (for example, it ran steps concurrently without [`Go`](#go)). |
 | `ErrorCodeWorkflowIDInUse` | `ErrWorkflowIDInUse` | Handle | A workflow was started with [`WorkflowIDReusePolicyReject`](#withworkflowidreusepolicy) under an ID that already exists. Nothing was started or modified; a rejected child start is checkpointed as the parent's step outcome. |
-| `ErrorCodeWorkflowSuspended` | `ErrWorkflowSuspended` | Return | A `Recv` or `Sleep` called with [`WithRecvSuspend`](./methods.md#withrecvsuspend) or [`WithSleepSuspend`](./methods.md#withsleepsuspend) [suspended the workflow](../tutorials/workflow-tutorial.md#suspending-workflows). Return it, as is or wrapped with `%w`, so the current execution exits; the workflow resumes from its last completed step when it wakes. |
+| `ErrorCodeWorkflowSuspended` | `ErrWorkflowSuspended` | Return | `Recv`, `Sleep`, or `GetResult` with its suspend option [suspended the workflow](../tutorials/workflow-tutorial.md#suspending-workflows). Return it as is or wrapped with `%w`. The workflow resumes from its last completed step when it wakes. |
+| `ErrorCodeExternalStoreNotConfigured` | `ErrExternalStoreNotConfigured` | Handle | No store is configured or the requested store ID is unknown. |
+| `ErrorCodeExternalObjectMissing` | `ErrExternalObjectMissing` | Handle | The referenced object no longer exists. |
+| `ErrorCodeExternalObjectIntegrity` | `ErrExternalObjectIntegrity` | Handle | The stored bytes don't match the reference. |
+| `ErrorCodeExternalStoreFailed` | `ErrExternalStoreFailed` | Handle | An external store operation failed. The error wraps the underlying cause. |

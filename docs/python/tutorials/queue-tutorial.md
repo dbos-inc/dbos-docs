@@ -218,6 +218,9 @@ You can also do this from a [`DBOSClient`](../reference/client.md), which is use
 :::warning
 If your application calls [`DBOS.register_queue`](../reference/contexts.md#register_queue) on startup, the next process to start can overwrite settings you applied at runtime via `set_*` methods.
 Either update the `register_queue` call to match the new configuration, or pass `on_conflict="never_update"` to preserve the runtime changes.
+
+During a rolling deployment, a new application version becomes the latest when its first process calls `DBOS.launch()`.
+From then on, older versions that call `DBOS.register_queue` with the [default conflict policy](../reference/contexts.md#register_queue) leave existing queues unchanged.
 :::
 
 ## Setting Timeouts
@@ -314,9 +317,7 @@ DBOS.register_queue(
 
 Each per-partition concurrency limit must be less than or equal to its queue-wide counterpart, and `partition_worker_concurrency` must be less than or equal to `partition_concurrency`.
 
-:::note
-[Deduplication](#deduplication) is not supported on partitioned queues.
-:::
+On a partitioned queue, [deduplication](#deduplication) IDs are unique across the whole queue, including all its partitions.
 
 ## Deduplication
 
@@ -454,3 +455,18 @@ if __name__ == "__main__":
 ```
 
 Note that `DBOS.listen_queues` only controls what workflows are dequeued, not what workflows can be enqueued, so you can freely enqueue tasks onto the GPU queue from a CPU worker for execution on a GPU worker, and vice versa.
+
+## Waking Queues
+
+Each process polls its queues for new workflows at a regular interval, set by the queue's `polling_interval_sec` (one second by default).
+If you need an enqueued workflow to start sooner, call [`DBOS.wake_queue`](../reference/contexts.md#wake_queue) after enqueueing it to make the current process poll the queue immediately:
+
+```python
+DBOS.register_queue("example_queue")
+
+handle = DBOS.enqueue_workflow("example_queue", process_task, task)
+DBOS.wake_queue("example_queue")
+```
+
+`DBOS.wake_queue` only wakes the process that calls it, so that process must listen to the queue.
+The queue's concurrency and rate limits still apply.

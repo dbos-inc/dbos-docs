@@ -87,7 +87,7 @@ If you rename an application, transfer ownership of its data with [`dbos rename-
 This is the database in which DBOS stores workflow and step state; its schema is documented [here](../../explanations/system-tables.md).
 This may be either Postgres or SQLite, though Postgres is recommended for production.
 DBOS uses this connection string to create a [SQLAlchemy engine](https://docs.sqlalchemy.org/en/20/core/engines.html).
-For Postgres, DBOS always connects with the `psycopg` (version 3) driver, replacing any driver specified in the connection string.
+For Postgres, DBOS connects with the `psycopg` (version 3) driver, replacing any other driver specified in the connection string, unless you [use pg8000](#using-pg8000).
 A valid connection string looks like:
 
 ```
@@ -125,6 +125,27 @@ A system database ahead of the required version is accepted, so a process with m
 - **observability_query_timeout_sec**: The statement timeout, in seconds, applied to observability queries (such as listing workflows, queued workflows, and workflow steps) on a Postgres system database, so a slow query on a large database does not hold resources indefinitely. A query that exceeds the timeout raises `DBOSQueryTimeoutError`. Defaults to 30 seconds. Set to zero or a negative value to disable the timeout.
 - **sys_db_idle_transaction_timeout_sec**: The Postgres `idle_in_transaction_session_timeout`, in seconds, set on the system database connections DBOS creates. Defaults to 60 seconds.
 
+#### Using pg8000
+
+To connect to Postgres with the pure-Python [pg8000](https://github.com/tlocke/pg8000) driver instead of psycopg, install the `pg8000` extra and begin your connection strings with `postgresql+pg8000://` (or pass in a custom engine using `pg8000`):
+
+```shell
+pip install "dbos[pg8000]"
+```
+
+```
+postgresql+pg8000://[username]:[password]@[hostname]:[port]/[database name]
+```
+
+`dbos` still depends on psycopg. To avoid installing psycopg at all, exclude it in your package manager, for example with uv's [`exclude-dependencies`](https://docs.astral.sh/uv/reference/settings/#exclude-dependencies) setting:
+
+```toml
+[tool.uv]
+exclude-dependencies = ["psycopg", "psycopg-binary"]
+```
+
+Because pg8000 has no async API, an [`AsyncSQLAlchemyDatasource`](./datasources.md#asyncsqlalchemydatasource) always uses psycopg unless you pass it an engine for another async driver.
+
 ### Conductor Settings
 
 - **conductor_key**: An API key for [DBOS Conductor](../../conductor/overview.md). If provided, application connects to Conductor. API keys can be created from the [DBOS Console](https://console.dbos.dev). Connecting to Conductor requires the `dbos-enterprise` package (`pip install "dbos[enterprise]"`).
@@ -135,9 +156,9 @@ A system database ahead of the required version is accepted, so a process with m
 
 ### DBOS Enterprise Extensions Settings {#dbos-transact-enterprise-settings}
 
-All of the following settings require the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+All of the following settings require the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
 
-- **transact_enterprise_key**: A key that entitles this application to the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `conductor_key`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
+- **transact_enterprise_key**: A key that entitles this application to the [DBOS Enterprise Extensions](../../enterprise-extensions.md) without connecting to Conductor. **For development only**: in production, applications using the DBOS Enterprise Extensions should connect to Conductor by setting `conductor_key`. DBOS Enterprise Extensions keys are Conductor API keys, which can be created from the [DBOS Console](https://console.dbos.dev).
 - **auto_upgrade**: If `True`, [auto-upgrade](../tutorials/upgrading-workflows.md#auto-upgrading-workflows) all workflows in this application, except those that set `auto_upgrade=False` in [`@DBOS.workflow`](./decorators.md#workflow). Defaults to `False`.
 - **auto_upgrade_interval_sec**: How often, in seconds, to check for workflows to auto-upgrade. Defaults to 30 seconds.
 - **auto_upgrade_grace_sec**: How long, in seconds, the latest application version must have been the latest before auto-upgrade moves `PENDING` workflows to it, giving processes running older versions time to complete them. `ENQUEUED`, `DELAYED`, and `SUSPENDED` workflows are moved without waiting. Defaults to 0.

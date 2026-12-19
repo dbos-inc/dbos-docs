@@ -42,9 +42,13 @@ DBOS.step(
     interval_seconds: float = 1.0,
     max_attempts: int = 3,
     backoff_rate: float = 2.0,
+    max_interval_seconds: float = 3600,
     should_retry: Optional[Callable[[BaseException], Union[bool, Awaitable[bool]]]] = None,
+    durable_retries: bool = False,
 )
 ```
+
+The first retry waits `interval_seconds`, and each later wait is `backoff_rate` times longer than the one before, up to `max_interval_seconds` (one hour by default).
 
 For example, we configure this step to retry exceptions (such as if `example.com` is temporarily down) up to 10 times:
 
@@ -94,6 +98,32 @@ async def example_step():
 ```
 
 Async predicates are only supported for async steps; pairing an async `should_retry` with a sync step raises an exception.
+
+#### Durable Retries
+
+By default, a step retries in memory and DBOS checkpoints only the step's final outcome.
+If your application crashes while a step is retrying, the step starts over from its first attempt when its workflow recovers.
+
+If you set `durable_retries=True`, DBOS checkpoints every attempt of the step, and each wait between attempts is a [durable sleep](./workflow-tutorial.md#durable-sleep).
+If the workflow recovers, the step resumes from its latest attempt, and an interrupted wait continues for only its remaining time.
+This is useful for steps that retry over long periods, such as a payment that should be retried for hours until the payment provider recovers:
+
+```python
+@DBOS.step(
+    retries_allowed=True,
+    durable_retries=True,
+    max_attempts=10,
+    interval_seconds=60,
+    max_interval_seconds=3600,
+)
+def charge_card(order_id: str) -> str:
+    return payments.charge(order_id)
+```
+
+Because every attempt is checkpointed, [listing the workflow's steps](./workflow-management.md#listing-workflow-steps) shows each failed attempt with its exception, followed by a `DBOS.sleep` step for the wait before the next attempt.
+
+Durable retries require `retries_allowed=True` and work in the step decorator and in [`DBOS.run_step`](#running-steps-in-line-with-run_step).
+Because DBOS checkpoints every exception the step raises, those exceptions must be serializable: if one can't be checkpointed and read back, the step fails immediately with `DBOSUnserializableStepError`.
 
 ### Coroutine Steps
 

@@ -203,3 +203,19 @@ _, err := tx.Exec(ctx, "INSERT INTO orders(item, quantity) VALUES (?, ?)", item,
 ```
 
 Do not call `Commit` or `Rollback` yourself inside `RunAsTransaction`: DBOS commits the transaction if `fn` returns successfully and rolls it back if `fn` returns an error.
+
+### Accessing the Driver Transaction
+
+Inside [`RunAsTransaction`](#runastransaction), use the driver-specific transaction to call a library or generated query that needs methods beyond the [`Tx` interface](#the-tx-interface).
+
+```go
+func PgxTx(tx Tx) pgx.Tx
+func SQLTx(tx Tx) OwnedSQLTx
+```
+
+`dbos.PgxTx(tx)` returns the underlying pgx transaction on Postgres or CockroachDB.
+`dbos.SQLTx(tx)` returns a `dbos.OwnedSQLTx` with the methods of `*sql.Tx` on SQLite.
+Each function returns `nil` for the other driver.
+
+DBOS owns the transaction. Calling `Commit` or `Rollback` on these wrappers returns an error.
+Close rows and batch results before the callback returns and use the transaction only inside that callback.

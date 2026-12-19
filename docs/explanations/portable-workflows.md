@@ -4,8 +4,9 @@ title: Cross-Language Interaction
 description: DBOS applications and clients in different languages can interoperate using portable JSON serialization
 ---
 
-DBOS supports multiple languages&mdash;Python, TypeScript, Go, and Java&mdash;each with its own SDK.
-A client in one language can connect to the [system database](./system-tables.md) of an application written in another language to exchange data through workflows, messages, events, and streams.
+A DBOS client in one language can enqueue workflows, send messages, and read events in an application written in another language.
+The client can connect directly to the application's [system database](./system-tables.md).
+With Python, TypeScript, Go, and Rust, it can also [connect through Conductor](../conductor/cross-app-communication.md) using the application's name and an API key.
 Applications in different languages can also [share a single system database](./sharing-a-system-database.md).
 However, each language has a native serialization format that the other languages can't read.
 The **portable JSON** serialization format solves this by providing a common data representation that all SDKs can read and write, and can even be read and written from the database without any DBOS code at all.
@@ -21,6 +22,7 @@ These default formats are chosen for their fidelity to the wide range of data st
 | TypeScript | SuperJSON           | `js_superjson`  |
 | Go         | encoding/json       | `DBOS_JSON`     |
 | Java       | Jackson             | `java_jackson`  |
+| Rust       | serde_json          | `rust_serde`    |
 
 As the set of data structures and classes varies from language to language, data written in one language's default format cannot be read by the other languages.
 For example, a Python workflow that writes an event using pickle produces a binary blob that TypeScript and Java can't deserialize.
@@ -234,7 +236,13 @@ const processOrderWorkflow = DBOS.registerWorkflow(processOrder, {
 </TabItem>
 <TabItem value="golang" label="Go">
 
-In Go, portable serialization is set per-invocation using the `WithPortableWorkflow` option on `RunWorkflow`:
+Register the workflow with [`WithWorkflowPortable`](../golang/reference/workflows-steps.md#withworkflowportable) to use portable JSON for all starts from this process.
+
+```go
+dbos.RegisterWorkflow(dbosContext, processOrder, dbos.WithWorkflowPortable())
+```
+
+For a single invocation, pass [`WithPortableWorkflow`](../golang/reference/workflows-steps.md#withportableworkflow) to `RunWorkflow`.
 
 ```go
 handle, err := dbos.RunWorkflow(dbosContext, processOrder, "order-123",

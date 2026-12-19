@@ -5,7 +5,7 @@ toc_max_heading_level: 3
 ---
 
 :::info
-Sharding is part of the [DBOS Enterprise Extensions](../../explanations/transact-enterprise.md) package.
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
 :::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.
@@ -148,12 +148,16 @@ Each returned [`WorkflowStatus`](../reference/methods.md#workflow-status) includ
 
 [Scheduled workflows](./scheduled-workflows.md) run under the shard key of their schedule, which you set with the `ShardKey` field of [`ScheduleSpec`](../reference/methods.md#schedulespec).
 
+For [external storage](./external-storage.md), pass `dbos.WithExternalObjectShardKey(key)` when storing an object for a workflow on another shard or from a standalone client. Use the owning workflow's shard key.
+
 ## Limitations
 
 The following features are not supported on a sharded system database:
 
 - [Queue deduplication](./queue-tutorial.md#deduplication) and [debouncing](./workflow-tutorial.md#debouncing).
 - [Auto-upgrade](./upgrading-workflows.md#auto-upgrading-workflows).
+- [Durable objects](./durable-objects.md) and [Kafka consumers](./kafka-integration.md).
+- [Suspending while waiting for another workflow](./workflow-tutorial.md#suspending-while-waiting-for-another-workflow).
 - The `WorkflowIDReusePolicyReject` [workflow ID reuse policy](../reference/workflows-steps.md#withworkflowidreusepolicy), for workflows started from inside another workflow.
 - [Renaming an application](../reference/methods.md#renameapplication) and resetting the system database with `dbos reset`.
 - SQLite and CockroachDB: a sharded system database must be Postgres.

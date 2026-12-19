@@ -11,6 +11,9 @@ If multiple applications [share a system database](../../explanations/sharing-a-
 
 ## Queue Management
 
+In a workflow body, `RegisterQueue`, `ListQueues`, and `DeleteQueue` are durable steps. Replaying a workflow returns the recorded result.
+`RetrieveQueue` and queue setters run each time you call them. See [Upgrading](../upgrading.md) before deploying this change to running workflows.
+
 ### RegisterQueue
 
 ```go
@@ -19,7 +22,7 @@ func RegisterQueue(ctx Client, name string, options ...QueueOption) (Queue, erro
 
 Register a queue and persist its configuration to the system database, returning a [`Queue`](#queue-interface).
 If a queue with the same name already exists in the database, the [`WithQueueOnConflict`](#withqueueonconflict) option controls whether its configuration is overwritten.
-Queues may be registered at any time, including after `Launch()`; live workers periodically reload queue configuration, so changes take effect without a restart.
+Queues may be registered at any time. Live workers periodically reload queue configuration, so changes take effect without a restart.
 
 You can enqueue a workflow using the [`WithQueue`](./workflows-steps.md#withqueue) parameter of [`RunWorkflow`](./workflows-steps.md#runworkflow).
 
@@ -187,7 +190,7 @@ const (
 
 Set how `RegisterQueue` behaves when a queue with the same name already exists in the system database:
 
-- **QueueConflictUpdateIfLatestVersion** (default): overwrite the existing configuration only if the running application is the latest registered application version. This prevents older versions in a rolling deploy from overwriting a newer configuration.
+- **QueueConflictUpdateIfLatestVersion** (default): overwrite the existing configuration only if the running application is the latest registered application version. This prevents older versions in a rolling deploy from overwriting a newer configuration. Note that new application versions are registered during `Launch`.
 - **QueueConflictAlwaysUpdate**: always overwrite the existing configuration.
 - **QueueConflictNeverUpdate**: leave the existing configuration unchanged. The returned queue reflects the persisted configuration, not the supplied options.
 
@@ -403,6 +406,9 @@ func (d *Debouncer[R, P]) Debounce(ctx Context, key string, delay time.Duration,
 ```
 
 Debounce a workflow invocation.
+To debounce on a partitioned queue, pass [`WithQueuePartitionKey`](./workflows-steps.md#withqueuepartitionkey).
+Calls with the same key debounce independently for each partition, configured instance, and [durable object](../tutorials/durable-objects.md#scheduling-and-debouncing).
+For an object method, pass `dbos.WithRunObject(obj)`.
 If no debouncer is active for the given key, one is started with the specified delay.
 If a debouncer is already active for the key, the delay is pushed back and the input is updated.
 When the delay expires _or_ the debouncer preconfigured timeout is reached, the target workflow is executed with the most recent input.
@@ -412,7 +418,7 @@ When the delay expires _or_ the debouncer preconfigured timeout is reached, the 
 - **key**: A unique key to group debounce calls. Calls with the same key are debounced together.
 - **delay**: Time by which to delay workflow execution from this call.
 - **input**: Input parameters to pass to the workflow.
-- **opts**: Optional workflow options (e.g., `WithWorkflowID`). Options the debounce owns or cannot support (`WithQueue`, `WithDeduplicationID`, `WithDelay`, `WithPriority`, `WithQueuePartitionKey`, `WithDeduplicationPolicy`) are rejected with an error matching `dbos.ErrInvalidOption`.
+- **opts**: Optional workflow options (e.g., `WithWorkflowID`). Options the debounce owns or cannot support (`WithQueue`, `WithDeduplicationID`, `WithDelay`, `WithPriority`, `WithDeduplicationPolicy`) are rejected with an error matching `dbos.ErrInvalidOption`.
 
 **Returns:**
 - A [WorkflowHandle](./workflows-steps.md#workflowhandle) for the target workflow.
@@ -473,3 +479,11 @@ Behaves the same as [`Debouncer.Debounce`](#debouncerdebounce) but does not requ
 - **delay**: Time by which to delay workflow execution.
 - **input**: Input parameters to pass to the workflow.
 - **opts**: Optional workflow options, with the same restrictions as [`Debouncer.Debounce`](#debouncerdebounce).
+
+### WithDebounceObject
+
+```go
+func WithDebounceObject(objectName, objectID string) WorkflowOption
+```
+
+Pass this to [`DebouncerClient.Debounce`](#debouncerclientdebounce) to target a [durable object](../tutorials/durable-objects.md). Supply both the registered object name and the instance ID.

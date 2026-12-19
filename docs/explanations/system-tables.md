@@ -41,7 +41,9 @@ CREATE FUNCTION dbos.enqueue_workflow(
     authenticated_user TEXT DEFAULT NULL,
     authenticated_roles TEXT DEFAULT NULL,
     delay_until_epoch_ms BIGINT DEFAULT NULL,
-    application_name TEXT DEFAULT NULL
+    application_name TEXT DEFAULT NULL,
+    object_name TEXT DEFAULT NULL,
+    object_id TEXT DEFAULT NULL
 ) RETURNS TEXT
 ```
 
@@ -65,6 +67,8 @@ PL/pgSQL function for enqueuing a workflow on a [durable queue](../architecture.
 - `authenticated_roles`: The authenticated roles to associate with the enqueued workflow, as a JSON-encoded array of strings (e.g. `'["admin", "reader"]'`). Defaults to null.
 - `delay_until_epoch_ms`: A Unix epoch timestamp (in milliseconds) before which the workflow should not be dequeued. The workflow is enqueued with `DELAYED` status until this time arrives, after which it becomes `ENQUEUED` and eligible to run. Must be `>= 0`. Defaults to null (the workflow is enqueued immediately).
 - `application_name`: The application that owns and runs the enqueued workflow.
+- `object_name`: If the workflow is a method of a [durable object](../python/tutorials/durable-objects.md), the object name of its type. Must be given together with `object_id`, and not with `class_name` or `config_name`. Defaults to null.
+- `object_id`: If the workflow is a method of a durable object, the object ID of the instance to run it on. Defaults to null.
 
 ### dbos.send_message
 
@@ -105,6 +109,8 @@ Each row represents a different workflow execution.
 - **application_version**: The application version of this workflow code.
 - **class_name**: The class name of the workflow function.
 - **config_name**: The name of the configured instance of this workflow, if any.
+- **object_name**: If this workflow is a method of a [durable object](../python/tutorials/durable-objects.md), the object name of its type. Null otherwise.
+- **object_id**: If this workflow is a method of a durable object, the object ID of the instance it runs on. Null otherwise.
 - **recovery_attempts**: The number of attempts (so far) to recover this workflow.
 - **queue_name**: If this workflow is or was enqueued, the name of the queue.
 - **executor_id**: The ID of the executor that ran this workflow.
@@ -255,7 +261,26 @@ Each entry represents a different scheduled workflow.
 - **automatic_backfill**: Whether the schedule should automatically backfill missed executions on startup.
 - **cron_timezone**: The IANA timezone name in which the cron expression is evaluated.
 - **queue_name**: The name of the durable queue on which scheduled workflow invocations are enqueued, if any.
+- **queue_partition_key**: The partition key under which scheduled workflow invocations are enqueued, if the queue is partitioned.
+- **object_name**: If the scheduled workflow is a durable object method, the object name of its type.
+- **object_id**: If the scheduled workflow is a durable object method, the object ID of the instance it runs on.
 - **application_name**: The application that owns this schedule and runs its workflows.
+
+### dbos.durable_object_state
+This table stores the state of [durable objects](../python/tutorials/durable-objects.md).
+Each row is one key-value pair of one durable object instance.
+State is not tied to any workflow, so deleting workflows doesn't delete it.
+
+**Columns:**
+- **application_name**: The application that owns this state.
+- **object_name**: The object name of the durable object's type.
+- **object_id**: The object ID of the durable object instance.
+- **key**: The state key.
+- **value**: The serialized value.
+- **serialization**: The name of the serialization format used for the value, such as `py_pickle` or `portable_json`.
+- **updated_at**: The epoch timestamp (in milliseconds) at which the value was last written.
+
+The primary key is (`application_name`, `object_name`, `object_id`, `key`).
 
 ### dbos.queues
 This table stores [durable queue](../architecture.md#durable-queues) definitions.

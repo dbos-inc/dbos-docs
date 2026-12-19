@@ -1,4 +1,5 @@
 ---
+description: Learn how to build reliable applications with DBOS, an open-source, Postgres-native durable execution and workflow orchestration library.
 sidebar_position: 1
 ---
 
@@ -38,9 +39,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -70,9 +71,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -102,9 +103,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -134,9 +135,9 @@ import { FaHackerNews } from "react-icons/fa6";
     icon={<TbHexagonNumber3 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
   <IndexCardLink
-    label="Operate with DBOS Conductor"
-    href="/conductor/overview"
-    description="Run your durable application anywhere"
+    label="Explore Advanced Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations"
     index="4"
     icon={<TbHexagonNumber4 color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
@@ -178,19 +179,55 @@ import { FaHackerNews } from "react-icons/fa6";
 </LargeTabItem>
 </LargeTabs>
 
+### Develop with AI
+
+import { TbTerminal2, TbBug, TbFileText, TbRobot } from "react-icons/tb";
+
+<section className="row list">
+  <IndexCardLink
+    label="Build with AI Coding Agents"
+    href="/develop-with-ai"
+    description="Install DBOS agent skills so Claude Code, Cursor, or Codex can build durable apps for you"
+    index="1"
+    icon={<TbTerminal2 color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Debug Workflows with MCP"
+    href="/conductor/mcp"
+    description="Let your coding agent inspect, debug, and manage your workflows"
+    index="2"
+    icon={<TbBug color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="AI-Readable Docs"
+    href="/develop-with-ai#documentation-for-ai-agents"
+    description="Point your agent at llms.txt and Markdown versions of every page"
+    index="3"
+    icon={<TbFileText color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Build Durable AI Agents"
+    href="/ai/ai-quickstart"
+    description="Make your own AI agents reliable and resilient to failures with durable workflows"
+    index="4"
+    icon={<TbRobot color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+</section>
+
 ### Example Applications
 import { MdOutlineShoppingCart } from "react-icons/md";
 import { PiFileMagnifyingGlassBold } from "react-icons/pi";
 import { VscGraphLine } from "react-icons/vsc";
+import { GiBinoculars } from "react-icons/gi";
 
 <LargeTabs groupId="language">
 <LargeTabItem value="python" label="Python">
 <section className="row list">
   <NarrowCardLink
-    label="Hacker News Research Agent"
-    href="python/examples/hacker-news-agent"
-    description="Use DBOS to build an AI deep research agent searching Hacker News."
-    icon={<FaHackerNews color="white" size={50} />}
+    label="Durable Scouts"
+    href="python/examples/scouts"
+    description="Use DBOS durable objects to build always-on AI agents that watch Hacker News for you."
+    icon={<GiBinoculars color="white" size={50}/>}
   />
   <NarrowCardLink
     label="Document Pipeline"
@@ -266,6 +303,8 @@ import { BsDatabaseCheck } from "react-icons/bs";
 import { SiOpentelemetry, SiApachekafka } from "react-icons/si";
 import { RiCalendarScheduleLine, RiRewindStartMiniLine } from "react-icons/ri";
 import { PiQueueBold } from "react-icons/pi";
+import { HiOutlineSparkles } from "react-icons/hi";
+import { MdOutlineDashboard } from "react-icons/md";
 
 <section className="row list">
   <IndexCardLink
@@ -309,6 +348,20 @@ import { PiQueueBold } from "react-icons/pi";
     description="Run your workflows exactly-once per time interval"
     index="6"
     icon={<RiCalendarScheduleLine color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Advanced Durable Execution Features"
+    href="/enterprise-extensions"
+    description="Extend open-source DBOS Transact with advanced features and optimizations."
+    index="7"
+    icon={<HiOutlineSparkles color="var(--ifm-color-primary-lightest)" size={30}/>}
+  />
+  <IndexCardLink
+    label="Workflow Control Plane"
+    href="/conductor/overview"
+    description="Observe, manage, and recover durable workflows across distributed applications."
+    index="8"
+    icon={<MdOutlineDashboard color="var(--ifm-color-primary-lightest)" size={30}/>}
   />
 </section>
 

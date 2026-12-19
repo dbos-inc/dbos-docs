@@ -1,7 +1,48 @@
 ---
 sidebar_position: 200
 title: Upgrading
+description: Upgrade DBOS Transact for Go, check workflow replay compatibility, and review changes to APIs and queue behavior.
 ---
+
+## Upgrading to v1.11.0
+
+```shell
+go get github.com/dbos-inc/dbos-transact-golang@v1.11.0
+```
+
+If you use the [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise), upgrade both modules together.
+
+```shell
+go get go.dbos.dev/dbos-enterprise-go@v1.11.0
+```
+
+### Before upgrading
+
+Review [running workflows](./tutorials/upgrading-workflows.md) for two changes to the sequence of recorded steps.
+
+- **Queue operations.** [`RegisterQueue`, `ListQueues`, and `DeleteQueue`](./reference/queues.md#queue-management) now record steps when called in a workflow body. If a workflow has already passed one of these calls and recorded later steps, finish it on the old version or [fork it](./tutorials/workflow-management.md#forking-workflows) from before the call. Otherwise, recovery can fail with an unexpected step.
+- **Standalone clients.** Creating a client with a workflow context or passing that context to `dbos.From` no longer makes client calls steps of the workflow. Finish workflows that relied on this behavior on the old version. In new workflows, explicitly [bind the client](./reference/dbos-context.md#using-a-client-in-a-workflow) with `dbos.BindWorkflowContext(client, ctx)`.
+
+The first `NewContext` applies new system database migrations, including tables for durable object state and external object references.
+If you set `SkipMigrations`, run [`Migrate`](./reference/configuration.md#migrate) before starting upgraded applications and clients.
+If you implement or mock `dbos.Client` or `dbos.Context`, [regenerate your mocks](./tutorials/testing.md) for the new methods.
+
+### Behavior changes
+
+- [Resumed](./tutorials/workflow-management.md#resuming-workflows) and [forked](./tutorials/workflow-management.md#forking-workflows) workflows keep their original queue and partition key by default. Forks also keep their original priority. To bypass the original queue on resume, pass `dbos.WithResumeQueue("_dbos_internal_queue")`.
+- With the default [workflow ID reuse policy](./reference/workflows-steps.md#withworkflowidreusepolicy), a different queue now logs a warning and returns the existing workflow. A different workflow name, class, configuration, or durable object returns `dbos.ErrUnexpectedWorkflow`.
+- [Partitioned queues](./tutorials/queue-tutorial.md#partitioning-queues) now accept deduplication IDs. Deduplication applies across the queue. [Debouncing](./tutorials/workflow-tutorial.md#debouncing) is scoped to the partition, configured instance, and durable object.
+- One executor per application version [fires schedules in batches](./tutorials/scheduled-workflows.md#how-scheduling-works). Durable waits and delays round up to the nearest millisecond. SQLite prefix filters for workflow IDs and schedule names are now case-sensitive.
+
+### New features
+
+- [Durable objects](./tutorials/durable-objects.md) store state across workflow calls and identify each instance by name and ID.
+- [DBOS clients](./reference/dbos-context.md#connecting-through-conductor) can connect through Conductor. [Register a workflow as portable](./reference/workflows-steps.md#withworkflowportable) to use portable JSON across languages.
+- [External storage](./tutorials/external-storage.md) keeps large objects in S3, on disk, or in your own store.
+- [Kafka consumers](./tutorials/kafka-integration.md) enqueue one workflow per message with optional ordering by partition or topic.
+- [Suspend a workflow](./tutorials/workflow-tutorial.md#suspending-while-waiting-for-another-workflow) while it waits for another workflow's result.
+- [Recover workflows](./reference/methods.md#recoverworkflows) from a stopped executor or [delete a single workflow](./reference/methods.md#deleteworkflow).
+- [Access the driver transaction](./reference/datasources.md#accessing-the-driver-transaction) from `RunAsTransaction`.
 
 ## Upgrading to v1.9.0
 
@@ -25,7 +66,7 @@ This release adds system-database migrations (including a `suspend_key` column a
 
 New features:
 
-- **Suspending workflows.** Part of the [DBOS Enterprise Extensions](../explanations/transact-enterprise.md) package, this feature suspends a workflow during a long `Sleep` or `Recv`, so it uses no memory, goroutines, or queue capacity until it wakes. Set `Config.SuspendMode`, then pass [`WithSleepSuspend()`](./reference/methods.md#withsleepsuspend) to `Sleep` or [`WithRecvSuspend()`](./reference/methods.md#withrecvsuspend) to `Recv`; the workflow function must return the error they return, which matches the new `ErrWorkflowSuspended`. Suspended workflows have the new `SUSPENDED` status (`WorkflowStatusSuspended`). See [Suspending Workflows](./tutorials/workflow-tutorial.md#suspending-workflows).
+- **Suspending workflows.** Part of the [DBOS Enterprise Extensions](../enterprise-extensions.md) package, this feature suspends a workflow during a long `Sleep` or `Recv`, so it uses no memory, goroutines, or queue capacity until it wakes. Set `Config.SuspendMode`, then pass [`WithSleepSuspend()`](./reference/methods.md#withsleepsuspend) to `Sleep` or [`WithRecvSuspend()`](./reference/methods.md#withrecvsuspend) to `Recv`; the workflow function must return the error they return, which matches the new `ErrWorkflowSuspended`. Suspended workflows have the new `SUSPENDED` status (`WorkflowStatusSuspended`). See [Suspending Workflows](./tutorials/workflow-tutorial.md#suspending-workflows).
 - **Sharding.** Part of the DBOS Enterprise Extensions package, this feature spreads the system database across multiple Postgres servers behind a sharding layer such as Citus or PgDog. Set `Config.Sharding` (and `ClientConfig.Sharding` on clients), then assign every workflow a shard key with [`WithShardKey`](./reference/workflows-steps.md#withshardkey) or [`WithEnqueueShardKey`](./reference/methods.md#withenqueueshardkey), and address existing workflows with [`BindShardKey`](./reference/methods.md#bindshardkey). See [Sharding](./tutorials/sharding.md).
 
 Both features require importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key, `Config.TransactEnterpriseKey` or `ConductorAPIKey` standing in for it; see [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise).
@@ -44,7 +85,7 @@ go get go.dbos.dev/dbos-enterprise-go@v1.8.0
 
 v1.8.0 is additive: existing code keeps compiling. This release adds system-database migrations (indexes on `application_versions`), applied by the first `NewContext`. New APIs and behavioral changes:
 
-- **Auto-upgrade.** Part of the [DBOS Enterprise Extensions](../explanations/transact-enterprise.md) package, this feature moves workflows left on older application versions to the latest one, so each deployment can run under its own version without keeping old processes around to drain. Enable it for every workflow with `Config.AutoUpgrade`, or per workflow with the [`WithAutoUpgrade(bool)`](./reference/workflows-steps.md#withautoupgrade) registration option, and tune it with `Config.AutoUpgradeInterval` and `Config.AutoUpgradeGracePeriod`. It requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key, `Config.TransactEnterpriseKey` or `ConductorAPIKey` standing in for it; `NewContext` (or `Launch`) fails with an error saying what is missing otherwise. See [Auto-Upgrading Workflows](./tutorials/upgrading-workflows.md#auto-upgrading-workflows) and [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise).
+- **Auto-upgrade.** Part of the [DBOS Enterprise Extensions](../enterprise-extensions.md) package, this feature moves workflows left on older application versions to the latest one, so each deployment can run under its own version without keeping old processes around to drain. Enable it for every workflow with `Config.AutoUpgrade`, or per workflow with the [`WithAutoUpgrade(bool)`](./reference/workflows-steps.md#withautoupgrade) registration option, and tune it with `Config.AutoUpgradeInterval` and `Config.AutoUpgradeGracePeriod`. It requires importing `go.dbos.dev/dbos-enterprise-go` and an entitled DBOS key, `Config.TransactEnterpriseKey` or `ConductorAPIKey` standing in for it; `NewContext` (or `Launch`) fails with an error saying what is missing otherwise. See [Auto-Upgrading Workflows](./tutorials/upgrading-workflows.md#auto-upgrading-workflows) and [DBOS Enterprise Extensions](./reference/configuration.md#dbos-transact-enterprise).
 - **`Config.EnablePatching` is deprecated.** `Patch` and `DeprecatePatch` no longer require it, and `ErrorCodePatchingNotEnabled` is no longer returned. The flag now only pins the application version to `PATCHING_ENABLED`, so every deployment shares one version, and `NewContext` logs a warning when it is set. To keep that behavior, set `Config.ApplicationVersion` explicitly; to give each deployment its own version instead, enable auto-upgrade.
 - **New [`WithMergeAttributes()`](./reference/methods.md#withmergeattributes)** option on `SetWorkflowAttributes`, shallow-merging the given top-level keys into a workflow's attributes in one update instead of replacing them. `SetWorkflowAttributes` is variadic now, so existing calls are unchanged.
 - **Portable workflow inputs.** New [`WithEnqueuePortableWorkflow()`](./reference/methods.md#withenqueueportableworkflow) option on `Enqueue`, storing the enqueued workflow's input in the portable JSON envelope so it runs as a portable workflow when dequeued; passing a `PortableWorkflowArgs` input still implies it. A child workflow started from a portable workflow, or a workflow enqueued or debounced from one, is now stored in its own format (portable only when it is itself started with `WithPortableWorkflow`, enqueued with `WithEnqueuePortableWorkflow`, or given a `PortableWorkflowArgs` input), where it used to be tagged as portable while its input was stored without the envelope, so that a struct input could decode to its zero value on dequeue or recovery.
