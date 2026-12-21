@@ -1,6 +1,6 @@
 # Concurrent Executions
 
-> How DBOS detects concurrent executions of the same workflow and converges every observer on a single recorded outcome
+> What happens if two servers run the same durable workflow at once, and how DBOS detects it so that every observer sees a single recorded result.
 
 DBOS guarantees that every workflow runs to completion: if an executor crashes or becomes unreachable, another executor recovers its `PENDING` workflows and re-executes them from their last completed step.
 

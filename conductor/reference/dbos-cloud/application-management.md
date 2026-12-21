@@ -1,8 +1,10 @@
 # Application Management
 
-> To deploy your application to DBOS Cloud or update an existing application, run this command in its root directory:
+> Deploy, update, scale, and delete applications on DBOS Cloud, manage application versions, and see how workflows recover after a restart.
 
 ### Deploying Applications
+
+To deploy your application to DBOS Cloud or update an existing application, run this command in its root directory:
 
 ```shell
 dbos-cloud app deploy

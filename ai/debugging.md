@@ -1,7 +1,9 @@
 # Observability & Reproducibility
 
-> One of the most common problems you encounter building and operating agents is **debugging failures**, particularly those caused by unexpected agent behavior.
-> For example, an agent might:
+> Debug and observe AI agents in production by reviewing every recorded step, then reproduce a failure by forking the DBOS workflow from the step that went wrong.
+
+One of the most common problems you encounter building and operating agents is **debugging failures**, particularly those caused by unexpected agent behavior.
+For example, an agent might:
 
 - Return a malformed structured output, causing a tool call to fail.
 - Invoke the wrong tool or the right tool with the wrong inputs, causing the tool to fail.

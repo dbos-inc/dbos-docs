@@ -1,8 +1,10 @@
 # Deploying With Google Cloud Run
 
-> This guide covers deploying a DBOS application to [Google Cloud Run](https://cloud.google.com/run) with a [Cloud SQL for PostgreSQL](https://cloud.google.com/sql/docs/postgres) database. It includes best practices for security, availability, and scalability. This guide assumes [DBOS Conductor](../conductor/overview.md) is hosted separately.
+> Deploy durable workflows and queue workers on Google Cloud Run with Cloud SQL for PostgreSQL and DBOS, including scaling and safe code upgrades.
 
 # Deploying a DBOS App on Google Cloud Run
+
+This guide covers deploying a DBOS application to [Google Cloud Run](https://cloud.google.com/run) with a [Cloud SQL for PostgreSQL](https://cloud.google.com/sql/docs/postgres) database. It includes best practices for security, availability, and scalability. This guide assumes [DBOS Conductor](../conductor/overview.md) is hosted separately.
 
 ## Choosing a Cloud Run Execution Mode
 

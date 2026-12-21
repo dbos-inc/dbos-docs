@@ -1,6 +1,6 @@
 # Workflow Handles
 
-> API reference for DBOS workflow handles
+> API reference for DBOS workflow handles in Python, used to check a background workflow's status and wait for its result.
 
 A workflow handle represents the state of a particular active or completed workflow execution.
 You obtain a workflow handle when using `DBOS.start_workflow` to start a workflow in the background or when enqueueing a workflow with [`DBOS.enqueue_workflow`](./contexts.md#enqueue_workflow) or [`Queue.enqueue`](./queues.md#enqueue).

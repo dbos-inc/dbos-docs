@@ -1,6 +1,8 @@
 # Autoscaling and Version Management
 
-> [Conductor](./overview.md) lets you attach autoscaling policies to your applications. An autoscaling policy computes how many executors your application needs, per application version, to drain one of your application's queues. A common example is configuring a [KEDA](https://keda.sh/) ScaledObject to size your application deployments based on queue utilization.
+> Autoscale durable workflow workers by queue backlog with DBOS Conductor, for example with KEDA on Kubernetes, and size each application version separately.
+
+[Conductor](./overview.md) lets you attach autoscaling policies to your applications. An autoscaling policy computes how many executors your application needs, per application version, to drain one of your application's queues. A common example is configuring a [KEDA](https://keda.sh/) ScaledObject to size your application deployments based on queue utilization.
 
 :::info
 Autoscaling requires a [DBOS Teams](https://www.dbos.dev/dbos-pricing) plan.

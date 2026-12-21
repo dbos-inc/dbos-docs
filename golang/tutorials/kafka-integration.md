@@ -1,6 +1,6 @@
 # Integrating with Kafka
 
-> Process Kafka messages with durable Go workflows and control ordering by topic or partition.
+> Process Kafka messages in Go with DBOS durable workflows, so redelivered messages don't start duplicate work, and control ordering by topic or partition.
 
 :::info
 Kafka consumers are part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package for Go.

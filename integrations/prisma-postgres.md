@@ -1,8 +1,10 @@
 # Prisma Postgres
 
-> Here's how to connect your DBOS application running on your computer or cloud environment to your [Prisma Postgres](https://www.prisma.io/postgres) database.
+> Connect a DBOS application to Prisma Postgres and use it to store the state of your durable workflows and queues.
 
 # Use DBOS With Prisma Postgres
+
+Here's how to connect your DBOS application running on your computer or cloud environment to your [Prisma Postgres](https://www.prisma.io/postgres) database.
 
 ### 1. Set up a Local Application
 

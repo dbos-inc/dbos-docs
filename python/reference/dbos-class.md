@@ -1,8 +1,10 @@
 # DBOS Class
 
-> The DBOS class is a singleton&mdash;you must instantiate it (by calling its constructor) exactly once in a program's lifetime.
-> Here, we document its constructor and lifecycle methods.
-> Decorators are documented [here](./decorators.md) and context methods and variables [here](./contexts.md).
+> API reference for the DBOS class in Python, including its constructor and the methods to launch, migrate, listen to queues, and shut down.
+
+The DBOS class is a singleton&mdash;you must instantiate it (by calling its constructor) exactly once in a program's lifetime.
+Here, we document its constructor and lifecycle methods.
+Decorators are documented [here](./decorators.md) and context methods and variables [here](./contexts.md).
 
 ## class dbos.DBOS
 

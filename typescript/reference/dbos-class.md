@@ -1,8 +1,10 @@
 # DBOS Lifecycle
 
-> The DBOS class is a singleton&mdash;it must be configured and launched exactly once in a program's lifetime, before running any DBOS workflows.
-> Here, we document its lifecycle.
-> Other methods and variables are documented [here](./methods.md).
+> API reference for the DBOS lifecycle in TypeScript, including how to configure, launch, migrate, and shut down a DBOS application.
+
+The DBOS class is a singleton&mdash;it must be configured and launched exactly once in a program's lifetime, before running any DBOS workflows.
+Here, we document its lifecycle.
+Other methods and variables are documented [here](./methods.md).
 
 ### DBOS.setConfig
 

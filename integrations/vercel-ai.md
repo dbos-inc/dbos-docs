@@ -1,8 +1,10 @@
 # Vercel AI SDK
 
-> You can use DBOS to add [durable execution](../typescript/tutorials/workflow-tutorial.md) to agents built with the [Vercel AI SDK](https://ai-sdk.dev/) through the [`@dbos-inc/vercel-ai`](https://www.npmjs.com/package/@dbos-inc/vercel-ai) package.
+> Make Vercel AI SDK agents durable with DBOS, so model calls, tool calls, streams, and subagents are checkpointed in Postgres and resume after a crash.
 
 # Use DBOS With the Vercel AI SDK
+
+You can use DBOS to add [durable execution](../typescript/tutorials/workflow-tutorial.md) to agents built with the [Vercel AI SDK](https://ai-sdk.dev/) through the [`@dbos-inc/vercel-ai`](https://www.npmjs.com/package/@dbos-inc/vercel-ai) package.
 
 This package makes AI SDK agents durable, backed by your Postgres database.
 All you have to do is wrap your model with `durableCalls` and your tools with `durableTools` and run your agents inside a DBOS workflow.

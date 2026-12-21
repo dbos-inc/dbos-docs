@@ -1,7 +1,9 @@
 # Queues & Concurrency
 
-> You can use queues to run many workflows at once with managed concurrency.
-> Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
+> Run Python background tasks on a Postgres-backed queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis or broker.
+
+You can use queues to run many workflows at once with managed concurrency.
+Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
 
 Register a queue with [`DBOS.register_queue`](../reference/contexts.md#register_queue), specifying its name:
 

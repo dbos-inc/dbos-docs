@@ -1,7 +1,9 @@
 # Workflows
 
-> Workflows provide **durable execution** so you can write programs that are **resilient to any failure**.
-> Workflows help you write fault-tolerant background tasks, data processing pipelines, AI agents, and more.
+> Write durable workflows in Python with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+
+Workflows provide **durable execution** so you can write programs that are **resilient to any failure**.
+Workflows help you write fault-tolerant background tasks, data processing pipelines, AI agents, and more.
 
 You can make a function a workflow by annotating it with [`@DBOS.workflow()`](../reference/decorators.md#workflow).
 Workflows call [steps](./step-tutorial.md), which are Python functions annotated with [`@DBOS.step()`](../reference/decorators.md#step).

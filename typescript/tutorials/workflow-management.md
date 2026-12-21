@@ -1,6 +1,8 @@
 # Workflow Management
 
-> You can view and manage your durable workflow executions via the [DBOS Console](../../conductor/workflow-management.md), programmatically, or via command line.
+> List, inspect, cancel, resume, fork, and rewind TypeScript durable workflows with DBOS, from code, the command line, or the DBOS Console.
+
+You can view and manage your durable workflow executions via the [DBOS Console](../../conductor/workflow-management.md), programmatically, or via command line.
 
 ## Listing Workflows
 

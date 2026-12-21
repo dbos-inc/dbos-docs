@@ -1,8 +1,10 @@
 # Sharding
 
-> :::info
-> Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
-> :::
+> Scale TypeScript durable workflows beyond a single Postgres server by sharding the DBOS system database with Citus or PgDog.
+
+:::info
+Sharding is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package and requires a [DBOS Enterprise](https://www.dbos.dev/dbos-pricing) plan.
+:::
 
 A DBOS application using a single Postgres system database can run about 1,000 workflows or steps per second per Postgres vCPU, or [20K workflows or steps per second](https://www.dbos.dev/blog/one-million-workflows) on a 16-vCPU server.
 To scale beyond that, you can **shard** your system database across multiple Postgres servers using a Postgres-compatible sharding layer such as [Citus](https://www.citusdata.com/) or [PgDog](https://pgdog.dev/).

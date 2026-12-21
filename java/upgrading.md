@@ -1,12 +1,14 @@
 # Upgrading
 
-> For every DBOS upgrade, migrate the system database before anything that needs the new schema runs.
-> With `withMigrate(true)` (the default), `dbos.launch()` migrates the system database.
-> If you run with `withMigrate(false)`, run [`dbosctl sysdb migrate`](../conductor/reference/dbosctl.md#dbosctl-sysdb-migrate) before deploying the upgrade.
-> [`DBOSClient`](./reference/client.md) never migrates, so upgrade clients only after an upgraded application has launched or you have run `dbosctl sysdb migrate`.
-> An application or client that needs a newer schema than the system database has throws `IllegalStateException` at launch or construction.
+> Upgrade DBOS Transact for Java, with the changes in each release, rolling upgrade steps, and code changes that may be required.
 
 ## Upgrading a Running Application
+
+For every DBOS upgrade, migrate the system database before anything that needs the new schema runs.
+With `withMigrate(true)` (the default), `dbos.launch()` migrates the system database.
+If you run with `withMigrate(false)`, run [`dbosctl sysdb migrate`](../conductor/reference/dbosctl.md#dbosctl-sysdb-migrate) before deploying the upgrade.
+[`DBOSClient`](./reference/client.md) never migrates, so upgrade clients only after an upgraded application has launched or you have run `dbosctl sysdb migrate`.
+An application or client that needs a newer schema than the system database has throws `IllegalStateException` at launch or construction.
 
 ## Upgrading to v1.4
 

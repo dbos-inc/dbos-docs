@@ -1,8 +1,10 @@
 # Upgrading to 5.0
 
-> DBOS TypeScript 5.0 removes features that were deprecated in DBOS TypeScript 4.x.
-> This guide describes each removed feature and what to replace it with, as well as how to safely upgrade a running application.
-> All the replacements described here are also available in DBOS 4.27, so you can migrate your code before you upgrade.
+> Upgrade a running application to DBOS TypeScript 5.0, with each removed feature, what replaces it, and how to roll out the new version safely.
+
+DBOS TypeScript 5.0 removes features that were deprecated in DBOS TypeScript 4.x.
+This guide describes each removed feature and what to replace it with, as well as how to safely upgrade a running application.
+All the replacements described here are also available in DBOS 4.27, so you can migrate your code before you upgrade.
 
 ## Upgrading a Running Application
 

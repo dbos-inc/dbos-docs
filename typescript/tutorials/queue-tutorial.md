@@ -1,7 +1,9 @@
 # Queues & Concurrency
 
-> You can use queues to run many workflows at once with managed concurrency.
-> Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
+> Run Node.js and TypeScript background jobs on a Postgres-backed queue with DBOS, with concurrency limits, rate limits, priorities, and no Redis.
+
+You can use queues to run many workflows at once with managed concurrency.
+Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
 
 To create a queue, register it with [`DBOS.registerQueue`](../reference/queues.md#dbosregisterqueue):
 

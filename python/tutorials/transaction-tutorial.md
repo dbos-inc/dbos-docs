@@ -1,6 +1,6 @@
 # Transactions & Datasources
 
-> Learn how to perform database operations
+> Run database transactions exactly once inside Python workflows with DBOS datasources for PostgreSQL and SQLite, even if the process crashes.
 
 DBOS runs database operations durably inside workflows through _datasources_.
 Datasources connect to any PostgreSQL or SQLite database, support both sync and async transaction functions, and integrate with DBOS's exactly-once execution guarantees.

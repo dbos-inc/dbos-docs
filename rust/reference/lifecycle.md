@@ -1,7 +1,9 @@
 # DBOS Lifecycle
 
-> A [`DBOS`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html) instance is your application's handle to DBOS.
-> It is cheap to clone (an `Arc` inside): a clone is another handle to the same instance, so clone it into whatever holds your application's state.
+> API reference for creating, launching, and shutting down a DBOS instance in Rust, registering workflows, and recovering interrupted ones.
+
+A [`DBOS`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html) instance is your application's handle to DBOS.
+It is cheap to clone (an `Arc` inside): a clone is another handle to the same instance, so clone it into whatever holds your application's state.
 
 ```rust
 let config = dbos::Config {

@@ -1,6 +1,8 @@
 # Workflow Recovery
 
-> When the execution of a durable workflow is interrupted (for example, if its executor is restarted, interrupted, or crashes), the workflow must be recovered so it resumes from its last completed step.
+> How DBOS recovers interrupted durable workflows after a crash or restart and resumes them from the last completed step, with or without DBOS Conductor.
+
+When the execution of a durable workflow is interrupted (for example, if its executor is restarted, interrupted, or crashes), the workflow must be recovered so it resumes from its last completed step.
 
 Each workflow is tagged with the ID of the executor running it.
 To **recover** an executor's workflows, DBOS re-enqueues all of that executor's `PENDING` workflows.

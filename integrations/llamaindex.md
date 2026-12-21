@@ -1,9 +1,11 @@
 # LlamaIndex
 
-> [LlamaIndex Workflows](https://developers.llamaindex.ai/python/llamaagents/workflows/) is a Python framework for orchestrating AI agents by composing steps and events into structured workflows.
-> This guide explains how to build durable LlamaIndex agents using the DBOS runtime, enabling fault-tolerant, persistent AI workflows that can safely recover from crashes or restarts.
+> Build durable LlamaIndex agents that resume where they left off after a crash or restart, by running LlamaIndex Workflows on the DBOS runtime.
 
 # LlamaIndex Durable Workflows with DBOS
+
+[LlamaIndex Workflows](https://developers.llamaindex.ai/python/llamaagents/workflows/) is a Python framework for orchestrating AI agents by composing steps and events into structured workflows.
+This guide explains how to build durable LlamaIndex agents using the DBOS runtime, enabling fault-tolerant, persistent AI workflows that can safely recover from crashes or restarts.
 
 By integrating DBOS with LlamaIndex Workflows through the `llama-agents-dbos` package, every workflow transition is automatically persisted. This allows long-running AI workflows to resume exactly where they left off, without requiring manual checkpointing or snapshot logic.
 

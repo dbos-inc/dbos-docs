@@ -1,8 +1,10 @@
 # Lakebase
 
-> Here's how to connect your DBOS application running on your computer or cloud environment to your Databricks Lakebase Postgres database.
+> Connect a DBOS application to Databricks Lakebase Postgres and use it to store the state of your durable workflows.
 
 # Use DBOS With Lakebase
+
+Here's how to connect your DBOS application running on your computer or cloud environment to your Databricks Lakebase Postgres database.
 
 ### 1. Set up a Local Application
 

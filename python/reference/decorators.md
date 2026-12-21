@@ -1,15 +1,6 @@
 # Workflows & Steps
 
-> ```python
-> DBOS.workflow(
->   *,
->   name: Optional[str] = None,
->   max_recovery_attempts: Optional[int] = 100,
->   serialization_type: Optional[WorkflowSerializationFormat] = None,
->   validate_args: Optional[ValidateArgsCallable] = None,
->   auto_upgrade: Optional[bool] = None,
-> )
-> ```
+> API reference for the DBOS Python decorators that turn functions into durable workflows, retryable steps, Kafka consumers, and durable objects.
 
 ## Function Decorators
 

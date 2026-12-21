@@ -1,9 +1,11 @@
 # Configuration
 
-> To configure DBOS, pass in a configuration with `DBOS.setConfig` before you call `DBOS.launch`.
-> For example:
+> Configuration reference for DBOS in TypeScript, covering the Postgres database, logging and tracing, queues, schedulers, and serialization.
 
 ## Configuring DBOS
+
+To configure DBOS, pass in a configuration with `DBOS.setConfig` before you call `DBOS.launch`.
+For example:
 
 ```javascript
 DBOS.setConfig({

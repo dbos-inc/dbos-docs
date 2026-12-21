@@ -1,6 +1,8 @@
 # Bringing Your Own Database
 
-> In this guide, you'll learn how to bring your own Postgres database instance to DBOS Cloud and deploy your applications to it.
+> Connect your own Postgres database to DBOS Cloud and deploy durable applications that store their data and workflow state in it.
+
+In this guide, you'll learn how to bring your own Postgres database instance to DBOS Cloud and deploy your applications to it.
 
 ### Linking Your Database to DBOS Cloud
 

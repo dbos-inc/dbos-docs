@@ -1,7 +1,9 @@
 # Audit Logs
 
-> If you are using [Conductor](./overview.md), you can retrieve an **audit log** of the mutating operations performed against your organization: registering and deleting applications, managing workflows and schedules, creating and revoking API keys, changing roles and membership, and updating organization settings.
-> The audit log is append-only and records who did what, when, from where, and whether the operation succeeded.
+> See who changed what in your DBOS organization, and when, with an append-only audit log of workflow, API key, role, and settings changes in DBOS Conductor.
+
+If you are using [Conductor](./overview.md), you can retrieve an **audit log** of the mutating operations performed against your organization: registering and deleting applications, managing workflows and schedules, creating and revoking API keys, changing roles and membership, and updating organization settings.
+The audit log is append-only and records who did what, when, from where, and whether the operation succeeded.
 
 :::info
 Audit logs require a [DBOS Teams](https://www.dbos.dev/dbos-pricing) plan.

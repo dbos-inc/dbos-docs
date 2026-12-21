@@ -1,8 +1,10 @@
 # DBOS Plugin Architecture
 
-> :::tip
-> Unless you intend to extend the DBOS Transact library, you can ignore this topic.
-> :::
+> Extend DBOS Transact for Java with lifecycle listeners and integrations for other Java frameworks and external event sources.
+
+:::tip
+Unless you intend to extend the DBOS Transact library, you can ignore this topic.
+:::
 
 DBOS Transact for Java provides extension mechanisms for integrating with Java frameworks and external event sources.
 

@@ -1,8 +1,10 @@
 # Fault-Tolerant Checkout
 
-> :::info
-> This example is also available in [TypeScript](../../typescript/examples/checkout-tutorial), [Java](../../java/examples/widget-store.md), and [Go](../../golang/examples/widget-store.md).
-> :::
+> Build a fault-tolerant checkout in Python with FastAPI and DBOS that finishes every order after a crash, including inventory and payment.
+
+:::info
+This example is also available in [TypeScript](../../typescript/examples/checkout-tutorial), [Java](../../java/examples/widget-store.md), and [Go](../../golang/examples/widget-store.md).
+:::
 
 In this example, we use DBOS and FastAPI to build an online storefront that's resilient to any failure.
 

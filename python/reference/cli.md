@@ -1,9 +1,11 @@
 # DBOS CLI
 
-> These commands all require the URL of your DBOS system database.
-> You can supply this URL through the `--sys-db-url` argument or through a [`dbos-config.yaml` configuration file](./configuration.md#dbos-configuration-file).
+> Command reference for the DBOS Python CLI, for listing, cancelling, resuming, and forking workflows, running migrations, and starting your app.
 
 ## Workflow Management Commands
+
+These commands all require the URL of your DBOS system database.
+You can supply this URL through the `--sys-db-url` argument or through a [`dbos-config.yaml` configuration file](./configuration.md#dbos-configuration-file).
 
 ### dbos workflow list
 

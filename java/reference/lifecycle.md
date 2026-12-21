@@ -1,7 +1,9 @@
 # DBOS Lifecycle
 
-> You create a `DBOS` instance exactly once in a program's lifetime, register your workflows, then launch it.
-> Here, we document the constructor, configuration, and lifecycle methods.
+> API reference for configuring, launching, and shutting down DBOS in a Java application, including DBOSConfig and custom serialization.
+
+You create a `DBOS` instance exactly once in a program's lifetime, register your workflows, then launch it.
+Here, we document the constructor, configuration, and lifecycle methods.
 
 ### DBOSConfig
 

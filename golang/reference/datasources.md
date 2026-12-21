@@ -1,8 +1,10 @@
 # Datasources
 
-> A datasource is a handle to a database **you** own, over which DBOS can run durable transactions.
-> Use [`RunAsTransaction`](#runastransaction) to run a function inside a database transaction where your application writes and the DBOS durability record commit atomically, guaranteeing the transaction executes exactly once even across crashes and recovery.
-> See the [Transactions & Datasources tutorial](../tutorials/transaction-tutorial.md) for a full walkthrough.
+> API reference for DBOS datasources in Go, which commit your database writes and the durability record in one transaction that runs exactly once.
+
+A datasource is a handle to a database **you** own, over which DBOS can run durable transactions.
+Use [`RunAsTransaction`](#runastransaction) to run a function inside a database transaction where your application writes and the DBOS durability record commit atomically, guaranteeing the transaction executes exactly once even across crashes and recovery.
+See the [Transactions & Datasources tutorial](../tutorials/transaction-tutorial.md) for a full walkthrough.
 
 ### NewDataSource
 

@@ -1,6 +1,8 @@
 # Workflows & Steps
 
-> Full API documentation, with every type and trait bound, is on [docs.rs](https://docs.rs/dbos/latest/dbos/).
+> API reference for durable workflows and steps in Rust with DBOS, including step options, concurrency macros, patching, and errors.
+
+Full API documentation, with every type and trait bound, is on [docs.rs](https://docs.rs/dbos/latest/dbos/).
 
 ## Workflows
 

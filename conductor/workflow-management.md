@@ -1,8 +1,10 @@
 # Workflow Management
 
-> :::info
-> Workflow observability and management features are only available for applications connected to [Conductor](./overview.md).
-> :::
+> View, search, cancel, resume, and fork durable workflows from the DBOS Console, and inspect each workflow's steps to find out why it failed.
+
+:::info
+Workflow observability and management features are only available for applications connected to [Conductor](./overview.md).
+:::
 
 ## Viewing Workflows
 

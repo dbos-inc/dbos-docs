@@ -1,7 +1,9 @@
 # Queues & Concurrency
 
-> You can use queues to run many workflows at once with managed concurrency.
-> Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
+> Run Rust background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis.
+
+You can use queues to run many workflows at once with managed concurrency.
+Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
 
 To create a queue, register it with [`register_queue`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html#method.register_queue):
 

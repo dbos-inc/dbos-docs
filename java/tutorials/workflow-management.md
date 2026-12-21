@@ -1,6 +1,8 @@
 # Workflow Management
 
-> You can view and manage your durable workflow executions via the [DBOS Console](../../conductor/workflow-management.md) or programmatically.
+> List, inspect, cancel, resume, fork, and rewind Java durable workflows with DBOS, from code or the DBOS Console.
+
+You can view and manage your durable workflow executions via the [DBOS Console](../../conductor/workflow-management.md) or programmatically.
 
 ## Listing Workflows
 

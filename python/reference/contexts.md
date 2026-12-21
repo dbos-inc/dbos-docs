@@ -1,7 +1,9 @@
 # DBOS Methods & Variables
 
-> DBOS provides a number of useful context methods and variables.
-> All are accessed through the syntax `DBOS.<method>` and can only be used once a DBOS class object has been initialized.
+> API reference for the DBOS Python methods that start and manage workflows, send messages, publish events, sleep durably, and create schedules.
+
+DBOS provides a number of useful context methods and variables.
+All are accessed through the syntax `DBOS.<method>` and can only be used once a DBOS class object has been initialized.
 
 ## Context Methods
 

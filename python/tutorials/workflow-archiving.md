@@ -1,8 +1,10 @@
 # Workflow Archiving
 
-> :::info
-> Workflow archiving is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package, available in Python and TypeScript.
-> :::
+> Archive Python workflow history from Postgres to Parquet files in S3 with DBOS, then query, view, or re-import the archived workflows.
+
+:::info
+Workflow archiving is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package, available in Python and TypeScript.
+:::
 
 Workflow archiving lets you export a permanent copy of your workflow history to an archival format and data store, in particular [Parquet](https://parquet.apache.org/) files in object storage such as [S3](https://aws.amazon.com/s3/).
 Archived workflows are queryable, can be viewed through the [DBOS Console](https://console.dbos.dev), and can be re-imported back into your system database.

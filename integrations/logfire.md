@@ -1,8 +1,10 @@
 # Logfire
 
-> [Pydantic Logfire](https://logfire.pydantic.dev/docs/) is an observability platform built on OpenTelemetry that makes it easy to monitor your application.
+> Send OpenTelemetry traces and logs from DBOS workflows and AI agents to Pydantic Logfire for monitoring and debugging.
 
 #  Use DBOS With Logfire
+
+[Pydantic Logfire](https://logfire.pydantic.dev/docs/) is an observability platform built on OpenTelemetry that makes it easy to monitor your application.
 
 This guide shows how to configure your DBOS application to export OpenTelemetry traces and logs to Logfire.
 

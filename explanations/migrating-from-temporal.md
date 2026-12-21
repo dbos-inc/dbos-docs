@@ -1,6 +1,8 @@
 # Migrating From Temporal
 
-> This guide explains how to migrate a Temporal application to DBOS, with a focus on how each major Temporal feature translates to DBOS.
+> Migrate a Temporal application to DBOS, with a mapping from activities, signals, queries, task queues, and timers to their DBOS equivalents.
+
+This guide explains how to migrate a Temporal application to DBOS, with a focus on how each major Temporal feature translates to DBOS.
 
 :::info
 For a high-level comparison of DBOS and Temporal's architectures, see [Comparing DBOS and Temporal](./comparing-temporal.md).

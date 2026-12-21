@@ -1,6 +1,8 @@
 # Learn DBOS TypeScript
 
-> This guide shows you how to use DBOS to build TypeScript apps that are **resilient to any failure**.
+> Learn to build crash-proof TypeScript applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+
+This guide shows you how to use DBOS to build TypeScript apps that are **resilient to any failure**.
 
 :::tip
 Connect your AI agent to DBOS [skills](./prompting.md) and [MCP server](../conductor/mcp.md). To learn more about building DBOS apps with AI coding agents, see [Develop with AI](../develop-with-ai.md).

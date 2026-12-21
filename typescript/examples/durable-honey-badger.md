@@ -1,6 +1,6 @@
 # Durable Honey Badger
 
-> <img src={require('@site/static/img/examples/honeybadger.gif').default} alt="A cobra bites the badger, and rewinding the workflow takes the game back to an earlier checkpoint" width="640" className="custom-img"/>
+> Build a maze game in TypeScript where every game is a DBOS durable workflow, and see how to handle randomness and rewind a workflow to a checkpoint.
 
 In this example, we use DBOS to build a pixel-art maze game.
 You steer a honey badger through a maze, eat honey, dodge cobras, and look for the den.

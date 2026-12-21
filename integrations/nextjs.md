@@ -1,9 +1,11 @@
 # Next.js
 
-> :::info
-> To learn how to run DBOS with Next.js on Vercel, see the [Vercel integration guide](./vercel.md).
+> Run reliable background jobs from a Next.js app by enqueueing DBOS durable workflows from Server Actions and running them in a separate worker process.
 
 # DBOS + Next.js
+
+:::info
+To learn how to run DBOS with Next.js on Vercel, see the [Vercel integration guide](./vercel.md).
 
 :::
 

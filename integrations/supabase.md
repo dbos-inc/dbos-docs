@@ -1,8 +1,10 @@
 # Supabase
 
-> :::info
+> Connect a DBOS application to Supabase Postgres and use it to store the state of your durable workflows and queues.
 
 #  Use DBOS With Supabase
+
+:::info
 
 To learn more about how DBOS and Supabase are working together, check out [this blog post](https://supabase.com/blog/durable-workflows-in-postgres-dbos)!
 

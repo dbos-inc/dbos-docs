@@ -1,8 +1,10 @@
 # DBOS Client
 
-> A [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) reaches a DBOS application through its system database or [through Conductor](#connecting-through-conductor).
-> It runs no workflows, recovers nothing and dequeues nothing.
-> It is cheap to clone.
+> API reference for the DBOS Client in Rust, used to enqueue, monitor, message, and manage durable workflows from another application.
+
+A [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) reaches a DBOS application through its system database or [through Conductor](#connecting-through-conductor).
+It runs no workflows, recovers nothing and dequeues nothing.
+It is cheap to clone.
 
 ```rust
 let client = dbos::Client::connect(dbos::ClientConfig::from_env()).await?;

@@ -1,8 +1,10 @@
 # Comparing DBOS and Temporal
 
-> DBOS and Temporal both provide durable workflows.
-> The main difference is that Temporal implements durable workflows in a heavyweight orchestration service, whereas DBOS implements them in a Postgres-backed library.
-> In our opinion, the DBOS architecture is simpler to adopt and operate.
+> How DBOS compares with Temporal for durable workflows. DBOS is a Postgres-backed library, while Temporal is a separate orchestration service you must run.
+
+DBOS and Temporal both provide durable workflows.
+The main difference is that Temporal implements durable workflows in a heavyweight orchestration service, whereas DBOS implements them in a Postgres-backed library.
+In our opinion, the DBOS architecture is simpler to adopt and operate.
 
 :::info
 To learn how to migrate an application from Temporal to DBOS, see the [migration guide](./migrating-from-temporal.md).

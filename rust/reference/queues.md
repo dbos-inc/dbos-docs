@@ -1,7 +1,9 @@
 # Queues
 
-> See the [queues tutorial](../tutorials/queue-tutorial.md) for how to use these.
-> Full API documentation is on [docs.rs](https://docs.rs/dbos/latest/dbos/).
+> API reference for DBOS queues in Rust, including registering and updating queues, queue options, and enqueueing workflows.
+
+See the [queues tutorial](../tutorials/queue-tutorial.md) for how to use these.
+Full API documentation is on [docs.rs](https://docs.rs/dbos/latest/dbos/).
 
 ## Managing Queues
 

@@ -1,6 +1,8 @@
 # Testing & Mocking
 
-> [`Context`](../reference/dbos-context) is a fully mockable interface, which you manually mock, or can generate mocks using tools like [mockery](https://github.com/vektra/mockery).
+> Unit test DBOS workflows in Go by mocking the DBOS context with mockery, including steps, child workflows, and workflow management calls.
+
+[`Context`](../reference/dbos-context) is a fully mockable interface, which you manually mock, or can generate mocks using tools like [mockery](https://github.com/vektra/mockery).
 
 <details>
 <summary>Sample .mockery.yml v3 configuration</summary>

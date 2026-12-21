@@ -1,6 +1,6 @@
 # Testing Workflows
 
-> Unit test DBOS workflows by mocking the DBOS instance.
+> Unit test DBOS workflows in Java by mocking DBOS with Mockito, without a database, and run integration tests with Spring Boot or Postgres.
 
 Because `DBOS` is a regular Java object injected into your workflow classes — not a global static — it can be mocked with any standard Java mocking library such as [Mockito](https://site.mockito.org/).
 This lets you test your workflow logic in complete isolation, without a PostgreSQL database.

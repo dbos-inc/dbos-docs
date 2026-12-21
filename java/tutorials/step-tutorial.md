@@ -1,7 +1,9 @@
 # Steps
 
-> When using DBOS workflows, you should call any method that performs complex operations or accesses external APIs or services as a _step_.
-> If a workflow is interrupted, upon restart it automatically resumes execution from the **last completed step**.
+> Call APIs and LLMs reliably from Java workflows with DBOS steps, which save their results and can retry failures automatically.
+
+When using DBOS workflows, you should call any method that performs complex operations or accesses external APIs or services as a _step_.
+If a workflow is interrupted, upon restart it automatically resumes execution from the **last completed step**.
 
 A step can return any serializable value and may throw checked or unchecked exceptions.
 DBOS provides two ways to declare steps: [`runStep`](../reference/workflows-steps.md#runstep) for inline lambdas, and the [`@Step`](../reference/workflows-steps.md#step) annotation for named methods.

@@ -1,7 +1,9 @@
 # Serialization
 
-> DBOS records workflow inputs and results, step results, events, messages and stream values in the system database.
-> Each of these types implements `serde`'s `Serialize` and `Deserialize`, and DBOS encodes it with one of three encodings:
+> Choose how DBOS for Rust serializes workflow data with Serde, share workflows across languages with portable JSON, or encrypt it with a custom serializer.
+
+DBOS records workflow inputs and results, step results, events, messages and stream values in the system database.
+Each of these types implements `serde`'s `Serialize` and `Deserialize`, and DBOS encodes it with one of three encodings:
 
 - **`rust_serde`** (the default): JSON written by `serde_json`, readable by DBOS for Rust.
 - **`portable_json`**: a JSON format every DBOS SDK reads, for workflows that cross languages.

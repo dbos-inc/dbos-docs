@@ -1,8 +1,10 @@
 # Secrets and Environment Variables
 
-> We recommend using _secrets_ to securely manage your application's secrets and environment variables in DBOS Cloud.
-> Secrets are key-value pairs that are securely stored in DBOS Cloud and made available to your application as environment variables.
-> Redeploy your application for newly created or updated secrets to take effect.
+> Store API keys and environment variables securely as DBOS Cloud secrets, and import, list, or delete them from the command line.
+
+We recommend using _secrets_ to securely manage your application's secrets and environment variables in DBOS Cloud.
+Secrets are key-value pairs that are securely stored in DBOS Cloud and made available to your application as environment variables.
+Redeploy your application for newly created or updated secrets to take effect.
 
 ## Managing and Using Secrets
 

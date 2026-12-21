@@ -1,8 +1,6 @@
 # DBOS Methods & Variables
 
-> ```java
-> <T> Optional<T> getEvent(String workflowId, String key, Duration timeout)
-> ```
+> API reference for the DBOS Java methods that enqueue and manage workflows, send messages, publish events, stream data, and sleep durably.
 
 ## Workflow Communication Methods
 

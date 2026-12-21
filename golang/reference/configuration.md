@@ -1,9 +1,11 @@
 # Configuration
 
-> To configure DBOS, pass a `Config` object to [`NewContext`](./dbos-context.md#newcontext).
-> `AppName` and one of `DatabaseURL`, `SystemDBPool`, or `SQLiteSystemDB` are mandatory.
+> Configuration reference for DBOS in Go, covering the Postgres or SQLite system database, migrations, and connecting to DBOS Conductor.
 
 ## Configuring DBOS
+
+To configure DBOS, pass a `Config` object to [`NewContext`](./dbos-context.md#newcontext).
+`AppName` and one of `DatabaseURL`, `SystemDBPool`, or `SQLiteSystemDB` are mandatory.
 
 ```go
 type Config struct {

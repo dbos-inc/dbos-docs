@@ -1,6 +1,8 @@
 # Monitoring Your Applications
 
-> The [DBOS Cloud Console](https://console.dbos.dev) provides several tools to monitor your applications.
+> Monitor applications running on DBOS Cloud by viewing their logs and traces in the DBOS Cloud Console.
+
+The [DBOS Cloud Console](https://console.dbos.dev) provides several tools to monitor your applications.
 
 ### Logs
 

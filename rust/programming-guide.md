@@ -1,9 +1,11 @@
 # Learn DBOS Rust
 
-> :::note
-> **DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.**
-> We don't expect further breaking changes before 1.0, after which DBOS for Rust will follow a [standard SemVer deprecation policy](https://semver.org/#how-should-i-handle-deprecating-functionality).
-> :::
+> Learn to build crash-proof Rust applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+
+:::note
+**DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.**
+We don't expect further breaking changes before 1.0, after which DBOS for Rust will follow a [standard SemVer deprecation policy](https://semver.org/#how-should-i-handle-deprecating-functionality).
+:::
 
 This guide shows you how to use DBOS to build Rust apps that are **resilient to any failure**.
 

@@ -1,7 +1,9 @@
 # Metrics
 
-> If you are using [Conductor](./overview.md), you can scrape metrics about your applications' workflows, steps, and executors from a [Prometheus](https://prometheus.io/)-compatible endpoint.
-> This lets you monitor your DBOS applications in Prometheus, Grafana, or any other tool that understands the [OpenMetrics](https://prometheus.io/docs/specs/om/open_metrics_spec/) format.
+> Monitor durable workflows, steps, and executors in Prometheus, Grafana, or any OpenMetrics-compatible tool with the DBOS Conductor metrics endpoint.
+
+If you are using [Conductor](./overview.md), you can scrape metrics about your applications' workflows, steps, and executors from a [Prometheus](https://prometheus.io/)-compatible endpoint.
+This lets you monitor your DBOS applications in Prometheus, Grafana, or any other tool that understands the [OpenMetrics](https://prometheus.io/docs/specs/om/open_metrics_spec/) format.
 
 :::info
 Metrics require at least a [DBOS Teams](https://www.dbos.dev/dbos-pricing) plan.

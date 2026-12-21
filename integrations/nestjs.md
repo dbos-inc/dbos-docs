@@ -1,8 +1,10 @@
 # Nest.js
 
-> This guide shows you how to add DBOS durable workflows to your existing [Nest.js](https://nestjs.com/) application to make it resilient to any failure.
+> Run reliable background jobs in NestJS by adding DBOS durable workflows to your services, so interrupted work resumes after a crash or restart.
 
 # DBOS + Nest.js
+
+This guide shows you how to add DBOS durable workflows to your existing [Nest.js](https://nestjs.com/) application to make it resilient to any failure.
 
 :::info
 This example was bootstrapped with `nest new`.

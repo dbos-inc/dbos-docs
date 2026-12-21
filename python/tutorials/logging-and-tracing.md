@@ -1,9 +1,11 @@
 # Logging & Tracing
 
-> For convenience, DBOS provides a pre-configured logger for you to use available at [`DBOS.logger`](../reference/contexts.md#logger).
-> For example:
+> Add logging, OpenTelemetry tracing, and metrics to Python workflows and AI agents with DBOS to see what ran, how long it took, and what failed.
 
 ### Logging
+
+For convenience, DBOS provides a pre-configured logger for you to use available at [`DBOS.logger`](../reference/contexts.md#logger).
+For example:
 
 ```python
 DBOS.logger.info("Welcome to DBOS!")

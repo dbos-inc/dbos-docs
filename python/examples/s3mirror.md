@@ -1,6 +1,8 @@
 # S3 Mirror
 
-> S3Mirror is a DBOS-powered utility for performant, durable and observable data transfers between S3 buckets. This app was created in collaboration with Bristol Myers Squibb for reliable transfers of genomic datasets. Read our joint manuscript, including a performance benchmark, on bioRxiv [here](https://www.biorxiv.org/content/10.1101/2025.06.13.657723v1).
+> Copy large datasets between S3 buckets in parallel with a Python application whose transfers are durable and observable, built with DBOS workflows and queues.
+
+S3Mirror is a DBOS-powered utility for performant, durable and observable data transfers between S3 buckets. This app was created in collaboration with Bristol Myers Squibb for reliable transfers of genomic datasets. Read our joint manuscript, including a performance benchmark, on bioRxiv [here](https://www.biorxiv.org/content/10.1101/2025.06.13.657723v1).
 
 Structurally, the app uses a "fanout" pattern. A transfer starts with a list of files. We use a DBOS queue to process the files as independent tasks. We configure the queue to tune the number of simultaneous API calls we submit to S3 - to achieve peak performance without exceeding the limit. On DBOS Cloud Pro, the app auto-scales based on queue length, automatically launching new VMs to speed up large transfers. Each file is processed as a separate Step, which the queue automatically wraps in its own Workflow. This means that, if the app crashes and restarts, the transfer resumes only the files that have not yet completed. Meanwhile, the [DBOS workflow management API](../tutorials/workflow-management.md) makes it effortless to determine the state of each file at any point. So the app offers instant file-wise transfer observability. 
 

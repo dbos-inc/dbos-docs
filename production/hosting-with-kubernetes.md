@@ -1,7 +1,9 @@
 # Deploying With Kubernetes
 
-> This guide covers deploying a DBOS application on Kubernetes.
-> It walks through DBOS-specific deployment concepts, then provides a full walkthrough covering infrastructure, secrets, database migrations, application deployment, and autoscaling.
+> Deploy durable workflows on Kubernetes with DBOS, covering migrations, availability, code upgrades, and KEDA autoscaling, with an AWS EKS walkthrough.
+
+This guide covers deploying a DBOS application on Kubernetes.
+It walks through DBOS-specific deployment concepts, then provides a full walkthrough covering infrastructure, secrets, database migrations, application deployment, and autoscaling.
 
 The Kubernetes manifests are portable to any conformant cluster.
 

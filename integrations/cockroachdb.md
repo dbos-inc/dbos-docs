@@ -1,6 +1,8 @@
 # CockroachDB
 
-> Here's how to connect your DBOS application running on your computer or cloud environment to your CockroachDB database.
+> Run durable workflows on CockroachDB by using it as the DBOS system database in Python, TypeScript, or Go applications.
+
+Here's how to connect your DBOS application running on your computer or cloud environment to your CockroachDB database.
 
 **Python**
 

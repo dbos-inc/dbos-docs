@@ -1,8 +1,10 @@
 # Scheduling Workflows
 
-> You can schedule DBOS [workflows](./workflow-tutorial.md) to run on a cron schedule.
-> Schedules are stored in the database and can be created, paused, resumed, and deleted at runtime.
-> Each time a schedule fires, its workflow is executed by exactly one worker process.
+> Run Rust cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
+
+You can schedule DBOS [workflows](./workflow-tutorial.md) to run on a cron schedule.
+Schedules are stored in the database and can be created, paused, resumed, and deleted at runtime.
+Each time a schedule fires, its workflow is executed by exactly one worker process.
 
 To schedule a workflow, first define a workflow whose input is a [`ScheduledWorkflowInput`](https://docs.rs/dbos/latest/dbos/struct.ScheduledWorkflowInput.html).
 It carries the cron tick the run is for (`scheduled_time`) and a `context` value attached to the schedule, whose type you choose:

@@ -1,11 +1,6 @@
 # DBOS Methods & Variables
 
-> ```typescript
-> static startWorkflow<Args extends unknown[], Return>(
->   target: (...args: Args) => Promise<Return>,
->   params?: StartWorkflowParams,
-> ): (...args: Args) => Promise<WorkflowHandle<Return>>;
-> ```
+> API reference for the DBOS TypeScript methods that start and manage workflows, send messages, publish events, sleep durably, and create schedules.
 
 ## DBOS Methods
 

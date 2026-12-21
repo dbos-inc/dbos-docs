@@ -1,6 +1,8 @@
 # Add DBOS To Your App
 
-> This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-py) library to your existing application to **durably execute** it and make it resilient to any failure.
+> Add durable workflows to an existing Python application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
+
+This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-py) library to your existing application to **durably execute** it and make it resilient to any failure.
 
 ### 1. Install DBOS
 `pip install` DBOS into your application.

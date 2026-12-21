@@ -1,9 +1,11 @@
 # Logging & Tracing
 
-> For convenience, DBOS provides a logging facility accessed via [`DBOS.logger`](../reference/methods.md#dboslogger).
-> For example:
+> Add logging, OpenTelemetry tracing, and metrics to TypeScript workflows and AI agents with DBOS to see what ran, how long it took, and what failed.
 
 ### Logging
+
+For convenience, DBOS provides a logging facility accessed via [`DBOS.logger`](../reference/methods.md#dboslogger).
+For example:
 
 ```javascript
 DBOS.logger.info("Welcome to DBOS!");

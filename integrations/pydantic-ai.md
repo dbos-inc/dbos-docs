@@ -1,8 +1,10 @@
 # Pydantic AI
 
-> [Pydantic AI](https://ai.pydantic.dev/) is a Python agent framework for building production-grade applications and workflows powered by Generative AI.
+> Build durable Pydantic AI agents with DBOS that keep their progress through API failures and restarts and support human-in-the-loop approval.
 
 #  Use DBOS With Pydantic AI
+
+[Pydantic AI](https://ai.pydantic.dev/) is a Python agent framework for building production-grade applications and workflows powered by Generative AI.
 
 :::info
 

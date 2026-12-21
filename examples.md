@@ -1,6 +1,6 @@
 # DBOS Examples
 
-> Example applications built with DBOS
+> Example applications built with DBOS, including AI agents, human-in-the-loop approval, document pipelines, queue workers, and fault-tolerant checkout.
 
 # Featured Examples
 

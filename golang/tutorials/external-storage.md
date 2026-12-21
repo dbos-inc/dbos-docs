@@ -1,6 +1,6 @@
 # External Storage
 
-> Keep large objects in S3 or on disk and pass small references between Go workflows and steps.
+> Handle large files and datasets in Go workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
 
 :::info
 External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.

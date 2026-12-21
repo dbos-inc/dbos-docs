@@ -1,8 +1,10 @@
 # Kotlin Extensions
 
-> DBOS ships Kotlin extension functions on the `DBOS` class in the `dev.dbos.transact` package.
-> They place the lambda argument last so Kotlin's trailing lambda syntax works naturally.
-> All extensions are `@JvmSynthetic` and invisible to Java callers.
+> API reference for the DBOS Kotlin extension functions, which run steps and start workflows using trailing lambda syntax.
+
+DBOS ships Kotlin extension functions on the `DBOS` class in the `dev.dbos.transact` package.
+They place the lambda argument last so Kotlin's trailing lambda syntax works naturally.
+All extensions are `@JvmSynthetic` and invisible to Java callers.
 
 ## Extensions
 

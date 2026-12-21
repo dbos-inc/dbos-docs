@@ -1,6 +1,6 @@
 # Using DBOS with Kotlin
 
-> Write DBOS workflows and steps in Kotlin using idiomatic trailing lambda syntax.
+> Write durable workflows and steps in Kotlin with DBOS, using the Java library and its Kotlin extension functions.
 
 DBOS works with Kotlin out of the box — all Java APIs are accessible from Kotlin.
 The `transact` artifact also ships Kotlin extension functions that make the most common calls idiomatic by placing the lambda last, enabling Kotlin's trailing lambda syntax.

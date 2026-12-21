@@ -1,8 +1,10 @@
 # External Storage
 
-> :::info
-> External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
-> :::
+> Handle large files and datasets in TypeScript workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
+
+:::info
+External storage is part of the [DBOS Enterprise Extensions](../../enterprise-extensions.md) package.
+:::
 
 DBOS checkpoints workflow inputs, step outputs, and workflow outputs in your system database, which isn't a good fit for large objects such as files or datasets.
 With **external storage**, you keep large objects in a separate store such as [Amazon S3](https://aws.amazon.com/s3/) and checkpoint only a small reference to each one.

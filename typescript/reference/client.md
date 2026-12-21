@@ -1,8 +1,10 @@
 # DBOS Client
 
-> `DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
-> `DBOSClient` includes methods similar to `DBOS`
-> that can be used outside of a DBOS application, such as `enqueue` or `getEvent`.
+> API reference for DBOSClient in TypeScript, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
+
+`DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
+`DBOSClient` includes methods similar to `DBOS`
+that can be used outside of a DBOS application, such as `enqueue` or `getEvent`.
 
 :::note 
 `DBOSClient` is included in the `@dbos-inc/dbos-sdk` package, the same package used by DBOS applications.

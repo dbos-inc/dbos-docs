@@ -1,7 +1,9 @@
 # Upgrading to 3.0
 
-> DBOS Python 3.0 removes features that were deprecated in DBOS 2.x.
-> This guide describes each removed feature and what to replace it with, as well as how to safely upgrade a running application.
+> Upgrade a running application to DBOS Python 3.0, with each removed feature, what replaces it, and how to roll out the new version safely.
+
+DBOS Python 3.0 removes features that were deprecated in DBOS 2.x.
+This guide describes each removed feature and what to replace it with, as well as how to safely upgrade a running application.
 
 ## Upgrading a Running Application
 

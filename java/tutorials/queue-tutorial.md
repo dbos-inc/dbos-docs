@@ -1,7 +1,9 @@
 # Queues & Concurrency
 
-> You can use queues to run many workflows at once with managed concurrency.
-> Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
+> Run Java background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no broker.
+
+You can use queues to run many workflows at once with managed concurrency.
+Queues provide _flow control_, letting you manage how many workflows run at once or how often workflows are started.
 
 Register a queue with [`dbos.registerQueue`](../reference/queues.md#dbosregisterqueue), specifying its name and options.
 Queues must be registered **after** [`dbos.launch()`](../reference/lifecycle.md).

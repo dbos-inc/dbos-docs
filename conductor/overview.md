@@ -1,7 +1,9 @@
 # DBOS Conductor Overview
 
-> When operating DBOS durable workflows in production, we strongly recommend connecting your application to Conductor.
-> Conductor is the control plane for your durable workflows, providing:
+> DBOS Conductor is a control plane for durable workflows that adds automatic recovery across servers, observability dashboards, and workflow management.
+
+When operating DBOS durable workflows in production, we strongly recommend connecting your application to Conductor.
+Conductor is the control plane for your durable workflows, providing:
 
 - [**High availability**](./distributed-recovery.md): In a distributed environment with many executors running durable workflows, Conductor automatically detects when a workflow is interrupted (for example, if its executor disconnects or crashes) and recovers the workflow to another healthy executor.
 - [**Workflow and queue observability**](./workflow-management.md): Conductor provides dashboards of all active and past workflows and all queued tasks as well as real-time workflow visualization, scaling to billions of workflows.

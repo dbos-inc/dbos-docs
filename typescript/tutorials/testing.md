@@ -1,6 +1,8 @@
 # Testing & Mocking
 
-> You can test DBOS workflows and steps using any JavaScript or TypeScript testing framework, like [Jest](https://jestjs.io/) or [Vitest](https://vitest.dev/).
+> Test DBOS workflows and steps in TypeScript with Jest or Vitest, using unit tests with mocks or integration tests against a real database.
+
+You can test DBOS workflows and steps using any JavaScript or TypeScript testing framework, like [Jest](https://jestjs.io/) or [Vitest](https://vitest.dev/).
 
 The functions underlying your steps are ordinary functions that can be tested directly, without any DBOS-specific infrastructure (calling them as DBOS steps, such as through `DBOS.runStep`, requires DBOS to be launched).
 Thus, this guide will focus on testing workflows.

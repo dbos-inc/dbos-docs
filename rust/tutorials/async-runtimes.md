@@ -1,7 +1,9 @@
 # Async Runtimes
 
-> DBOS for Rust runs on [Tokio](https://tokio.rs) by default, and also on [smol](https://github.com/smol-rs/smol) and [async-global-executor](https://github.com/async-rs/async-global-executor).
-> Each runtime is a Cargo feature of the `dbos` crate:
+> Run DBOS durable workflows in Rust on Tokio, smol, or async-global-executor, and choose the runtime with a Cargo feature.
+
+DBOS for Rust runs on [Tokio](https://tokio.rs) by default, and also on [smol](https://github.com/smol-rs/smol) and [async-global-executor](https://github.com/async-rs/async-global-executor).
+Each runtime is a Cargo feature of the `dbos` crate:
 
 | Feature | Runtime |
 |---|---|

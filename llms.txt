@@ -26,249 +26,249 @@ DBOS supports Python, TypeScript, Go, Java, and Rust. Every page linked below is
 ## Architecture and Core Concepts
 
 - [DBOS Architecture](https://docs.dbos.dev/architecture.md): Learn how DBOS checkpoints workflow progress in Postgres, recovers interrupted executions, and scales with your database.
-- [DBOS System Database](https://docs.dbos.dev/explanations/system-tables.md): DBOS system database reference
-- [Sharing a System Database](https://docs.dbos.dev/explanations/sharing-a-system-database.md): Multiple DBOS applications, potentially in different languages, can share a single system database.
-- [Concurrent Executions](https://docs.dbos.dev/explanations/concurrent-executions.md): How DBOS detects concurrent executions of the same workflow and converges every observer on a single recorded outcome
-- [Cross-Language Interaction](https://docs.dbos.dev/explanations/portable-workflows.md): DBOS applications and clients in different languages can interoperate using portable JSON serialization
-- [Comparing DBOS and Temporal](https://docs.dbos.dev/explanations/comparing-temporal.md): DBOS and Temporal both provide durable workflows.
-- [Migrating From Temporal](https://docs.dbos.dev/explanations/migrating-from-temporal.md): This guide explains how to migrate a Temporal application to DBOS, with a focus on how each major Temporal feature translates to DBOS.
+- [DBOS System Database](https://docs.dbos.dev/explanations/system-tables.md): Reference for the Postgres tables where DBOS stores workflows, steps, queues, and schedules, plus the SQL functions for starting workflows from triggers.
+- [Sharing a System Database](https://docs.dbos.dev/explanations/sharing-a-system-database.md): Run several DBOS applications, even in different languages, on one Postgres system database, and call one application's workflows from another.
+- [Concurrent Executions](https://docs.dbos.dev/explanations/concurrent-executions.md): What happens if two servers run the same durable workflow at once, and how DBOS detects it so that every observer sees a single recorded result.
+- [Cross-Language Interaction](https://docs.dbos.dev/explanations/portable-workflows.md): Start and message durable workflows across Python, TypeScript, Go, Java, and Rust applications using the portable JSON serialization format in DBOS.
+- [Comparing DBOS and Temporal](https://docs.dbos.dev/explanations/comparing-temporal.md): How DBOS compares with Temporal for durable workflows. DBOS is a Postgres-backed library, while Temporal is a separate orchestration service you must run.
+- [Migrating From Temporal](https://docs.dbos.dev/explanations/migrating-from-temporal.md): Migrate a Temporal application to DBOS, with a mapping from activities, signals, queries, task queues, and timers to their DBOS equivalents.
 
 ## Python
 
-- [Learn DBOS Python](https://docs.dbos.dev/python/programming-guide.md): This guide shows you how to use DBOS to build Python apps that are resilient to any failure.
-- [Add DBOS to an Existing Python App](https://docs.dbos.dev/python/integrating-dbos.md): This guide shows you how to add the open-source DBOS Transact library to your existing application to durably execute it and make it resilient to any failure.
-- [Python Durable Workflows](https://docs.dbos.dev/python/tutorials/workflow-tutorial.md): Workflows provide durable execution so you can write programs that are resilient to any failure.
-- [Durable Objects in Python](https://docs.dbos.dev/python/tutorials/durable-objects.md): Build long-lived, addressable entities such as AI agents with durable objects, whose state is stored in Postgres and whose methods are durable workflows.
-- [Python Workflow Steps and Retries](https://docs.dbos.dev/python/tutorials/step-tutorial.md): When using DBOS workflows, you should annotate any function that performs complex operations or accesses external APIs or services as a step.
-- [Transactions & Datasources in Python](https://docs.dbos.dev/python/tutorials/transaction-tutorial.md): Learn how to perform database operations
-- [Python Durable Task Queues](https://docs.dbos.dev/python/tutorials/queue-tutorial.md): You can use queues to run many workflows at once with managed concurrency.
-- [Python Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/python/tutorials/workflow-communication.md): DBOS provides a few different ways to communicate with your workflows.
-- [Python Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/python/tutorials/workflow-management.md): You can view and manage your durable workflow executions via the DBOS Console, programmatically, or via command line.
-- [Upgrading Python Workflow Code](https://docs.dbos.dev/python/tutorials/upgrading-workflows.md): One challenge you may encounter when operating long-running durable workflows in production is how to deploy breaking changes without disrupting in-progress workflows.
-- [Python Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/python/tutorials/scheduled-workflows.md): You can schedule DBOS workflows to run on a cron schedule.
-- [Logging & Tracing in Python](https://docs.dbos.dev/python/tutorials/logging-and-tracing.md): Logging
-- [Integrating with Kafka in Python](https://docs.dbos.dev/python/tutorials/kafka-integration.md): Overview of using DBOS with Kafka
-- [Authentication and Authorization in Python](https://docs.dbos.dev/python/tutorials/authentication-authorization.md): Use declarative security and authentication middleware in DBOS
-- [Testing Python DBOS Apps](https://docs.dbos.dev/python/tutorials/testing.md): Testing DBOS Functions
-- [Sharding in Python](https://docs.dbos.dev/python/tutorials/sharding.md): Sharding is part of the DBOS Enterprise Extensions package and requires a DBOS Enterprise plan.
-- [External Storage in Python](https://docs.dbos.dev/python/tutorials/external-storage.md): External storage is part of the DBOS Enterprise Extensions package.
-- [Workflow Archiving in Python](https://docs.dbos.dev/python/tutorials/workflow-archiving.md): Workflow archiving is part of the DBOS Enterprise Extensions package, available in Python and TypeScript.
-- [Upgrading to 3.0 (DBOS Python)](https://docs.dbos.dev/python/upgrading.md): DBOS Python 3.0 removes features that were deprecated in DBOS 2.x.
+- [Learn DBOS Python](https://docs.dbos.dev/python/programming-guide.md): Learn to build crash-proof Python applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+- [Add DBOS to an Existing Python App](https://docs.dbos.dev/python/integrating-dbos.md): Add durable workflows to an existing Python application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
+- [Python Durable Workflows](https://docs.dbos.dev/python/tutorials/workflow-tutorial.md): Write durable workflows in Python with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+- [Durable Objects in Python](https://docs.dbos.dev/python/tutorials/durable-objects.md): Build long-lived AI agents, user sessions, and other stateful entities in Python with DBOS durable objects, which keep their state in Postgres.
+- [Python Workflow Steps and Retries](https://docs.dbos.dev/python/tutorials/step-tutorial.md): Call APIs and LLMs reliably from Python workflows with DBOS steps, which save their results and retry failures with exponential backoff.
+- [Transactions & Datasources in Python](https://docs.dbos.dev/python/tutorials/transaction-tutorial.md): Run database transactions exactly once inside Python workflows with DBOS datasources for PostgreSQL and SQLite, even if the process crashes.
+- [Python Durable Task Queues](https://docs.dbos.dev/python/tutorials/queue-tutorial.md): Run Python background tasks on a Postgres-backed queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis or broker.
+- [Python Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/python/tutorials/workflow-communication.md): Send messages to running Python workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
+- [Python Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/python/tutorials/workflow-management.md): List, inspect, cancel, resume, fork, and rewind Python durable workflows with DBOS, from code, the command line, or the DBOS Console.
+- [Upgrading Python Workflow Code](https://docs.dbos.dev/python/tutorials/upgrading-workflows.md): Deploy breaking code changes without disrupting long-running Python workflows, using DBOS patching, automatic upgrades, and versioning.
+- [Python Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/python/tutorials/scheduled-workflows.md): Run Python cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
+- [Logging & Tracing in Python](https://docs.dbos.dev/python/tutorials/logging-and-tracing.md): Add logging, OpenTelemetry tracing, and metrics to Python workflows and AI agents with DBOS to see what ran, how long it took, and what failed.
+- [Integrating with Kafka in Python](https://docs.dbos.dev/python/tutorials/kafka-integration.md): Process Kafka messages in Python with exactly-once semantics by running a DBOS durable workflow per message, with ordering, batching, and consumer groups.
+- [Authentication and Authorization in Python](https://docs.dbos.dev/python/tutorials/authentication-authorization.md): Add authentication and role-based authorization to DBOS workflows in Python, using FastAPI middleware and declarative role checks.
+- [Testing Python DBOS Apps](https://docs.dbos.dev/python/tutorials/testing.md): Test DBOS workflows and steps in Python with pytest, by mocking dependencies or running against a real database.
+- [Sharding in Python](https://docs.dbos.dev/python/tutorials/sharding.md): Scale Python durable workflows beyond a single Postgres server by sharding the DBOS system database with Citus or PgDog.
+- [External Storage in Python](https://docs.dbos.dev/python/tutorials/external-storage.md): Handle large files and datasets in Python workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
+- [Workflow Archiving in Python](https://docs.dbos.dev/python/tutorials/workflow-archiving.md): Archive Python workflow history from Postgres to Parquet files in S3 with DBOS, then query, view, or re-import the archived workflows.
+- [Upgrading to 3.0 (DBOS Python)](https://docs.dbos.dev/python/upgrading.md): Upgrade a running application to DBOS Python 3.0, with each removed feature, what replaces it, and how to roll out the new version safely.
 - [DBOS Python SDK on GitHub](https://github.com/dbos-inc/dbos-transact-py): Source code for DBOS Transact Python.
 
 ## TypeScript
 
-- [Learn DBOS TypeScript](https://docs.dbos.dev/typescript/programming-guide.md): This guide shows you how to use DBOS to build TypeScript apps that are resilient to any failure.
-- [Add DBOS to an Existing TypeScript App](https://docs.dbos.dev/typescript/integrating-dbos.md): This guide shows you how to add the open-source DBOS Transact library to your existing application to durably execute it and make it resilient to any failure.
-- [TypeScript Durable Workflows](https://docs.dbos.dev/typescript/tutorials/workflow-tutorial.md): Workflows provide durable execution so you can write programs that are resilient to any failure.
-- [Durable Objects in TypeScript](https://docs.dbos.dev/typescript/tutorials/durable-objects.md): Build long-lived, addressable entities such as AI agents with durable objects, whose state is stored in Postgres and whose methods are durable workflows.
-- [TypeScript Workflow Steps and Retries](https://docs.dbos.dev/typescript/tutorials/step-tutorial.md): Learn how to communicate with external APIs and services
-- [Transactions & Datasources in TypeScript](https://docs.dbos.dev/typescript/tutorials/transaction-tutorial.md): Learn how to perform database operations
-- [TypeScript Durable Task Queues](https://docs.dbos.dev/typescript/tutorials/queue-tutorial.md): You can use queues to run many workflows at once with managed concurrency.
-- [TypeScript Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/typescript/tutorials/workflow-communication.md): DBOS provides a few different ways to communicate with your workflows.
-- [TypeScript Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/typescript/tutorials/workflow-management.md): You can view and manage your durable workflow executions via the DBOS Console, programmatically, or via command line.
-- [TypeScript Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/typescript/tutorials/scheduled-workflows.md): You can schedule DBOS workflows to run on a cron schedule.
-- [Kafka Integration in TypeScript](https://docs.dbos.dev/typescript/tutorials/externalmessages.md): In this guide, you'll learn how to use DBOS workflows to process Kafka messages with exactly-once semantics.
-- [Upgrading TypeScript Workflow Code](https://docs.dbos.dev/typescript/tutorials/upgrading-workflows.md): A challenge encountered when operating long-running durable workflows in production is how to deploy breaking changes without disrupting in-progress workflows.
-- [Logging & Tracing in TypeScript](https://docs.dbos.dev/typescript/tutorials/logging.md): Logging
-- [Testing TypeScript DBOS Apps](https://docs.dbos.dev/typescript/tutorials/testing.md): You can test DBOS workflows and steps using any JavaScript or TypeScript testing framework, like Jest or Vitest.
-- [Sharding in TypeScript](https://docs.dbos.dev/typescript/tutorials/sharding.md): Sharding is part of the DBOS Enterprise Extensions package and requires a DBOS Enterprise plan.
-- [External Storage in TypeScript](https://docs.dbos.dev/typescript/tutorials/external-storage.md): External storage is part of the DBOS Enterprise Extensions package.
-- [Workflow Archiving in TypeScript](https://docs.dbos.dev/typescript/tutorials/workflow-archiving.md): Workflow archiving is part of the DBOS Enterprise Extensions package, available in Python and TypeScript.
-- [Upgrading to 5.0 (DBOS TypeScript)](https://docs.dbos.dev/typescript/upgrading.md): DBOS TypeScript 5.0 removes features that were deprecated in DBOS TypeScript 4.x.
+- [Learn DBOS TypeScript](https://docs.dbos.dev/typescript/programming-guide.md): Learn to build crash-proof TypeScript applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+- [Add DBOS to an Existing TypeScript App](https://docs.dbos.dev/typescript/integrating-dbos.md): Add durable workflows to an existing Node.js or TypeScript application with the open-source DBOS library and Postgres.
+- [TypeScript Durable Workflows](https://docs.dbos.dev/typescript/tutorials/workflow-tutorial.md): Write durable workflows in TypeScript with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+- [Durable Objects in TypeScript](https://docs.dbos.dev/typescript/tutorials/durable-objects.md): Build long-lived AI agents, user sessions, and other stateful entities in TypeScript with DBOS durable objects, which keep their state in Postgres.
+- [TypeScript Workflow Steps and Retries](https://docs.dbos.dev/typescript/tutorials/step-tutorial.md): Call APIs and LLMs reliably from TypeScript workflows with DBOS steps, which save their results and retry failures with exponential backoff.
+- [Transactions & Datasources in TypeScript](https://docs.dbos.dev/typescript/tutorials/transaction-tutorial.md): Run database transactions inside TypeScript workflows with DBOS datasources for Knex, Drizzle, and other clients, committed together with a checkpoint.
+- [TypeScript Durable Task Queues](https://docs.dbos.dev/typescript/tutorials/queue-tutorial.md): Run Node.js and TypeScript background jobs on a Postgres-backed queue with DBOS, with concurrency limits, rate limits, priorities, and no Redis.
+- [TypeScript Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/typescript/tutorials/workflow-communication.md): Send messages to running TypeScript workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
+- [TypeScript Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/typescript/tutorials/workflow-management.md): List, inspect, cancel, resume, fork, and rewind TypeScript durable workflows with DBOS, from code, the command line, or the DBOS Console.
+- [TypeScript Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/typescript/tutorials/scheduled-workflows.md): Run Node.js and TypeScript cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
+- [Kafka Integration in TypeScript](https://docs.dbos.dev/typescript/tutorials/externalmessages.md): Process Kafka messages in Node.js and TypeScript with exactly-once semantics using DBOS durable workflows, with deduplication, ordering, and rate limits.
+- [Upgrading TypeScript Workflow Code](https://docs.dbos.dev/typescript/tutorials/upgrading-workflows.md): Deploy breaking code changes without disrupting long-running TypeScript workflows, using DBOS patching, automatic upgrades, and versioning.
+- [Logging & Tracing in TypeScript](https://docs.dbos.dev/typescript/tutorials/logging.md): Add logging, OpenTelemetry tracing, and metrics to TypeScript workflows and AI agents with DBOS to see what ran, how long it took, and what failed.
+- [Testing TypeScript DBOS Apps](https://docs.dbos.dev/typescript/tutorials/testing.md): Test DBOS workflows and steps in TypeScript with Jest or Vitest, using unit tests with mocks or integration tests against a real database.
+- [Sharding in TypeScript](https://docs.dbos.dev/typescript/tutorials/sharding.md): Scale TypeScript durable workflows beyond a single Postgres server by sharding the DBOS system database with Citus or PgDog.
+- [External Storage in TypeScript](https://docs.dbos.dev/typescript/tutorials/external-storage.md): Handle large files and datasets in TypeScript workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
+- [Workflow Archiving in TypeScript](https://docs.dbos.dev/typescript/tutorials/workflow-archiving.md): Archive TypeScript workflow history from Postgres to Parquet files in S3 with DBOS, then query, view, or re-import the archived workflows.
+- [Upgrading to 5.0 (DBOS TypeScript)](https://docs.dbos.dev/typescript/upgrading.md): Upgrade a running application to DBOS TypeScript 5.0, with each removed feature, what replaces it, and how to roll out the new version safely.
 - [DBOS TypeScript SDK on GitHub](https://github.com/dbos-inc/dbos-transact-ts): Source code for DBOS Transact TypeScript.
 
 ## Go
 
-- [Learn DBOS Go](https://docs.dbos.dev/golang/programming-guide.md): This guide shows you how to use DBOS to build Go apps that are resilient to any failure.
-- [Add DBOS to an Existing Go App](https://docs.dbos.dev/golang/integrating-dbos.md): This guide shows you how to add the open-source DBOS Transact library to your existing application to durably execute it and make it resilient to any failure.
-- [Go Durable Workflows](https://docs.dbos.dev/golang/tutorials/workflow-tutorial.md): Workflows provide durable execution so you can write programs that are resilient to any failure.
-- [Durable Objects in Go](https://docs.dbos.dev/golang/tutorials/durable-objects.md): Build long-lived, addressable entities in Go with durable objects. DBOS stores their state in the system database and runs their methods as workflows.
-- [Go Workflow Steps and Retries](https://docs.dbos.dev/golang/tutorials/step-tutorial.md): When using DBOS workflows, you should call any function that performs complex operations or accesses external APIs or services as a step.
-- [Transactions & Datasources in Go](https://docs.dbos.dev/golang/tutorials/transaction-tutorial.md): Learn how to perform database operations durably
-- [Go Durable Task Queues](https://docs.dbos.dev/golang/tutorials/queue-tutorial.md): You can use queues to run many workflows at once with managed concurrency.
-- [Go Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/golang/tutorials/workflow-communication.md): DBOS provides a few different ways to communicate with your workflows.
-- [Go Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/golang/tutorials/workflow-management.md): You can view and manage your durable workflow executions via the DBOS Console or programmatically.
-- [Go Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/golang/tutorials/scheduled-workflows.md): You can schedule DBOS workflows to run on a cron schedule.
-- [Upgrading Go Workflow Code](https://docs.dbos.dev/golang/tutorials/upgrading-workflows.md): A challenge encountered when operating long-running durable workflows in production is how to deploy breaking changes without disrupting in-progress workflows.
-- [Integrating with Kafka in Go](https://docs.dbos.dev/golang/tutorials/kafka-integration.md): Process Kafka messages with durable Go workflows and control ordering by topic or partition.
-- [Testing Go DBOS Apps](https://docs.dbos.dev/golang/tutorials/testing.md): Context is a fully mockable interface, which you manually mock, or can generate mocks using tools like mockery.
-- [Sharding in Go](https://docs.dbos.dev/golang/tutorials/sharding.md): Sharding is part of the DBOS Enterprise Extensions package and requires a DBOS Enterprise plan.
-- [External Storage in Go](https://docs.dbos.dev/golang/tutorials/external-storage.md): Keep large objects in S3 or on disk and pass small references between Go workflows and steps.
+- [Learn DBOS Go](https://docs.dbos.dev/golang/programming-guide.md): Learn to build crash-proof Go applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+- [Add DBOS to an Existing Go App](https://docs.dbos.dev/golang/integrating-dbos.md): Add durable workflows to an existing Go application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
+- [Go Durable Workflows](https://docs.dbos.dev/golang/tutorials/workflow-tutorial.md): Write durable workflows in Go with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+- [Durable Objects in Go](https://docs.dbos.dev/golang/tutorials/durable-objects.md): Build long-lived AI agents, user sessions, and other stateful entities in Go with DBOS durable objects, whose methods run as durable workflows.
+- [Go Workflow Steps and Retries](https://docs.dbos.dev/golang/tutorials/step-tutorial.md): Call APIs and LLMs reliably from Go workflows with DBOS steps, which save their results and retry failures with exponential backoff.
+- [Transactions & Datasources in Go](https://docs.dbos.dev/golang/tutorials/transaction-tutorial.md): Run database transactions exactly once inside Go workflows with DBOS datasources, even if your program crashes and the workflow is recovered.
+- [Go Durable Task Queues](https://docs.dbos.dev/golang/tutorials/queue-tutorial.md): Run Go background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis.
+- [Go Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/golang/tutorials/workflow-communication.md): Send messages to running Go workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
+- [Go Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/golang/tutorials/workflow-management.md): List, visualize, cancel, resume, fork, and rewind Go durable workflows with DBOS, from code or the DBOS Console.
+- [Go Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/golang/tutorials/scheduled-workflows.md): Run Go cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in the database.
+- [Upgrading Go Workflow Code](https://docs.dbos.dev/golang/tutorials/upgrading-workflows.md): Deploy breaking code changes without disrupting long-running Go workflows, using DBOS patching, automatic upgrades, and versioning.
+- [Integrating with Kafka in Go](https://docs.dbos.dev/golang/tutorials/kafka-integration.md): Process Kafka messages in Go with DBOS durable workflows, so redelivered messages don't start duplicate work, and control ordering by topic or partition.
+- [Testing Go DBOS Apps](https://docs.dbos.dev/golang/tutorials/testing.md): Unit test DBOS workflows in Go by mocking the DBOS context with mockery, including steps, child workflows, and workflow management calls.
+- [Sharding in Go](https://docs.dbos.dev/golang/tutorials/sharding.md): Scale Go durable workflows beyond a single Postgres server by sharding the DBOS system database with Citus or PgDog.
+- [External Storage in Go](https://docs.dbos.dev/golang/tutorials/external-storage.md): Handle large files and datasets in Go workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
 - [Upgrading (DBOS Go)](https://docs.dbos.dev/golang/upgrading.md): Upgrade DBOS Transact for Go, check workflow replay compatibility, and review changes to APIs and queue behavior.
 - [DBOS Go SDK on GitHub](https://github.com/dbos-inc/dbos-transact-golang): Source code for DBOS Transact Go.
 
 ## Java
 
-- [Learn DBOS Java](https://docs.dbos.dev/java/programming-guide.md): This guide shows you how to use DBOS to build Java apps that are resilient to any failure.
-- [Add DBOS to an Existing Java App](https://docs.dbos.dev/java/integrating-dbos.md): This guide shows you how to add the open-source DBOS Transact library to your existing application to durably execute it and make it resilient to any failure.
-- [Java Durable Workflows](https://docs.dbos.dev/java/tutorials/workflow-tutorial.md): Workflows provide durable execution so you can write programs that are resilient to any failure.
-- [Java Workflow Steps and Retries](https://docs.dbos.dev/java/tutorials/step-tutorial.md): When using DBOS workflows, you should call any method that performs complex operations or accesses external APIs or services as a step.
-- [Transactional Steps in Java](https://docs.dbos.dev/java/tutorials/step-factory-tutorial.md): Regular DBOS steps checkpoint their output after the step body completes.
-- [Java Durable Task Queues](https://docs.dbos.dev/java/tutorials/queue-tutorial.md): You can use queues to run many workflows at once with managed concurrency.
-- [Java Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/java/tutorials/workflow-communication.md): DBOS provides a few different ways to communicate with your workflows.
-- [Java Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/java/tutorials/workflow-management.md): You can view and manage your durable workflow executions via the DBOS Console or programmatically.
-- [Upgrading Java Workflow Code](https://docs.dbos.dev/java/tutorials/upgrading-workflows.md): A challenge encountered when operating long-running durable workflows in production is how to deploy breaking changes without disrupting in-progress workflows.
-- [Java Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/java/tutorials/scheduled-workflows.md): Learn how to run DBOS workflows on a schedule.
-- [Workflows on Class Instances in Java](https://docs.dbos.dev/java/tutorials/workflow-classes.md): Register multiple instances of a workflow class to share logic with per-instance configuration.
-- [Spring Boot Integration in Java](https://docs.dbos.dev/java/tutorials/spring-boot-integration.md): Add DBOS durable workflows to a Spring Boot application.
-- [Using DBOS with Kotlin in Java](https://docs.dbos.dev/java/tutorials/kotlin.md): Write DBOS workflows and steps in Kotlin using idiomatic trailing lambda syntax.
-- [Testing Java DBOS Apps](https://docs.dbos.dev/java/tutorials/testing.md): Unit test DBOS workflows by mocking the DBOS instance.
-- [Upgrading (DBOS Java)](https://docs.dbos.dev/java/upgrading.md): Upgrading a Running Application
+- [Learn DBOS Java](https://docs.dbos.dev/java/programming-guide.md): Learn to build crash-proof Java applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+- [Add DBOS to an Existing Java App](https://docs.dbos.dev/java/integrating-dbos.md): Add durable workflows to an existing Java application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
+- [Java Durable Workflows](https://docs.dbos.dev/java/tutorials/workflow-tutorial.md): Write durable workflows in Java with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+- [Java Workflow Steps and Retries](https://docs.dbos.dev/java/tutorials/step-tutorial.md): Call APIs and LLMs reliably from Java workflows with DBOS steps, which save their results and can retry failures automatically.
+- [Transactional Steps in Java](https://docs.dbos.dev/java/tutorials/step-factory-tutorial.md): Run database transactions exactly once inside Java workflows with DBOS transactional steps for JDBC, Jdbi, jOOQ, and Spring.
+- [Java Durable Task Queues](https://docs.dbos.dev/java/tutorials/queue-tutorial.md): Run Java background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no broker.
+- [Java Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/java/tutorials/workflow-communication.md): Send messages to running Java workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
+- [Java Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/java/tutorials/workflow-management.md): List, inspect, cancel, resume, fork, and rewind Java durable workflows with DBOS, from code or the DBOS Console.
+- [Upgrading Java Workflow Code](https://docs.dbos.dev/java/tutorials/upgrading-workflows.md): Deploy breaking code changes without disrupting long-running Java workflows, using DBOS patching and versioning.
+- [Java Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/java/tutorials/scheduled-workflows.md): Run Java cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules that survive restarts.
+- [Workflows on Class Instances in Java](https://docs.dbos.dev/java/tutorials/workflow-classes.md): Run the same Java workflow class with different configurations, such as one per tenant or API endpoint, by registering named instances with DBOS.
+- [Spring Boot Integration in Java](https://docs.dbos.dev/java/tutorials/spring-boot-integration.md): Add durable workflows and reliable background jobs to a Spring Boot application with the DBOS starter and Postgres.
+- [Using DBOS with Kotlin in Java](https://docs.dbos.dev/java/tutorials/kotlin.md): Write durable workflows and steps in Kotlin with DBOS, using the Java library and its Kotlin extension functions.
+- [Testing Java DBOS Apps](https://docs.dbos.dev/java/tutorials/testing.md): Unit test DBOS workflows in Java by mocking DBOS with Mockito, without a database, and run integration tests with Spring Boot or Postgres.
+- [Upgrading (DBOS Java)](https://docs.dbos.dev/java/upgrading.md): Upgrade DBOS Transact for Java, with the changes in each release, rolling upgrade steps, and code changes that may be required.
 - [DBOS Java SDK on GitHub](https://github.com/dbos-inc/dbos-transact-java): Source code for DBOS Transact Java.
 
 ## Rust
 
-- [Learn DBOS Rust](https://docs.dbos.dev/rust/programming-guide.md): DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.
-- [Add DBOS to an Existing Rust App](https://docs.dbos.dev/rust/integrating-dbos.md): DBOS Transact for Rust 0.7 is expected to be the final release before 1.0.
-- [Rust Durable Workflows](https://docs.dbos.dev/rust/tutorials/workflow-tutorial.md): Workflows provide durable execution so you can write programs that are resilient to any failure.
-- [Rust Workflow Steps and Retries](https://docs.dbos.dev/rust/tutorials/step-tutorial.md): When using DBOS workflows, you should call any function that performs complex operations or accesses external APIs or services as a step.
-- [Rust Durable Task Queues](https://docs.dbos.dev/rust/tutorials/queue-tutorial.md): You can use queues to run many workflows at once with managed concurrency.
-- [Rust Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/rust/tutorials/workflow-communication.md): DBOS provides a few different ways to communicate with your workflows.
-- [Rust Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/rust/tutorials/workflow-management.md): You can view and manage your durable workflow executions programmatically.
-- [Rust Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/rust/tutorials/scheduled-workflows.md): You can schedule DBOS workflows to run on a cron schedule.
-- [Upgrading Rust Workflow Code](https://docs.dbos.dev/rust/tutorials/upgrading-workflows.md): A challenge encountered when operating long-running durable workflows in production is how to deploy breaking changes without disrupting in-progress workflows.
-- [Serialization in Rust](https://docs.dbos.dev/rust/tutorials/serialization.md): DBOS records workflow inputs and results, step results, events, messages and stream values in the system database.
-- [External Storage in Rust](https://docs.dbos.dev/rust/tutorials/external-storage.md): Keep large objects in S3 or on disk and pass small references between Rust workflows and steps.
-- [Async Runtimes in Rust](https://docs.dbos.dev/rust/tutorials/async-runtimes.md): DBOS for Rust runs on Tokio by default, and also on smol and async-global-executor.
-- [Testing Rust DBOS Apps](https://docs.dbos.dev/rust/tutorials/testing.md): A DBOS workflow is an ordinary async fn, so you can test it at two levels: as plain code, without a database, and as a durable workflow, against a real Postgres.
+- [Learn DBOS Rust](https://docs.dbos.dev/rust/programming-guide.md): Learn to build crash-proof Rust applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
+- [Add DBOS to an Existing Rust App](https://docs.dbos.dev/rust/integrating-dbos.md): Add durable workflows to an existing Rust application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
+- [Rust Durable Workflows](https://docs.dbos.dev/rust/tutorials/workflow-tutorial.md): Write durable workflows in Rust with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+- [Rust Workflow Steps and Retries](https://docs.dbos.dev/rust/tutorials/step-tutorial.md): Call APIs and LLMs reliably from Rust workflows with DBOS steps, which save their results and retry failures with exponential backoff.
+- [Rust Durable Task Queues](https://docs.dbos.dev/rust/tutorials/queue-tutorial.md): Run Rust background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis.
+- [Rust Workflow Communication (Messages, Events, and Streams)](https://docs.dbos.dev/rust/tutorials/workflow-communication.md): Send messages to running Rust workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
+- [Rust Workflow Management (List, Cancel, Resume, Fork)](https://docs.dbos.dev/rust/tutorials/workflow-management.md): List, tag, cancel, resume, fork, rewind, and delete Rust durable workflows with DBOS, from your application or a separate client.
+- [Rust Workflow Scheduling and Cron Jobs](https://docs.dbos.dev/rust/tutorials/scheduled-workflows.md): Run Rust cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
+- [Upgrading Rust Workflow Code](https://docs.dbos.dev/rust/tutorials/upgrading-workflows.md): Deploy breaking code changes without disrupting long-running Rust workflows, using DBOS patching, automatic upgrades, and versioning.
+- [Serialization in Rust](https://docs.dbos.dev/rust/tutorials/serialization.md): Choose how DBOS for Rust serializes workflow data with Serde, share workflows across languages with portable JSON, or encrypt it with a custom serializer.
+- [External Storage in Rust](https://docs.dbos.dev/rust/tutorials/external-storage.md): Handle large files and datasets in Rust workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
+- [Async Runtimes in Rust](https://docs.dbos.dev/rust/tutorials/async-runtimes.md): Run DBOS durable workflows in Rust on Tokio, smol, or async-global-executor, and choose the runtime with a Cargo feature.
+- [Testing Rust DBOS Apps](https://docs.dbos.dev/rust/tutorials/testing.md): Test DBOS workflows in Rust as plain async functions without a database, or as durable workflows against a real Postgres database.
 - [DBOS Rust SDK on GitHub](https://github.com/dbos-inc/dbos-transact-rust): Source code for DBOS Transact Rust.
 
 ## Building Durable AI Agents
 
-- [AI Quickstart](https://docs.dbos.dev/ai/ai-quickstart.md): You can integrate DBOS durable workflows with your AI agents (or other AI systems) to make them reliable, observable, and resilient to failures.
+- [AI Quickstart](https://docs.dbos.dev/ai/ai-quickstart.md): Make AI agents recover from crashes and restarts with DBOS durable workflows, in plain Python or TypeScript or with Pydantic AI, OpenAI Agents, and other frameworks.
 - [Long-Lived, Stateful Agents](https://docs.dbos.dev/ai/stateful-agents.md): Build long-lived AI agents that remember everything across conversations and process their messages one at a time, using DBOS durable objects.
-- [Observability & Reproducibility](https://docs.dbos.dev/ai/debugging.md): One of the most common problems you encounter building and operating agents is debugging failures, particularly those caused by unexpected agent behavior.
-- [Reliable Human-in-the-Loop](https://docs.dbos.dev/ai/hitl.md): Many agents need a human in the loop for decisions that are too important to fully trust an LLM.
-- [Streaming Responses](https://docs.dbos.dev/ai/streaming.md): AI agents often need to stream output to clients in real time, for example, to display LLM output as it is generated, surface intermediate tool results, or report the progress of a long-running task.
-- [Parallelizing & Scaling Agents](https://docs.dbos.dev/ai/distributing-agents.md): AI agents and applications often need to run many tasks in parallel.
+- [Observability & Reproducibility](https://docs.dbos.dev/ai/debugging.md): Debug and observe AI agents in production by reviewing every recorded step, then reproduce a failure by forking the DBOS workflow from the step that went wrong.
+- [Reliable Human-in-the-Loop](https://docs.dbos.dev/ai/hitl.md): Build human-in-the-loop AI agents that wait hours or days for approval and survive restarts while they wait, using DBOS durable workflows and messages.
+- [Streaming Responses](https://docs.dbos.dev/ai/streaming.md): Stream LLM output and agent progress to clients in real time with DBOS durable streams, which are saved so readers can continue after a server restart.
+- [Parallelizing & Scaling Agents](https://docs.dbos.dev/ai/distributing-agents.md): Run many AI agents and tool calls in parallel across servers and control LLM rate limits and concurrency, using DBOS durable queues.
 
 ## Deploying to Production
 
-- [Production Checklist](https://docs.dbos.dev/production/checklist.md): This page describes best practices you should follow when operating a DBOS application in production.
-- [Workflow Recovery](https://docs.dbos.dev/production/workflow-recovery.md): When the execution of a durable workflow is interrupted (for example, if its executor is restarted, interrupted, or crashes), the workflow must be recovered so it resumes from its last completed step.
-- [Deploying With Kubernetes](https://docs.dbos.dev/production/hosting-with-kubernetes.md): This guide covers deploying a DBOS application on Kubernetes.
-- [Deploying With Google Cloud Run](https://docs.dbos.dev/production/hosting-with-cloud-run.md): This guide covers deploying a DBOS application to Google Cloud Run with a Cloud SQL for PostgreSQL database. It includes best practices for security, availability, and scalability. This guide assumes DBOS Conductor is...
+- [Production Checklist](https://docs.dbos.dev/production/checklist.md): Production checklist for durable workflows with DBOS, covering Postgres sizing and connections, scalability, availability, and safe library upgrades.
+- [Workflow Recovery](https://docs.dbos.dev/production/workflow-recovery.md): How DBOS recovers interrupted durable workflows after a crash or restart and resumes them from the last completed step, with or without DBOS Conductor.
+- [Deploying With Kubernetes](https://docs.dbos.dev/production/hosting-with-kubernetes.md): Deploy durable workflows on Kubernetes with DBOS, covering migrations, availability, code upgrades, and KEDA autoscaling, with an AWS EKS walkthrough.
+- [Deploying With Google Cloud Run](https://docs.dbos.dev/production/hosting-with-cloud-run.md): Deploy durable workflows and queue workers on Google Cloud Run with Cloud SQL for PostgreSQL and DBOS, including scaling and safe code upgrades.
 
 ## DBOS Enterprise Extensions
 
-- [DBOS Enterprise Extensions](https://docs.dbos.dev/enterprise-extensions.md): DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
+- [DBOS Enterprise Extensions](https://docs.dbos.dev/enterprise-extensions.md): DBOS Enterprise Extensions add features such as workflow suspension, sharding, archiving, and external storage to the open-source DBOS Transact library.
 
 ## DBOS Conductor
 
-- [DBOS Conductor Overview](https://docs.dbos.dev/conductor/overview.md): When operating DBOS durable workflows in production, we strongly recommend connecting your application to Conductor.
-- [Conductor Workflow Management](https://docs.dbos.dev/conductor/workflow-management.md): Workflow observability and management features are only available for applications connected to Conductor.
-- [Conductor Cross-App Communication](https://docs.dbos.dev/conductor/cross-app-communication.md): A DBOS application can interact with another DBOS application through Conductor, without access to that application's system database.
-- [Conductor Workflow Retention Policies](https://docs.dbos.dev/conductor/retention.md): If you are using Conductor, you can configure workflow history retention policies for your application from the Retention Policy page of the DBOS Console.
-- [Conductor Distributed Recovery](https://docs.dbos.dev/conductor/distributed-recovery.md): If your application is connected to DBOS Conductor, workflow recovery is automatic.
+- [DBOS Conductor Overview](https://docs.dbos.dev/conductor/overview.md): DBOS Conductor is a control plane for durable workflows that adds automatic recovery across servers, observability dashboards, and workflow management.
+- [Conductor Workflow Management](https://docs.dbos.dev/conductor/workflow-management.md): View, search, cancel, resume, and fork durable workflows from the DBOS Console, and inspect each workflow's steps to find out why it failed.
+- [Conductor Cross-App Communication](https://docs.dbos.dev/conductor/cross-app-communication.md): Start workflows and exchange messages between DBOS applications on separate networks or clouds through DBOS Conductor, without sharing database access.
+- [Conductor Workflow Retention Policies](https://docs.dbos.dev/conductor/retention.md): Control how long DBOS keeps completed workflow history in Postgres, and limit database disk usage, with time and row retention policies in DBOS Conductor.
+- [Conductor Distributed Recovery](https://docs.dbos.dev/conductor/distributed-recovery.md): How DBOS Conductor detects a failed or disconnected server and automatically recovers its durable workflows on another healthy executor.
 - [DBOS MCP Server](https://docs.dbos.dev/conductor/mcp.md): Connect AI coding agents to DBOS Conductor to inspect workflows, debug failures, and manage executions.
-- [Conductor Metrics](https://docs.dbos.dev/conductor/metrics.md): If you are using Conductor, you can scrape metrics about your applications' workflows, steps, and executors from a Prometheus-compatible endpoint.
-- [Conductor Alerting](https://docs.dbos.dev/conductor/alerting.md): If you are using Conductor, you can configure automatic alerts when certain failure conditions are met.
-- [Conductor Autoscaling and Version Management](https://docs.dbos.dev/conductor/autoscaling.md): Conductor lets you attach autoscaling policies to your applications. An autoscaling policy computes how many executors your application needs, per application version, to drain one of your application's queues. A common...
-- [Conductor Permissions and API Keys](https://docs.dbos.dev/conductor/permissions.md): DBOS Conductor controls access to your organization's applications, workflows, and settings using role-based access control (RBAC) for users and scoped API keys for applications and automation.
-- [Conductor Audit Logs](https://docs.dbos.dev/conductor/audit-logs.md): If you are using Conductor, you can retrieve an audit log of the mutating operations performed against your organization: registering and deleting applications, managing workflows and schedules, creating and revoking...
+- [Conductor Metrics](https://docs.dbos.dev/conductor/metrics.md): Monitor durable workflows, steps, and executors in Prometheus, Grafana, or any OpenMetrics-compatible tool with the DBOS Conductor metrics endpoint.
+- [Conductor Alerting](https://docs.dbos.dev/conductor/alerting.md): Get alerts when durable workflows fail, queues back up, or applications stop responding, using DBOS Conductor or your existing observability stack.
+- [Conductor Autoscaling and Version Management](https://docs.dbos.dev/conductor/autoscaling.md): Autoscale durable workflow workers by queue backlog with DBOS Conductor, for example with KEDA on Kubernetes, and size each application version separately.
+- [Conductor Permissions and API Keys](https://docs.dbos.dev/conductor/permissions.md): Control who can view and manage DBOS applications and workflows with role-based access control (RBAC), custom roles, and scoped API keys in DBOS Conductor.
+- [Conductor Audit Logs](https://docs.dbos.dev/conductor/audit-logs.md): See who changed what in your DBOS organization, and when, with an append-only audit log of workflow, API key, role, and settings changes in DBOS Conductor.
 - [Conductor Self-Hosting Guide](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor.md): Self-host DBOS Conductor and the DBOS Console. Try it locally with Docker Compose and a trial license key from dbosctl license-key create, connect your applications, and deploy to production with a production license...
 - [Deploying Conductor on Kubernetes](https://docs.dbos.dev/conductor/self-hosting/hosting-conductor-with-kubernetes.md): Deploy self-hosted DBOS Conductor and the DBOS Console on Kubernetes, covering the resources they need, authentication, the Ingress, and secrets such as the license key, with a full walkthrough on AWS EKS.
 - [Conductor Release Notes](https://docs.dbos.dev/conductor/self-hosting/release-notes.md): Release notes for the self-hosted DBOS Conductor image (dbosdev/conductor). Upgrading directly from any past version to any later version is always safe.
-- [Conductor API](https://docs.dbos.dev/conductor/reference/conductor-api.md): Conductor is the control plane for your durable workflows, and this HTTP API is how you drive it programmatically: register applications with Conductor and tune their settings, search workflows, cancel or fork them,...
-- [Conductor dbosctl CLI Reference](https://docs.dbos.dev/conductor/reference/dbosctl.md): dbosctl is a command-line client for the Conductor API. It manages workflows, queues, schedules, applications, workspaces, and API keys against DBOS-hosted Conductor or a self-hosted Conductor, with the target selected...
-- [Deploying to DBOS Cloud](https://docs.dbos.dev/conductor/reference/dbos-cloud/deploying-to-cloud.md): To use DBOS Cloud, please contact sales.
-- [DBOS Cloud: Application Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/application-management.md): Deploying Applications
-- [DBOS Cloud: Workflow Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/workflow-management.md): Viewing Workflows
-- [DBOS Cloud: Account Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/account-management.md): Learn how to manage DBOS Cloud users
-- [DBOS Cloud: Database Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/database-management.md): Learn how to manage DBOS Cloud database instances
-- [DBOS Cloud: Bringing Your Own Database](https://docs.dbos.dev/conductor/reference/dbos-cloud/byod-management.md): In this guide, you'll learn how to bring your own Postgres database instance to DBOS Cloud and deploy your applications to it.
-- [DBOS Cloud: Monitoring Your Applications](https://docs.dbos.dev/conductor/reference/dbos-cloud/monitoring-dashboard.md): The DBOS Cloud Console provides several tools to monitor your applications.
-- [DBOS Cloud: Export Logs and Traces](https://docs.dbos.dev/conductor/reference/dbos-cloud/otel-integration.md): This tutorial shows how to configure your DBOS Cloud application to export OpenTelemetry logs and traces to a third party observability service. If your service accepts the OTEL format, you can skip steps 1 and 2....
-- [DBOS Cloud: CI/CD Best Practices](https://docs.dbos.dev/conductor/reference/dbos-cloud/cicd.md): Staging and Production Environments
-- [DBOS Cloud: Workflow Retention Policies](https://docs.dbos.dev/conductor/reference/dbos-cloud/retention.md): You can configure workflow history retention policies for your application from the Retention Policy page of the DBOS Console.
-- [DBOS Cloud: Secrets and Environment Variables](https://docs.dbos.dev/conductor/reference/dbos-cloud/secrets.md): We recommend using secrets to securely manage your application's secrets and environment variables in DBOS Cloud.
-- [Cloud CLI Reference](https://docs.dbos.dev/conductor/reference/dbos-cloud/cloud-cli.md): DBOS Cloud CLI reference
+- [Conductor API](https://docs.dbos.dev/conductor/reference/conductor-api.md): HTTP API reference for DBOS Conductor. Manage applications, workflows, queues, schedules, alerts, roles, and API keys from your own code or scripts.
+- [Conductor dbosctl CLI Reference](https://docs.dbos.dev/conductor/reference/dbosctl.md): Command reference for dbosctl, the DBOS Conductor CLI for managing workflows, queues, schedules, applications, and API keys from the terminal.
+- [Deploying to DBOS Cloud](https://docs.dbos.dev/conductor/reference/dbos-cloud/deploying-to-cloud.md): Deploy a durable application to DBOS Cloud, a serverless platform with autoscaling, managed workflow recovery, and built-in observability.
+- [DBOS Cloud: Application Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/application-management.md): Deploy, update, scale, and delete applications on DBOS Cloud, manage application versions, and see how workflows recover after a restart.
+- [DBOS Cloud: Workflow Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/workflow-management.md): View, cancel, resume, and fork the durable workflows of an application running on DBOS Cloud from the DBOS Console.
+- [DBOS Cloud: Account Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/account-management.md): Create a DBOS Cloud account, authenticate from scripts and CI with refresh tokens, and invite or manage the users in your organization.
+- [DBOS Cloud: Database Management](https://docs.dbos.dev/conductor/reference/dbos-cloud/database-management.md): Provision Postgres database instances on DBOS Cloud, manage schemas and migrations, and destroy instances you no longer need.
+- [DBOS Cloud: Bringing Your Own Database](https://docs.dbos.dev/conductor/reference/dbos-cloud/byod-management.md): Connect your own Postgres database to DBOS Cloud and deploy durable applications that store their data and workflow state in it.
+- [DBOS Cloud: Monitoring Your Applications](https://docs.dbos.dev/conductor/reference/dbos-cloud/monitoring-dashboard.md): Monitor applications running on DBOS Cloud by viewing their logs and traces in the DBOS Cloud Console.
+- [DBOS Cloud: Export Logs and Traces](https://docs.dbos.dev/conductor/reference/dbos-cloud/otel-integration.md): Export OpenTelemetry logs and traces from a DBOS Cloud application to Datadog or another observability service that accepts OTLP.
+- [DBOS Cloud: CI/CD Best Practices](https://docs.dbos.dev/conductor/reference/dbos-cloud/cicd.md): Set up CI/CD for applications on DBOS Cloud, with separate staging and production environments and non-interactive authentication for deploys.
+- [DBOS Cloud: Workflow Retention Policies](https://docs.dbos.dev/conductor/reference/dbos-cloud/retention.md): Set how long DBOS Cloud keeps the history of completed workflows, by age or by number of rows, to control how much database storage it uses.
+- [DBOS Cloud: Secrets and Environment Variables](https://docs.dbos.dev/conductor/reference/dbos-cloud/secrets.md): Store API keys and environment variables securely as DBOS Cloud secrets, and import, list, or delete them from the command line.
+- [Cloud CLI Reference](https://docs.dbos.dev/conductor/reference/dbos-cloud/cloud-cli.md): Command reference for the DBOS Cloud CLI, covering login, Postgres database instances, application deploys, logs, versions, and secrets.
 
 ## Integrations
 
-- [OpenAI Agents SDK](https://docs.dbos.dev/integrations/openai-agents.md): You can use DBOS to add durable execution to an agent built with the OpenAI Agents SDK.
-- [Pydantic AI](https://docs.dbos.dev/integrations/pydantic-ai.md): Pydantic AI is a Python agent framework for building production-grade applications and workflows powered by Generative AI.
-- [LlamaIndex](https://docs.dbos.dev/integrations/llamaindex.md): LlamaIndex Workflows is a Python framework for orchestrating AI agents by composing steps and events into structured workflows.
-- [Google ADK](https://docs.dbos.dev/integrations/google-adk.md): You can use DBOS to add durable execution to an agent built with Google ADK.
-- [Vercel AI SDK](https://docs.dbos.dev/integrations/vercel-ai.md): You can use DBOS to add durable execution to agents built with the Vercel AI SDK through the @dbos-inc/vercel-ai package.
-- [Supabase](https://docs.dbos.dev/integrations/supabase.md): To learn more about how DBOS and Supabase are working together, check out this blog post!
-- [Supabase Edge Functions](https://docs.dbos.dev/integrations/supabase-edge-functions.md): You can use DBOS to add durable workflows, background jobs, or AI agents to your Supabase project.
-- [Vercel](https://docs.dbos.dev/integrations/vercel.md): You can use DBOS to add durable workflows, background jobs, or AI agents to your Next.js app hosted on Vercel.
-- [Lakebase](https://docs.dbos.dev/integrations/lakebase.md): Here's how to connect your DBOS application running on your computer or cloud environment to your Databricks Lakebase Postgres database.
-- [Neon](https://docs.dbos.dev/integrations/neon.md): Here's how to connect your DBOS application running on your computer or cloud environment to your Neon database.
-- [Prisma Postgres](https://docs.dbos.dev/integrations/prisma-postgres.md): Here's how to connect your DBOS application running on your computer or cloud environment to your Prisma Postgres database.
-- [Tiger Data](https://docs.dbos.dev/integrations/tigerdata.md): Here's how to connect your DBOS application running on your computer or cloud environment to a Postgres or TimescaleDB database running in Tiger Cloud (the makers of TimescaleDB).
-- [Logfire](https://docs.dbos.dev/integrations/logfire.md): Pydantic Logfire is an observability platform built on OpenTelemetry that makes it easy to monitor your application.
-- [Django](https://docs.dbos.dev/integrations/django.md): This guide shows you how to add DBOS durable workflows to your existing Django application to make it resilient to any failure.
-- [Next.js](https://docs.dbos.dev/integrations/nextjs.md): To learn how to run DBOS with Next.js on Vercel, see the Vercel integration guide.
-- [Nest.js](https://docs.dbos.dev/integrations/nestjs.md): This guide shows you how to add DBOS durable workflows to your existing Nest.js application to make it resilient to any failure.
-- [CockroachDB](https://docs.dbos.dev/integrations/cockroachdb.md): Here's how to connect your DBOS application running on your computer or cloud environment to your CockroachDB database.
-- [Parseable](https://docs.dbos.dev/integrations/parseable.md): Parseable can ingest OpenTelemetry logs and traces from DBOS application processes as well as Conductor Metrics.
+- [OpenAI Agents SDK](https://docs.dbos.dev/integrations/openai-agents.md): Add durable execution to OpenAI Agents SDK agents with DBOS, so they recover from crashes without repeating completed model and tool calls.
+- [Pydantic AI](https://docs.dbos.dev/integrations/pydantic-ai.md): Build durable Pydantic AI agents with DBOS that keep their progress through API failures and restarts and support human-in-the-loop approval.
+- [LlamaIndex](https://docs.dbos.dev/integrations/llamaindex.md): Build durable LlamaIndex agents that resume where they left off after a crash or restart, by running LlamaIndex Workflows on the DBOS runtime.
+- [Google ADK](https://docs.dbos.dev/integrations/google-adk.md): Add durable execution to Google ADK agents with DBOS, so they keep their progress through API failures, crashes, and restarts.
+- [Vercel AI SDK](https://docs.dbos.dev/integrations/vercel-ai.md): Make Vercel AI SDK agents durable with DBOS, so model calls, tool calls, streams, and subagents are checkpointed in Postgres and resume after a crash.
+- [Supabase](https://docs.dbos.dev/integrations/supabase.md): Connect a DBOS application to Supabase Postgres and use it to store the state of your durable workflows and queues.
+- [Supabase Edge Functions](https://docs.dbos.dev/integrations/supabase-edge-functions.md): Run background jobs, durable workflows, and AI agents on Supabase Edge Functions with DBOS, using pg_cron to start a worker when there is work to do.
+- [Vercel](https://docs.dbos.dev/integrations/vercel.md): Run background jobs, durable workflows, and AI agents on Vercel with Next.js and DBOS, using Vercel Functions as workers and cron to start them.
+- [Lakebase](https://docs.dbos.dev/integrations/lakebase.md): Connect a DBOS application to Databricks Lakebase Postgres and use it to store the state of your durable workflows.
+- [Neon](https://docs.dbos.dev/integrations/neon.md): Connect a DBOS application to Neon serverless Postgres and use it to store the state of your durable workflows and queues.
+- [Prisma Postgres](https://docs.dbos.dev/integrations/prisma-postgres.md): Connect a DBOS application to Prisma Postgres and use it to store the state of your durable workflows and queues.
+- [Tiger Data](https://docs.dbos.dev/integrations/tigerdata.md): Connect a DBOS application to Postgres or TimescaleDB on Tiger Cloud and use it to store the state of your durable workflows.
+- [Logfire](https://docs.dbos.dev/integrations/logfire.md): Send OpenTelemetry traces and logs from DBOS workflows and AI agents to Pydantic Logfire for monitoring and debugging.
+- [Django](https://docs.dbos.dev/integrations/django.md): Add durable workflows and reliable background jobs to an existing Django application with DBOS, including how to make views and Django ORM calls recoverable.
+- [Next.js](https://docs.dbos.dev/integrations/nextjs.md): Run reliable background jobs from a Next.js app by enqueueing DBOS durable workflows from Server Actions and running them in a separate worker process.
+- [Nest.js](https://docs.dbos.dev/integrations/nestjs.md): Run reliable background jobs in NestJS by adding DBOS durable workflows to your services, so interrupted work resumes after a crash or restart.
+- [CockroachDB](https://docs.dbos.dev/integrations/cockroachdb.md): Run durable workflows on CockroachDB by using it as the DBOS system database in Python, TypeScript, or Go applications.
+- [Parseable](https://docs.dbos.dev/integrations/parseable.md): Send OpenTelemetry logs and traces from DBOS applications, along with DBOS Conductor metrics, to Parseable for monitoring.
 
 ## Example Applications
 
 - [Durable Scouts (Python Example)](https://docs.dbos.dev/python/examples/scouts.md): Build always-on AI agents that watch Hacker News for you, using DBOS durable objects to store each agent's state and run its methods as durable workflows.
-- [Hacker News Research Agent (Python Example)](https://docs.dbos.dev/python/examples/hacker-news-agent.md): This example is also available in TypeScript.
-- [Document Ingestion Pipeline (Python Example)](https://docs.dbos.dev/python/examples/document-detective.md): In this example, we'll use DBOS to build a reliable and scalable data processing pipeline.
-- [Human-in-the-Loop (Python Example)](https://docs.dbos.dev/python/examples/agent-inbox.md): This example shows how to use DBOS to add human-in-the-loop to your AI agent.
-- [Transactional Outbox (Python Example)](https://docs.dbos.dev/python/examples/outbox.md): A transactional outbox is a common pattern that solves an important problem: how to reliably update a database record and send a message to another system.
-- [Fault-Tolerant Checkout (Python Example)](https://docs.dbos.dev/python/examples/widget-store.md): This example is also available in TypeScript, Java, and Go.
-- [Queue Worker (Python Example)](https://docs.dbos.dev/python/examples/queue-worker.md): This example is also available in TypeScript.
-- [Advanced Queue Patterns (Python Example)](https://docs.dbos.dev/python/examples/queue-patterns.md): This example demonstrates how to build several advanced queue patterns with DBOS.
-- [CI/CD Slackbot (Python Example)](https://docs.dbos.dev/python/examples/deploy-tracker-slackbot.md): In this example, we use DBOS and Bolt to build a CI/CD Slackbot that helps you trigger application deployments and track deployment pipeline progress directly from Slack. It listens to commands such as /deploy and...
-- [Reliable Customer Service Agent (Python Example)](https://docs.dbos.dev/python/examples/customer-service.md): In this example, you'll learn how to build a reliable AI-powered customer service agent with DBOS and LangGraph. This example demonstrates how DBOS makes it easy to connect your AI agent to your existing production...
-- [S3 Mirror (Python Example)](https://docs.dbos.dev/python/examples/s3mirror.md): S3Mirror is a DBOS-powered utility for performant, durable and observable data transfers between S3 buckets. This app was created in collaboration with Bristol Myers Squibb for reliable transfers of genomic datasets....
-- [Fault-Tolerant Checkout (TypeScript Example)](https://docs.dbos.dev/typescript/examples/checkout-tutorial.md): This example is also available in Python, Java, and Go.
-- [Hacker News Research Agent (TypeScript Example)](https://docs.dbos.dev/typescript/examples/hacker-news-agent.md): This example is also available in Python.
-- [Queue Worker (TypeScript Example)](https://docs.dbos.dev/typescript/examples/queue-worker.md): This example is also available in Python.
-- [Durable Honey Badger (TypeScript Example)](https://docs.dbos.dev/typescript/examples/durable-honey-badger.md): In this example, we use DBOS to build a pixel-art maze game.
-- [Fault-Tolerant Checkout (Go Example)](https://docs.dbos.dev/golang/examples/widget-store.md): This example is also available in TypeScript, Java, and Python.
-- [Fault-Tolerant Checkout (Java Example)](https://docs.dbos.dev/java/examples/widget-store.md): This example is also available in TypeScript, Go, and Python.
-- [DBOS Examples](https://docs.dbos.dev/examples.md): Example applications built with DBOS
+- [Hacker News Research Agent (Python Example)](https://docs.dbos.dev/python/examples/hacker-news-agent.md): Build a deep research AI agent in Python that searches Hacker News, writes a report, and recovers from crashes, using DBOS durable workflows.
+- [Document Ingestion Pipeline (Python Example)](https://docs.dbos.dev/python/examples/document-detective.md): Build a document ingestion pipeline for RAG in Python that indexes PDFs in parallel and recovers from failures, using DBOS durable queues.
+- [Human-in-the-Loop (Python Example)](https://docs.dbos.dev/python/examples/agent-inbox.md): Build a Python AI agent that waits hours or days for human approval, with an inbox for reviewing pending requests, using DBOS durable workflows.
+- [Transactional Outbox (Python Example)](https://docs.dbos.dev/python/examples/outbox.md): Implement the transactional outbox pattern in Python with DBOS to update your database and send a message atomically, without a separate outbox table.
+- [Fault-Tolerant Checkout (Python Example)](https://docs.dbos.dev/python/examples/widget-store.md): Build a fault-tolerant checkout in Python with FastAPI and DBOS that finishes every order after a crash, including inventory and payment.
+- [Queue Worker (Python Example)](https://docs.dbos.dev/python/examples/queue-worker.md): Run Python background tasks in a separate worker service that scales independently of your web server, using DBOS queues on Postgres.
+- [Advanced Queue Patterns (Python Example)](https://docs.dbos.dev/python/examples/queue-patterns.md): Implement fair queueing across tenants, rate limiting, and debouncing for Python background tasks with DBOS queues on Postgres.
+- [CI/CD Slackbot (Python Example)](https://docs.dbos.dev/python/examples/deploy-tracker-slackbot.md): Build a Slackbot in Python that starts deployments and reports their progress, using DBOS durable workflows and queues for the background work.
+- [Reliable Customer Service Agent (Python Example)](https://docs.dbos.dev/python/examples/customer-service.md): Build a customer service AI agent in Python with LangGraph and DBOS that processes refunds reliably and waits for human approval when needed.
+- [S3 Mirror (Python Example)](https://docs.dbos.dev/python/examples/s3mirror.md): Copy large datasets between S3 buckets in parallel with a Python application whose transfers are durable and observable, built with DBOS workflows and queues.
+- [Fault-Tolerant Checkout (TypeScript Example)](https://docs.dbos.dev/typescript/examples/checkout-tutorial.md): Build a fault-tolerant checkout in TypeScript with Fastify and DBOS that finishes every order after a crash, including inventory and payment.
+- [Hacker News Research Agent (TypeScript Example)](https://docs.dbos.dev/typescript/examples/hacker-news-agent.md): Build a deep research AI agent in TypeScript that searches Hacker News, writes a report, and recovers from crashes, using DBOS durable workflows.
+- [Queue Worker (TypeScript Example)](https://docs.dbos.dev/typescript/examples/queue-worker.md): Run Node.js and TypeScript background jobs in a separate worker service that scales independently of your web server, using DBOS queues on Postgres.
+- [Durable Honey Badger (TypeScript Example)](https://docs.dbos.dev/typescript/examples/durable-honey-badger.md): Build a maze game in TypeScript where every game is a DBOS durable workflow, and see how to handle randomness and rewind a workflow to a checkpoint.
+- [Fault-Tolerant Checkout (Go Example)](https://docs.dbos.dev/golang/examples/widget-store.md): Build a fault-tolerant checkout in Go with Gin and DBOS that finishes every order after a crash, including inventory and payment.
+- [Fault-Tolerant Checkout (Java Example)](https://docs.dbos.dev/java/examples/widget-store.md): Build a fault-tolerant checkout in Java with Spring Boot and DBOS that finishes every order after a crash, including inventory and payment.
+- [DBOS Examples](https://docs.dbos.dev/examples.md): Example applications built with DBOS, including AI agents, human-in-the-loop approval, document pipelines, queue workers, and fault-tolerant checkout.
 
 ## API References
 
-- [Python API Reference: DBOS Class](https://docs.dbos.dev/python/reference/dbos-class.md): The DBOS class is a singleton&mdash;you must instantiate it (by calling its constructor) exactly once in a program's lifetime.
-- [Python SDK Configuration](https://docs.dbos.dev/python/reference/configuration.md): Configuring DBOS
-- [Python API Reference: Workflows & Steps](https://docs.dbos.dev/python/reference/decorators.md): Function Decorators
-- [Python API Reference: DBOS Methods & Variables](https://docs.dbos.dev/python/reference/contexts.md): DBOS provides a number of useful context methods and variables.
-- [Python API Reference: Queues](https://docs.dbos.dev/python/reference/queues.md): Queues let you submit functions for durable execution without starting them immediately.
-- [Python API Reference: Workflow Handles](https://docs.dbos.dev/python/reference/workflow_handles.md): API reference for DBOS workflow handles
-- [Python API Reference: Datasources](https://docs.dbos.dev/python/reference/datasources.md): Datasources wrap a SQLAlchemy engine so that database transactions run inside DBOS workflows are tracked and replayed with exactly-once guarantees. See the Transactions & Datasources tutorial for a full walkthrough.
-- [Python API Reference: DBOS Client](https://docs.dbos.dev/python/reference/client.md): DBOSClient provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
-- [Python API Reference: DBOS CLI](https://docs.dbos.dev/python/reference/cli.md): Workflow Management Commands
-- [TypeScript API Reference: DBOS Lifecycle](https://docs.dbos.dev/typescript/reference/dbos-class.md): The DBOS class is a singleton&mdash;it must be configured and launched exactly once in a program's lifetime, before running any DBOS workflows.
-- [TypeScript API Reference: Workflows & Steps](https://docs.dbos.dev/typescript/reference/workflows-steps.md): Workflows
-- [TypeScript API Reference: DBOS Methods & Variables](https://docs.dbos.dev/typescript/reference/methods.md): DBOS Methods
-- [TypeScript API Reference: Queues](https://docs.dbos.dev/typescript/reference/queues.md): Workflow queues allow you to ensure that workflow functions will be run, without starting them immediately.
-- [TypeScript API Reference: Transactions & Datasources](https://docs.dbos.dev/typescript/reference/datasource.md): Introduction To Transactions And Datasources
-- [TypeScript API Reference: DBOS Client](https://docs.dbos.dev/typescript/reference/client.md): DBOSClient provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
-- [TypeScript SDK Configuration](https://docs.dbos.dev/typescript/reference/configuration.md): Configuring DBOS
-- [TypeScript API Reference: DBOS CLI](https://docs.dbos.dev/typescript/reference/cli.md): Workflow Management Commands
-- [Go API Reference: DBOS Context & Client](https://docs.dbos.dev/golang/reference/dbos-context.md): A DBOS Context is at the center of a DBOS-enabled application. Use it to register workflows, queues and perform workflow management tasks.
-- [Go SDK Configuration](https://docs.dbos.dev/golang/reference/configuration.md): Configuring DBOS
-- [Go API Reference: Workflows & Steps](https://docs.dbos.dev/golang/reference/workflows-steps.md): RegisterWorkflow
-- [Go API Reference: DBOS Methods & Variables](https://docs.dbos.dev/golang/reference/methods.md): Use these package-level functions to enqueue and manage workflows, exchange messages, work with streams and external storage, and manage schedules and application versions.
-- [Go API Reference: Queues](https://docs.dbos.dev/golang/reference/queues.md): Workflow queues allow you to ensure that workflow functions will be run, without starting them immediately.
-- [Go API Reference: Datasources](https://docs.dbos.dev/golang/reference/datasources.md): A datasource is a handle to a database you own, over which DBOS can run durable transactions.
-- [Go API Reference: DBOS CLI](https://docs.dbos.dev/golang/reference/cli.md): Click here to view the DBOS CLI documentation →
-- [Java API Reference: DBOS Lifecycle](https://docs.dbos.dev/java/reference/lifecycle.md): You create a DBOS instance exactly once in a program's lifetime, register your workflows, then launch it.
-- [Java API Reference: Workflows & Steps](https://docs.dbos.dev/java/reference/workflows-steps.md): Annotations
-- [Java API Reference: DBOS Methods & Variables](https://docs.dbos.dev/java/reference/methods.md): Workflow Communication Methods
-- [Java API Reference: Queues](https://docs.dbos.dev/java/reference/queues.md): Workflow queues ensure that workflow functions will be run, without starting them immediately.
-- [Java API Reference: DBOS Client](https://docs.dbos.dev/java/reference/client.md): DBOSClient provides a programmatic way to interact with your DBOS application from external code.
-- [Java API Reference: Spring Boot Starter](https://docs.dbos.dev/java/reference/spring-boot-starter.md): The transact-spring-boot-starter provides Spring Boot auto-configuration for DBOS Transact.
-- [Java API Reference: Kotlin Extensions](https://docs.dbos.dev/java/reference/kotlin.md): DBOS ships Kotlin extension functions on the DBOS class in the dev.dbos.transact package.
-- [Java API Reference: DBOS Plugin Architecture](https://docs.dbos.dev/java/reference/plugins.md): Unless you intend to extend the DBOS Transact library, you can ignore this topic.
-- [Rust SDK Configuration](https://docs.dbos.dev/rust/reference/configuration.md): A DBOS application is configured with a Config, and a client with a ClientConfig.
-- [Rust API Reference: Cargo Features](https://docs.dbos.dev/rust/reference/features.md): The dbos crate's Cargo features:
-- [Rust API Reference: DBOS Lifecycle](https://docs.dbos.dev/rust/reference/lifecycle.md): A DBOS instance is your application's handle to DBOS.
-- [Rust API Reference: Workflows & Steps](https://docs.dbos.dev/rust/reference/workflows-steps.md): Full API documentation, with every type and trait bound, is on docs.rs.
-- [Rust API Reference: DBOS Methods & Functions](https://docs.dbos.dev/rust/reference/methods.md): Most operations come in two forms:
-- [Rust API Reference: Queues](https://docs.dbos.dev/rust/reference/queues.md): See the queues tutorial for how to use these.
-- [Rust API Reference: DBOS Client](https://docs.dbos.dev/rust/reference/client.md): A Client reaches a DBOS application through its system database or through Conductor.
+- [Python API Reference: DBOS Class](https://docs.dbos.dev/python/reference/dbos-class.md): API reference for the DBOS class in Python, including its constructor and the methods to launch, migrate, listen to queues, and shut down.
+- [Python SDK Configuration](https://docs.dbos.dev/python/reference/configuration.md): Configuration reference for DBOS in Python, covering the Postgres database, DBOS Conductor, logging and tracing, schedulers, Kafka, and serialization.
+- [Python API Reference: Workflows & Steps](https://docs.dbos.dev/python/reference/decorators.md): API reference for the DBOS Python decorators that turn functions into durable workflows, retryable steps, Kafka consumers, and durable objects.
+- [Python API Reference: DBOS Methods & Variables](https://docs.dbos.dev/python/reference/contexts.md): API reference for the DBOS Python methods that start and manage workflows, send messages, publish events, sleep durably, and create schedules.
+- [Python API Reference: Queues](https://docs.dbos.dev/python/reference/queues.md): API reference for DBOS queues in Python, including enqueue options, concurrency limits, rate limits, and changing a queue at runtime.
+- [Python API Reference: Workflow Handles](https://docs.dbos.dev/python/reference/workflow_handles.md): API reference for DBOS workflow handles in Python, used to check a background workflow's status and wait for its result.
+- [Python API Reference: Datasources](https://docs.dbos.dev/python/reference/datasources.md): API reference for DBOS datasources in Python, which run SQLAlchemy transactions inside durable workflows with exactly-once guarantees.
+- [Python API Reference: DBOS Client](https://docs.dbos.dev/python/reference/client.md): API reference for DBOSClient in Python, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
+- [Python API Reference: DBOS CLI](https://docs.dbos.dev/python/reference/cli.md): Command reference for the DBOS Python CLI, for listing, cancelling, resuming, and forking workflows, running migrations, and starting your app.
+- [TypeScript API Reference: DBOS Lifecycle](https://docs.dbos.dev/typescript/reference/dbos-class.md): API reference for the DBOS lifecycle in TypeScript, including how to configure, launch, migrate, and shut down a DBOS application.
+- [TypeScript API Reference: Workflows & Steps](https://docs.dbos.dev/typescript/reference/workflows-steps.md): API reference for registering durable workflows, steps, and durable objects in TypeScript with DBOS, including step retries and patching.
+- [TypeScript API Reference: DBOS Methods & Variables](https://docs.dbos.dev/typescript/reference/methods.md): API reference for the DBOS TypeScript methods that start and manage workflows, send messages, publish events, sleep durably, and create schedules.
+- [TypeScript API Reference: Queues](https://docs.dbos.dev/typescript/reference/queues.md): API reference for DBOS queues in TypeScript, including registering queues, enqueue options, and changing concurrency and rate limits at runtime.
+- [TypeScript API Reference: Transactions & Datasources](https://docs.dbos.dev/typescript/reference/datasource.md): API reference for DBOS datasources in TypeScript, which run database transactions inside durable workflows and commit each one with its checkpoint.
+- [TypeScript API Reference: DBOS Client](https://docs.dbos.dev/typescript/reference/client.md): API reference for DBOSClient in TypeScript, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
+- [TypeScript SDK Configuration](https://docs.dbos.dev/typescript/reference/configuration.md): Configuration reference for DBOS in TypeScript, covering the Postgres database, logging and tracing, queues, schedulers, and serialization.
+- [TypeScript API Reference: DBOS CLI](https://docs.dbos.dev/typescript/reference/cli.md): Command reference for the DBOS TypeScript CLI, for listing, cancelling, resuming, and forking workflows, creating the schema, and starting your app.
+- [Go API Reference: DBOS Context & Client](https://docs.dbos.dev/golang/reference/dbos-context.md): API reference for the DBOS Context and Client in Go, used to launch DBOS, set workflow timeouts, and manage workflows from other applications.
+- [Go SDK Configuration](https://docs.dbos.dev/golang/reference/configuration.md): Configuration reference for DBOS in Go, covering the Postgres or SQLite system database, migrations, and connecting to DBOS Conductor.
+- [Go API Reference: Workflows & Steps](https://docs.dbos.dev/golang/reference/workflows-steps.md): API reference for registering and running durable workflows, steps, and durable objects in Go with DBOS, including patching and error types.
+- [Go API Reference: DBOS Methods & Variables](https://docs.dbos.dev/golang/reference/methods.md): API reference for the DBOS Go functions that enqueue and manage workflows, send messages, stream data, and create schedules.
+- [Go API Reference: Queues](https://docs.dbos.dev/golang/reference/queues.md): API reference for DBOS queues in Go, including registering and reconfiguring queues, choosing which queues to run, and debouncing workflows.
+- [Go API Reference: Datasources](https://docs.dbos.dev/golang/reference/datasources.md): API reference for DBOS datasources in Go, which commit your database writes and the durability record in one transaction that runs exactly once.
+- [Go API Reference: DBOS CLI](https://docs.dbos.dev/golang/reference/cli.md): Where to find the DBOS command-line tools for managing the workflows and database of a Go application.
+- [Java API Reference: DBOS Lifecycle](https://docs.dbos.dev/java/reference/lifecycle.md): API reference for configuring, launching, and shutting down DBOS in a Java application, including DBOSConfig and custom serialization.
+- [Java API Reference: Workflows & Steps](https://docs.dbos.dev/java/reference/workflows-steps.md): API reference for the DBOS @Workflow and @Step annotations in Java, plus workflow handles, step options, and transactional step factories.
+- [Java API Reference: DBOS Methods & Variables](https://docs.dbos.dev/java/reference/methods.md): API reference for the DBOS Java methods that enqueue and manage workflows, send messages, publish events, stream data, and sleep durably.
+- [Java API Reference: Queues](https://docs.dbos.dev/java/reference/queues.md): API reference for DBOS queues in Java, including registering, updating, and deleting queues and setting concurrency and rate limits.
+- [Java API Reference: DBOS Client](https://docs.dbos.dev/java/reference/client.md): API reference for DBOSClient in Java, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
+- [Java API Reference: Spring Boot Starter](https://docs.dbos.dev/java/reference/spring-boot-starter.md): Reference for the DBOS Spring Boot starter, covering its auto-configured beans, configuration properties, and @TransactionalStep.
+- [Java API Reference: Kotlin Extensions](https://docs.dbos.dev/java/reference/kotlin.md): API reference for the DBOS Kotlin extension functions, which run steps and start workflows using trailing lambda syntax.
+- [Java API Reference: DBOS Plugin Architecture](https://docs.dbos.dev/java/reference/plugins.md): Extend DBOS Transact for Java with lifecycle listeners and integrations for other Java frameworks and external event sources.
+- [Rust SDK Configuration](https://docs.dbos.dev/rust/reference/configuration.md): Configuration reference for DBOS in Rust, covering the Config and ClientConfig structs, environment variables, and DBOS Conductor settings.
+- [Rust API Reference: Cargo Features](https://docs.dbos.dev/rust/reference/features.md): Reference for the Cargo features of the dbos crate, including the durable execution engine, macros, and async runtime support in DBOS for Rust.
+- [Rust API Reference: DBOS Lifecycle](https://docs.dbos.dev/rust/reference/lifecycle.md): API reference for creating, launching, and shutting down a DBOS instance in Rust, registering workflows, and recovering interrupted ones.
+- [Rust API Reference: Workflows & Steps](https://docs.dbos.dev/rust/reference/workflows-steps.md): API reference for durable workflows and steps in Rust with DBOS, including step options, concurrency macros, patching, and errors.
+- [Rust API Reference: DBOS Methods & Functions](https://docs.dbos.dev/rust/reference/methods.md): API reference for the DBOS Rust functions and methods that manage workflows, send messages, publish events, stream data, and sleep durably.
+- [Rust API Reference: Queues](https://docs.dbos.dev/rust/reference/queues.md): API reference for DBOS queues in Rust, including registering and updating queues, queue options, and enqueueing workflows.
+- [Rust API Reference: DBOS Client](https://docs.dbos.dev/rust/reference/client.md): API reference for the DBOS Client in Rust, used to enqueue, monitor, message, and manage durable workflows from another application.
 
 ## Troubleshooting
 
-- [Troubleshooting & FAQ](https://docs.dbos.dev/faq.md): Where do I find the DBOS tables?
+- [Troubleshooting & FAQ](https://docs.dbos.dev/faq.md): Fix common DBOS problems, such as a stuck queue, a workflow that never finishes, or a serialization error, and get answers on database sizing and limits.

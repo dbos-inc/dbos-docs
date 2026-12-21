@@ -1,7 +1,9 @@
 # Queues
 
-> Queues let you submit functions for durable execution without starting them immediately.
-> They are useful for controlling the number of functions run in parallel, or the rate at which functions are started.
+> API reference for DBOS queues in Python, including enqueue options, concurrency limits, rate limits, and changing a queue at runtime.
+
+Queues let you submit functions for durable execution without starting them immediately.
+They are useful for controlling the number of functions run in parallel, or the rate at which functions are started.
 
 Queues are persisted to the system database.
 Register a queue with [`DBOS.register_queue`](./contexts.md#register_queue) and enqueue workflows on it with [`DBOS.enqueue_workflow`](./contexts.md#enqueue_workflow) or [`Queue.enqueue`](#enqueue).

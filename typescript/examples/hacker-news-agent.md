@@ -1,8 +1,10 @@
 # Hacker News Research Agent
 
-> :::info
-> This example is also available in [Python](../../python/examples/hacker-news-agent).
-> :::
+> Build a deep research AI agent in TypeScript that searches Hacker News, writes a report, and recovers from crashes, using DBOS durable workflows.
+
+:::info
+This example is also available in [Python](../../python/examples/hacker-news-agent).
+:::
 
 In this example, we use DBOS to build an AI deep research agent that autonomously searches Hacker News for information on any topic.
 

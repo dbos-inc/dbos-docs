@@ -1,8 +1,10 @@
 # Workflows
 
-> Workflows provide **durable execution** so you can write programs that are **resilient to any failure**.
-> Workflows are comprised of [steps](./step-tutorial.md), which wrap ordinary Rust functions.
-> If a workflow is interrupted for any reason (e.g., an executor restarts or crashes), when your program restarts the workflow automatically resumes execution from the last completed step.
+> Write durable workflows in Rust with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
+
+Workflows provide **durable execution** so you can write programs that are **resilient to any failure**.
+Workflows are comprised of [steps](./step-tutorial.md), which wrap ordinary Rust functions.
+If a workflow is interrupted for any reason (e.g., an executor restarts or crashes), when your program restarts the workflow automatically resumes execution from the last completed step.
 
 A workflow is an `async` function (or closure) that takes **one input** and returns a [`dbos::Result`](https://docs.rs/dbos/latest/dbos/type.Result.html).
 To take several values, take a struct or a tuple; to take none, take `()`.

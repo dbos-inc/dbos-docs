@@ -1,8 +1,10 @@
 # Testing Your App
 
-> Because DBOS workflows, steps, and transactions are ordinary Python functions, you can unit test them using any Python testing framework, like [pytest](https://docs.pytest.org/en/stable/) or [unittest](https://docs.python.org/3/library/unittest.html).
+> Test DBOS workflows and steps in Python with pytest, by mocking dependencies or running against a real database.
 
 ### Testing DBOS Functions
+
+Because DBOS workflows, steps, and transactions are ordinary Python functions, you can unit test them using any Python testing framework, like [pytest](https://docs.pytest.org/en/stable/) or [unittest](https://docs.python.org/3/library/unittest.html).
 
 **You must reset the DBOS runtime between each test like this:**
 

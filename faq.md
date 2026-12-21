@@ -1,12 +1,14 @@
 # Troubleshooting & FAQ
 
-> DBOS checkpoints information about your workflows in an isolated _system database_ in your Postgres database server.
-> You connect to this database through the `system_database_url` parameter in DBOS configuration.
-> You can connect to and explore your system database with popular database clients like [psql](https://www.postgresql.org/docs/current/app-psql.html) and [DBeaver](https://dbeaver.io/).
-> Note that the tables are in the `dbos` schema in that database, so the tables are accessible at `dbos.workflow_status`, `dbos.operation_outputs`, etc.
-> The system database schema is documented [here](./explanations/system-tables.md).
+> Fix common DBOS problems, such as a stuck queue, a workflow that never finishes, or a serialization error, and get answers on database sizing and limits.
 
 ### Where do I find the DBOS tables?
+
+DBOS checkpoints information about your workflows in an isolated _system database_ in your Postgres database server.
+You connect to this database through the `system_database_url` parameter in DBOS configuration.
+You can connect to and explore your system database with popular database clients like [psql](https://www.postgresql.org/docs/current/app-psql.html) and [DBeaver](https://dbeaver.io/).
+Note that the tables are in the `dbos` schema in that database, so the tables are accessible at `dbos.workflow_status`, `dbos.operation_outputs`, etc.
+The system database schema is documented [here](./explanations/system-tables.md).
 
 :::tip
 If you're using Supabase, only the `postgres` database is visible from the Supabase web console.

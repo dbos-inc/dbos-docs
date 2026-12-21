@@ -1,6 +1,8 @@
 # Spring Boot Starter
 
-> The `transact-spring-boot-starter` provides Spring Boot auto-configuration for DBOS Transact.
+> Reference for the DBOS Spring Boot starter, covering its auto-configured beans, configuration properties, and @TransactionalStep.
+
+The `transact-spring-boot-starter` provides Spring Boot auto-configuration for DBOS Transact.
 
 :::danger
 DBOS requires a PostgreSQL database. If a non-PostgreSQL `DataSource` is provided or auto-detected, startup will throw an `IllegalStateException`.

@@ -1,7 +1,9 @@
 # AI Quickstart
 
-> You can integrate DBOS durable workflows with your AI agents (or other AI systems) to make them reliable, observable, and resilient to failures.
-> Rather than bolting on ad-hoc retry logic, DBOS workflows give you one consistent model for ensuring your agents can recover from any failure from exactly where they left off.
+> Make AI agents recover from crashes and restarts with DBOS durable workflows, in plain Python or TypeScript or with Pydantic AI, OpenAI Agents, and other frameworks.
+
+You can integrate DBOS durable workflows with your AI agents (or other AI systems) to make them reliable, observable, and resilient to failures.
+Rather than bolting on ad-hoc retry logic, DBOS workflows give you one consistent model for ensuring your agents can recover from any failure from exactly where they left off.
 
 In particular, integrating DBOS to your agents gives you:
 

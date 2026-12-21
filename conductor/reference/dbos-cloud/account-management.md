@@ -1,6 +1,6 @@
 # Account Management
 
-> Learn how to manage DBOS Cloud users
+> Create a DBOS Cloud account, authenticate from scripts and CI with refresh tokens, and invite or manage the users in your organization.
 
 In this guide, you'll learn how to manage DBOS Cloud accounts.
 

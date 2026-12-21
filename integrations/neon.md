@@ -1,8 +1,10 @@
 # Neon
 
-> Here's how to connect your DBOS application running on your computer or cloud environment to your Neon database.
+> Connect a DBOS application to Neon serverless Postgres and use it to store the state of your durable workflows and queues.
 
 # Use DBOS With Neon
+
+Here's how to connect your DBOS application running on your computer or cloud environment to your Neon database.
 
 ### 1. Set up a Local Application
 

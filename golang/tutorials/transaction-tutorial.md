@@ -1,6 +1,6 @@
 # Transactions & Datasources
 
-> Learn how to perform database operations durably
+> Run database transactions exactly once inside Go workflows with DBOS datasources, even if your program crashes and the workflow is recovered.
 
 A _datasource_ is a handle to a database **you** own, over which DBOS can run durable transactions.
 When you run a transaction through a datasource inside a workflow, your application writes and the DBOS durability record commit atomically in your database, so the transaction executes **exactly once** even if your program crashes and the workflow is recovered.

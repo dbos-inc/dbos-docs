@@ -1,9 +1,11 @@
 # Configuration
 
-> To configure DBOS, pass a `DBOSConfig` object to its constructor.
-> For example:
+> Configuration reference for DBOS in Python, covering the Postgres database, DBOS Conductor, logging and tracing, schedulers, Kafka, and serialization.
 
 ## Configuring DBOS
+
+To configure DBOS, pass a `DBOSConfig` object to its constructor.
+For example:
 
 ```python
 config: DBOSConfig = {

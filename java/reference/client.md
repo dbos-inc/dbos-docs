@@ -1,6 +1,8 @@
 # DBOS Client
 
-> `DBOSClient` provides a programmatic way to interact with your DBOS application from external code.
+> API reference for DBOSClient in Java, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
+
+`DBOSClient` provides a programmatic way to interact with your DBOS application from external code.
 
 ## DBOSClient
 

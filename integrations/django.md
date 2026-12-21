@@ -1,8 +1,10 @@
 # Django
 
-> This guide shows you how to add DBOS durable workflows to your existing Django application to make it resilient to any failure.
+> Add durable workflows and reliable background jobs to an existing Django application with DBOS, including how to make views and Django ORM calls recoverable.
 
 # DBOS + Django
+
+This guide shows you how to add DBOS durable workflows to your existing Django application to make it resilient to any failure.
 
 :::info
 The guide is bootstrapped from the Django [quickstart](https://docs.djangoproject.com/en/5.2/intro/tutorial01/).

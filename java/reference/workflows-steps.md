@@ -1,8 +1,6 @@
 # Workflows & Steps
 
-> ```java
-> public @interface Workflow {
->   String name();
+> API reference for the DBOS @Workflow and @Step annotations in Java, plus workflow handles, step options, and transactional step factories.
 
 ## Annotations
 

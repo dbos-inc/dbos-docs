@@ -1,8 +1,6 @@
 # Workflows & Steps
 
-> ```go
-> func RegisterWorkflow[P any, R any](ctx Context, fn Workflow[P, R], opts ...WorkflowRegistrationOption)
-> ```
+> API reference for registering and running durable workflows, steps, and durable objects in Go with DBOS, including patching and error types.
 
 ### RegisterWorkflow
 

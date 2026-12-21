@@ -1,9 +1,11 @@
 # Steps
 
-> When using DBOS workflows, you should call any function that performs complex operations or accesses external APIs or services as a _step_.
-> If a workflow is interrupted, upon restart it automatically resumes execution from the **last completed step**.
-> Steps execute **at least once**: if a process crashes after a step's side effects but before the step is checkpointed, the step re-executes on recovery.
-> This includes database writes a step makes: DBOS for Rust has no transactional step yet, so make such writes idempotent (for example, with a unique key and `ON CONFLICT DO NOTHING`).
+> Call APIs and LLMs reliably from Rust workflows with DBOS steps, which save their results and retry failures with exponential backoff.
+
+When using DBOS workflows, you should call any function that performs complex operations or accesses external APIs or services as a _step_.
+If a workflow is interrupted, upon restart it automatically resumes execution from the **last completed step**.
+Steps execute **at least once**: if a process crashes after a step's side effects but before the step is checkpointed, the step re-executes on recovery.
+This includes database writes a step makes: DBOS for Rust has no transactional step yet, so make such writes idempotent (for example, with a unique key and `ON CONFLICT DO NOTHING`).
 
 You can use [`dbos::step`](https://docs.rs/dbos/latest/dbos/fn.step.html) to call a function as a step.
 It takes the step's name and a closure that returns the step's future.

@@ -1,8 +1,10 @@
 # Queue Worker
 
-> :::info
-> This example is also available in [TypeScript](../../typescript/examples/queue-worker.md).
-> :::
+> Run Python background tasks in a separate worker service that scales independently of your web server, using DBOS queues on Postgres.
+
+:::info
+This example is also available in [TypeScript](../../typescript/examples/queue-worker.md).
+:::
 
 This example demonstrates how to run DBOS workflows in their own "queue worker" service while enqueueing and managing them from other services.
 This design pattern lets you separate concerns and separately scale the workers that execute your durable workflows from your other services.

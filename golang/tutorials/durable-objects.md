@@ -1,6 +1,6 @@
 # Durable Objects
 
-> Build long-lived, addressable entities in Go with durable objects. DBOS stores their state in the system database and runs their methods as workflows.
+> Build long-lived AI agents, user sessions, and other stateful entities in Go with DBOS durable objects, whose methods run as durable workflows.
 
 Durable objects are a simple way to build long-lived, addressable entities such as AI agents, user sessions, or shopping carts.
 Like a Go struct, a durable object has state and methods.

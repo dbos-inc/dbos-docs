@@ -1,8 +1,10 @@
 # Cross-App Communication
 
-> A DBOS application can interact with another DBOS application through Conductor, without access to that application's system database.
-> It uses a [DBOS client](#connecting-to-another-application) to enqueue workflows in another application, wait for their results, exchange messages and events with them, and manage them.
-> This is useful when:
+> Start workflows and exchange messages between DBOS applications on separate networks or clouds through DBOS Conductor, without sharing database access.
+
+A DBOS application can interact with another DBOS application through Conductor, without access to that application's system database.
+It uses a [DBOS client](#connecting-to-another-application) to enqueue workflows in another application, wait for their results, exchange messages and events with them, and manage them.
+This is useful when:
 
 - **Applications run in separate networks.** Both applications only open outbound connections to Conductor, so they can communicate across private networks, clouds, or accounts.
 - **Applications shouldn't share a database.** Each application keeps sole access to its own system database. Other applications reach it only through the operations Conductor supports.

@@ -1,6 +1,8 @@
 # Production Checklist
 
-> This page describes best practices you should follow when operating a DBOS application in production.
+> Production checklist for durable workflows with DBOS, covering Postgres sizing and connections, scalability, availability, and safe library upgrades.
+
+This page describes best practices you should follow when operating a DBOS application in production.
 
 ## Managing Postgres
 

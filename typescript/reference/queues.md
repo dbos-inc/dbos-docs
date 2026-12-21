@@ -1,7 +1,9 @@
 # Queues
 
-> Workflow queues allow you to ensure that workflow functions will be run, without starting them immediately.
-> Queues are useful for controlling the number of workflows run in parallel, or the rate at which they are started.
+> API reference for DBOS queues in TypeScript, including registering queues, enqueue options, and changing concurrency and rate limits at runtime.
+
+Workflow queues allow you to ensure that workflow functions will be run, without starting them immediately.
+Queues are useful for controlling the number of workflows run in parallel, or the rate at which they are started.
 
 Queue configuration is persisted to the system database, so any DBOS process or [`DBOSClient`](./client.md) connected to the same system database can register, retrieve, and reconfigure queues.
 

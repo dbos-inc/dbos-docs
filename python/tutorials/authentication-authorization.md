@@ -1,6 +1,6 @@
 # Authentication and Authorization
 
-> Use declarative security and authentication middleware in DBOS
+> Add authentication and role-based authorization to DBOS workflows in Python, using FastAPI middleware and declarative role checks.
 
 DBOS Python supports modular, declarative security.  This is a cooperative effort between the request framework (such as FastAPI) and DBOS Transact; the server framework performs authentication and forwards the authenticated user and roles on to DBOS functions, which then check for authorization.  Authentication information is forwarded via the [DBOS context](../reference/contexts.md#set_authentication).
 

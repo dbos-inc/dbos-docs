@@ -1,6 +1,8 @@
 # DBOS Methods & Functions
 
-> Most operations come in two forms:
+> API reference for the DBOS Rust functions and methods that manage workflows, send messages, publish events, stream data, and sleep durably.
+
+Most operations come in two forms:
 
 - a **free function** in the `dbos` crate, for use inside a workflow. It finds the running workflow on its own and records the call as a step, so a recovery doesn't repeat it. Outside a workflow, most return `Error::NotInWorkflow`; `step` and `sleep` run plainly instead.
 - a **method** of the same operation on [`DBOS`](./lifecycle.md), for use outside a workflow, and on [`Client`](./client.md), from another application.

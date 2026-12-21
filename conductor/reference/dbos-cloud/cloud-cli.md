@@ -1,6 +1,6 @@
 # Cloud CLI Reference
 
-> DBOS Cloud CLI reference
+> Command reference for the DBOS Cloud CLI, covering login, Postgres database instances, application deploys, logs, versions, and secrets.
 
 ## Installation
 

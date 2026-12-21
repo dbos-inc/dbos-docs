@@ -1,8 +1,10 @@
 # Tiger Data
 
-> Here's how to connect your DBOS application running on your computer or cloud environment to a Postgres or TimescaleDB database running in Tiger Cloud (the makers of TimescaleDB).
+> Connect a DBOS application to Postgres or TimescaleDB on Tiger Cloud and use it to store the state of your durable workflows.
 
 # Use DBOS With Tiger Data
+
+Here's how to connect your DBOS application running on your computer or cloud environment to a Postgres or TimescaleDB database running in Tiger Cloud (the makers of TimescaleDB).
 
 ### 1. Set up a Local Application
 

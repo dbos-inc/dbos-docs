@@ -1,6 +1,8 @@
 # Workflow Management
 
-> You can view and manage your durable workflow executions programmatically.
+> List, tag, cancel, resume, fork, rewind, and delete Rust durable workflows with DBOS, from your application or a separate client.
+
+You can view and manage your durable workflow executions programmatically.
 
 Each management operation comes in two forms.
 Outside a workflow, call the method on your [`DBOS`](https://docs.rs/dbos/latest/dbos/struct.DBOS.html) instance (`dbos.cancel`, `dbos.resume`, and so on), or on a [`Client`](https://docs.rs/dbos/latest/dbos/struct.Client.html) from another application.

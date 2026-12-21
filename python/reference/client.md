@@ -1,8 +1,10 @@
 # DBOS Client
 
-> `DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
-> `DBOSClient` includes methods similar to [`DBOS`](./contexts.md) that can be used outside of a DBOS application, 
-> such as [`enqueue`](./queues.md#enqueue) or [`get_event`](./contexts.md#get_event).
+> API reference for DBOSClient in Python, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
+
+`DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.
+`DBOSClient` includes methods similar to [`DBOS`](./contexts.md) that can be used outside of a DBOS application, 
+such as [`enqueue`](./queues.md#enqueue) or [`get_event`](./contexts.md#get_event).
 
 :::note 
 `DBOSClient` is included in the `dbos` package, the same package used by DBOS applications.

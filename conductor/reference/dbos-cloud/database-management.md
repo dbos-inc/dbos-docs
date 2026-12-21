@@ -1,6 +1,6 @@
 # Database Management
 
-> Learn how to manage DBOS Cloud database instances
+> Provision Postgres database instances on DBOS Cloud, manage schemas and migrations, and destroy instances you no longer need.
 
 ### Provisioning Database Instances
 

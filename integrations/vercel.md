@@ -1,9 +1,11 @@
 # Vercel
 
-> You can use DBOS to add durable workflows, background jobs, or AI agents to your Next.js app hosted on Vercel.
-> We recommend the following architecture:
+> Run background jobs, durable workflows, and AI agents on Vercel with Next.js and DBOS, using Vercel Functions as workers and cron to start them.
 
 #  Use DBOS On Vercel
+
+You can use DBOS to add durable workflows, background jobs, or AI agents to your Next.js app hosted on Vercel.
+We recommend the following architecture:
 
 1. In your Next.js app, enqueue workflows for execution using the [DBOS client](../typescript/reference/client.md).
 2. Create a DBOS worker in a [Vercel Function](https://vercel.com/docs/functions) to serverlessly dequeue and execute your workflows.

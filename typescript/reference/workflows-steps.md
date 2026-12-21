@@ -1,10 +1,6 @@
 # Workflows & Steps
 
-> ```typescript
-> DBOS.workflow(
->     config: WorkflowConfig = {}
-> )
-> ```
+> API reference for registering durable workflows, steps, and durable objects in TypeScript with DBOS, including step retries and patching.
 
 ## Workflows
 

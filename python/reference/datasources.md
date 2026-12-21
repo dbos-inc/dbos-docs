@@ -1,6 +1,8 @@
 # Datasources
 
-> Datasources wrap a SQLAlchemy engine so that database transactions run inside DBOS workflows are tracked and replayed with exactly-once guarantees. See the [Transactions & Datasources tutorial](../tutorials/transaction-tutorial.md) for a full walkthrough.
+> API reference for DBOS datasources in Python, which run SQLAlchemy transactions inside durable workflows with exactly-once guarantees.
+
+Datasources wrap a SQLAlchemy engine so that database transactions run inside DBOS workflows are tracked and replayed with exactly-once guarantees. See the [Transactions & Datasources tutorial](../tutorials/transaction-tutorial.md) for a full walkthrough.
 
 ## SQLAlchemyDatasource
 

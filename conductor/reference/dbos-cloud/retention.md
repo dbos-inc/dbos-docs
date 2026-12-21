@@ -1,8 +1,10 @@
 # Workflow Retention Policies
 
-> You can configure workflow history retention policies for your application from the Retention Policy page of the DBOS Console.
-> These settings let you configure how long workflow history is retained in your application's [system database](../../../explanations/system-tables.md).
-> This is useful for managing the database disk usage of workflow history.
+> Set how long DBOS Cloud keeps the history of completed workflows, by age or by number of rows, to control how much database storage it uses.
+
+You can configure workflow history retention policies for your application from the Retention Policy page of the DBOS Console.
+These settings let you configure how long workflow history is retained in your application's [system database](../../../explanations/system-tables.md).
+This is useful for managing the database disk usage of workflow history.
 
 Retention policies only delete the history of completed workflows (workflows with status `SUCCESS`, `ERROR`, `CANCELLED`, or `MAX_RECOVERY_ATTEMPTS_EXCEEDED`); workflows that are still running, enqueued, delayed, or suspended are never deleted.
 Deleting a workflow's history also deletes its steps, inputs, outputs, messages, events, and streams, as well as any objects it owns in external storage.

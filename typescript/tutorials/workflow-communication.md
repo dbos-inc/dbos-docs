@@ -1,7 +1,9 @@
 # Communicating with Workflows
 
-> DBOS provides a few different ways to communicate with your workflows.
-> You can:
+> Send messages to running TypeScript workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
+
+DBOS provides a few different ways to communicate with your workflows.
+You can:
 
 - [Send messages to workflows](#workflow-messaging-and-notifications)
 - [Publish events from workflows for clients to read](#workflow-events)

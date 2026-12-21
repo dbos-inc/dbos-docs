@@ -1,8 +1,10 @@
 # Workflow Management
 
-> Navigate to the workflows tab of your application's page on the DBOS Console to see a list of its workflows:
+> View, cancel, resume, and fork the durable workflows of an application running on DBOS Cloud from the DBOS Console.
 
 ## Viewing Workflows
+
+Navigate to the workflows tab of your application's page on the DBOS Console to see a list of its workflows:
 
 This includes **all** your application's workflows: those currently executing, those enqueued for execution, those that have completed successfully, and those that have failed.
 You can filter by time, workflow ID, workflow name, and workflow status (for example, you can search for all failed workflow executions in the past day).

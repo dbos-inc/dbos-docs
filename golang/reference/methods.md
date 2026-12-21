@@ -1,6 +1,8 @@
 # DBOS Methods & Variables
 
-> Use these package-level functions to enqueue and manage workflows, exchange messages, work with streams and external storage, and manage schedules and application versions.
+> API reference for the DBOS Go functions that enqueue and manage workflows, send messages, stream data, and create schedules.
+
+Use these package-level functions to enqueue and manage workflows, exchange messages, work with streams and external storage, and manage schedules and application versions.
 
 The first parameter of each function tells you who can call it — see [Who can do what](./dbos-context.md#who-can-do-what):
 - A function taking a **`Client`** accepts a [standalone client](./dbos-context.md#newclient) or any [`Context`](./dbos-context.md#context) (launched or not).

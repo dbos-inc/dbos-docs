@@ -1,7 +1,9 @@
 # Alerting
 
-> If you are using [Conductor](./overview.md), you can configure automatic alerts when certain failure conditions are met.
-> You can configure alerts either in Conductor directly or on [Conductor-exported metrics](#metrics-based-alerts) using your existing observability stack.
+> Get alerts when durable workflows fail, queues back up, or applications stop responding, using DBOS Conductor or your existing observability stack.
+
+If you are using [Conductor](./overview.md), you can configure automatic alerts when certain failure conditions are met.
+You can configure alerts either in Conductor directly or on [Conductor-exported metrics](#metrics-based-alerts) using your existing observability stack.
 
 :::info
 

@@ -1,6 +1,6 @@
 # Durable Objects
 
-> Build long-lived, addressable entities such as AI agents with durable objects, whose state is stored in Postgres and whose methods are durable workflows.
+> Build long-lived AI agents, user sessions, and other stateful entities in TypeScript with DBOS durable objects, which keep their state in Postgres.
 
 Durable objects are a simple way to build long-lived, addressable entities such as AI agents, user sessions, or shopping carts.
 You can think of a durable object like a normal programming object: it has state and methods. However, in a durable object:

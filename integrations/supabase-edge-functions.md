@@ -1,9 +1,11 @@
 # Supabase Edge Functions
 
-> You can use DBOS to add durable workflows, background jobs, or AI agents to your Supabase project.
-> We recommend the following architecture:
+> Run background jobs, durable workflows, and AI agents on Supabase Edge Functions with DBOS, using pg_cron to start a worker when there is work to do.
 
 #  Use DBOS On Supabase Edge Functions
+
+You can use DBOS to add durable workflows, background jobs, or AI agents to your Supabase project.
+We recommend the following architecture:
 
 1. Enqueue workflows for execution from an [Edge Function](https://supabase.com/docs/guides/functions) using the [DBOS client](../typescript/reference/client.md).
 2. Create a DBOS worker in a second Edge Function to serverlessly dequeue and execute your workflows.

@@ -1,6 +1,8 @@
 # Human-in-the-Loop
 
-> This example shows how to use DBOS to add **human-in-the-loop** to your AI agent.
+> Build a Python AI agent that waits hours or days for human approval, with an inbox for reviewing pending requests, using DBOS durable workflows.
+
+This example shows how to use DBOS to add **human-in-the-loop** to your AI agent.
 
 Production AI agents often need to wait for human approval before performing critical tasks.
 However, because there are real people involved, approval doesn't always happen instantly, and agents need to be able to reliably wait hours or days for human intervention, then seamlessly resume when it arrives.

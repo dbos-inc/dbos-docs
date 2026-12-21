@@ -1,9 +1,11 @@
 # Sharing a System Database
 
-> Multiple DBOS applications, potentially in different languages, can share a single system database.
-> Each application is identified by its configured name and owns everything it creates: workflows, steps, queues, schedules, and application versions.
-> Applications sharing a system database are isolated from one another by default, but can freely interoperate by naming each other.
-> For example, one application can enqueue another's workflows and wait for their results.
+> Run several DBOS applications, even in different languages, on one Postgres system database, and call one application's workflows from another.
+
+Multiple DBOS applications, potentially in different languages, can share a single system database.
+Each application is identified by its configured name and owns everything it creates: workflows, steps, queues, schedules, and application versions.
+Applications sharing a system database are isolated from one another by default, but can freely interoperate by naming each other.
+For example, one application can enqueue another's workflows and wait for their results.
 
 ## Application Names and Ownership
 

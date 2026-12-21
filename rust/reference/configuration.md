@@ -1,7 +1,9 @@
 # Configuration
 
-> A DBOS application is configured with a [`Config`](https://docs.rs/dbos/latest/dbos/struct.Config.html), and a client with a [`ClientConfig`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html).
-> Both are plain structs: list the fields you want to set, and take the rest from `new` or `from_env` with struct update syntax (`..`).
+> Configuration reference for DBOS in Rust, covering the Config and ClientConfig structs, environment variables, and DBOS Conductor settings.
+
+A DBOS application is configured with a [`Config`](https://docs.rs/dbos/latest/dbos/struct.Config.html), and a client with a [`ClientConfig`](https://docs.rs/dbos/latest/dbos/struct.ClientConfig.html).
+Both are plain structs: list the fields you want to set, and take the rest from `new` or `from_env` with struct update syntax (`..`).
 
 ```rust
 let config = dbos::Config {

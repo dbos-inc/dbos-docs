@@ -1,7 +1,9 @@
 # Google ADK
 
-> You can use DBOS to add durable execution to an agent built with [Google ADK](https://adk.dev/).
-> With durable execution, you can build reliable agents that preserve progress across transient API failures, application errors, and restarts, while also handling long-running, asynchronous, and human-in-the-loop workflows with production-grade reliability.
+> Add durable execution to Google ADK agents with DBOS, so they keep their progress through API failures, crashes, and restarts.
+
+You can use DBOS to add durable execution to an agent built with [Google ADK](https://adk.dev/).
+With durable execution, you can build reliable agents that preserve progress across transient API failures, application errors, and restarts, while also handling long-running, asynchronous, and human-in-the-loop workflows with production-grade reliability.
 
 ## Installation
 

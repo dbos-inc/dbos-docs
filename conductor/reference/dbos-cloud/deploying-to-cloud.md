@@ -1,8 +1,10 @@
 # Deploying to DBOS Cloud
 
-> :::info
-> To use DBOS Cloud, please [contact sales](https://dbos.dev/contact).
-> :::
+> Deploy a durable application to DBOS Cloud, a serverless platform with autoscaling, managed workflow recovery, and built-in observability.
+
+:::info
+To use DBOS Cloud, please [contact sales](https://dbos.dev/contact).
+:::
 
 Any application built with DBOS can be deployed to DBOS Cloud.
 DBOS Cloud is a serverless platform for durably executed applications.

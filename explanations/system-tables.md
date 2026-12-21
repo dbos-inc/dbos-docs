@@ -1,6 +1,6 @@
 # DBOS System Database
 
-> DBOS system database reference
+> Reference for the Postgres tables where DBOS stores workflows, steps, queues, and schedules, plus the SQL functions for starting workflows from triggers.
 
 DBOS records application execution history in several system tables.
 These tables are located in your system database, whose location you configure when you launch your application.

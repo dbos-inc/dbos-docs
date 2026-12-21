@@ -1,6 +1,6 @@
 # Spring Boot Integration
 
-> Add DBOS durable workflows to a Spring Boot application.
+> Add durable workflows and reliable background jobs to a Spring Boot application with the DBOS starter and Postgres.
 
 The `transact-spring-boot-starter` package integrates DBOS into a Spring Boot application with zero boilerplate: add the dependency, configure a datasource, annotate your beans, and DBOS launches automatically alongside the Spring context.
 
