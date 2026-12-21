@@ -1,6 +1,7 @@
 ---
 sidebar_position: 80
 title: Parseable
+description: Send OpenTelemetry logs and traces from DBOS applications, along with DBOS Conductor metrics, to Parseable for monitoring.
 hide_table_of_contents: false
 ---
 

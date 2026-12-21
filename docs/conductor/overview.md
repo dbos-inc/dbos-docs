@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: DBOS Conductor Overview
+description: DBOS Conductor is a control plane for durable workflows that adds automatic recovery across servers, observability dashboards, and workflow management.
 ---
 
 When operating DBOS durable workflows in production, we strongly recommend connecting your application to Conductor.

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 40
 title: Database Management
-description: Learn how to manage DBOS Cloud database instances
+description: Provision Postgres database instances on DBOS Cloud, manage schemas and migrations, and destroy instances you no longer need.
 ---
 
 ### Provisioning Database Instances

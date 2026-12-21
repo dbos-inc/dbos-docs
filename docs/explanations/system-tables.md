@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: DBOS System Database
-description: DBOS system database reference
+description: Reference for the Postgres tables where DBOS stores workflows, steps, queues, and schedules, plus the SQL functions for starting workflows from triggers.
 ---
 
 DBOS records application execution history in several system tables.

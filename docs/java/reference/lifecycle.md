@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: DBOS Lifecycle
+description: API reference for configuring, launching, and shutting down DBOS in a Java application, including DBOSConfig and custom serialization.
 toc_max_heading_level: 3
 ---
 

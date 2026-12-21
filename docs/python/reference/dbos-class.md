@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: DBOS Class
+description: API reference for the DBOS class in Python, including its constructor and the methods to launch, migrate, listen to queues, and shut down.
 pagination_prev: null
 ---
 

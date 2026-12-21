@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues
+description: API reference for DBOS queues in TypeScript, including registering queues, enqueue options, and changing concurrency and rate limits at runtime.
 ---
 
 Workflow queues allow you to ensure that workflow functions will be run, without starting them immediately.

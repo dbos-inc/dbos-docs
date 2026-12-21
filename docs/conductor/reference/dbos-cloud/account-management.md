@@ -1,7 +1,7 @@
 ---
 sidebar_position: 30
 title:  Account Management
-description: Learn how to manage DBOS Cloud users
+description: Create a DBOS Cloud account, authenticate from scripts and CI with refresh tokens, and invite or manage the users in your organization.
 toc_max_heading_level: 3
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: DBOS Examples
-description: Example applications built with DBOS
+description: Example applications built with DBOS, including AI agents, human-in-the-loop approval, document pipelines, queue workers, and fault-tolerant checkout.
 pagination_next: null
 pagination_prev: null
 ---

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 65
 title: Kafka Integration
+description: Process Kafka messages in Node.js and TypeScript with exactly-once semantics using DBOS durable workflows, with deduplication, ordering, and rate limits.
 ---
 
 In this guide, you'll learn how to use DBOS [workflows](./workflow-tutorial.md) to process [Kafka](https://kafka.apache.org/) messages with exactly-once semantics.

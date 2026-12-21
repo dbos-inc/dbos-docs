@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: DBOS Client
+description: API reference for DBOSClient in Java, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
 toc_max_heading_level: 3
 ---
 

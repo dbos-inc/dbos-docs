@@ -1,6 +1,7 @@
 ---
 sidebar_position: 113
 title: Workflow Archiving
+description: Archive TypeScript workflow history from Postgres to Parquet files in S3 with DBOS, then query, view, or re-import the archived workflows.
 toc_max_heading_level: 3
 ---
 

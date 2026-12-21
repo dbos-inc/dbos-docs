@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Comparing DBOS and Temporal
+description: How DBOS compares with Temporal for durable workflows. DBOS is a Postgres-backed library, while Temporal is a separate orchestration service you must run.
 hide_table_of_contents: false
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Workflow Management
+description: List, tag, cancel, resume, fork, rewind, and delete Rust durable workflows with DBOS, from your application or a separate client.
 ---
 
 You can view and manage your durable workflow executions programmatically.

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 24
 title: Human-in-the-Loop
+description: Build a Python AI agent that waits hours or days for human approval, with an inbox for reviewing pending requests, using DBOS durable workflows.
 ---
 
 This example shows how to use DBOS to add **human-in-the-loop** to your AI agent.

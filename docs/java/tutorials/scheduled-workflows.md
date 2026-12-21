@@ -1,7 +1,7 @@
 ---
 sidebar_position: 70
 title: Scheduled Workflows
-description: Learn how to run DBOS workflows on a schedule.
+description: Run Java cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules that survive restarts.
 ---
 
 You can schedule DBOS [workflows](./workflow-tutorial.md) to run automatically on a cron schedule.

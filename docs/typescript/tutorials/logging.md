@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: Logging & Tracing
+description: Add logging, OpenTelemetry tracing, and metrics to TypeScript workflows and AI agents with DBOS to see what ran, how long it took, and what failed.
 ---
 
 ### Logging

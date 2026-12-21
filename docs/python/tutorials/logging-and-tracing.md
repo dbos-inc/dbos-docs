@@ -1,6 +1,7 @@
 ---
 sidebar_position: 80
 title: Logging & Tracing
+description: Add logging, OpenTelemetry tracing, and metrics to Python workflows and AI agents with DBOS to see what ran, how long it took, and what failed.
 ---
 
 ### Logging

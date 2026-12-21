@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues
+description: API reference for DBOS queues in Java, including registering, updating, and deleting queues and setting concurrency and rate limits.
 ---
 
 Workflow queues ensure that workflow functions will be run, without starting them immediately.

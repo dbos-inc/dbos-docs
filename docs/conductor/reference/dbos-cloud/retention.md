@@ -1,6 +1,7 @@
 ---
 sidebar_position: 95
 title: Workflow Retention Policies
+description: Set how long DBOS Cloud keeps the history of completed workflows, by age or by number of rows, to control how much database storage it uses.
 ---
 
 You can configure workflow history retention policies for your application from the Retention Policy page of the DBOS Console.

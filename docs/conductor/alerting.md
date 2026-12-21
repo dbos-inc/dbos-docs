@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Alerting
+description: Get alerts when durable workflows fail, queues back up, or applications stop responding, using DBOS Conductor or your existing observability stack.
 toc_max_heading_level: 3
 ---
 

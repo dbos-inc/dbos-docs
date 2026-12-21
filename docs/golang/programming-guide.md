@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Learn DBOS Go
+description: Learn to build crash-proof Go applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
 pagination_prev: quickstart
 ---
 

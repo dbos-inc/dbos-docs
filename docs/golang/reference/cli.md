@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: DBOS CLI
+description: Where to find the DBOS command-line tools for managing the workflows and database of a Go application.
 ---
 
 import {RedirectToGitHub} from '@site/src/components/RedirectToGitHub';

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Reliable Human-in-the-Loop
+description: Build human-in-the-loop AI agents that wait hours or days for approval and survive restarts while they wait, using DBOS durable workflows and messages.
 hide_table_of_contents: false
 ---
 

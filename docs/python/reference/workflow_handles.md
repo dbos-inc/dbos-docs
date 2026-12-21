@@ -1,7 +1,7 @@
 ---
 sidebar_position: 50
 title: Workflow Handles
-description: API reference for DBOS workflow handles
+description: API reference for DBOS workflow handles in Python, used to check a background workflow's status and wait for its result.
 ---
 
 A workflow handle represents the state of a particular active or completed workflow execution.

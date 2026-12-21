@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Learn DBOS Java
+description: Learn to build crash-proof Java applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
 pagination_prev: quickstart
 ---
 

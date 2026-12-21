@@ -1,6 +1,7 @@
 ---
 sidebar_position: 25
 title: Tiger Data
+description: Connect a DBOS application to Postgres or TimescaleDB on Tiger Cloud and use it to store the state of your durable workflows.
 hide_table_of_contents: true
 ---
 

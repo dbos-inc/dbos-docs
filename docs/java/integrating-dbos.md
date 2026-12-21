@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Add DBOS To Your App
+description: Add durable workflows to an existing Java application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
 ---
 
 This guide shows you how to add the open-source [DBOS Transact](https://github.com/dbos-inc/dbos-transact-java) library to your existing application to **durably execute** it and make it resilient to any failure.

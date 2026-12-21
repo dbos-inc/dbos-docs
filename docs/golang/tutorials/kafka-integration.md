@@ -1,7 +1,7 @@
 ---
 sidebar_position: 85
 title: Integrating with Kafka
-description: Process Kafka messages with durable Go workflows and control ordering by topic or partition.
+description: Process Kafka messages in Go with DBOS durable workflows, so redelivered messages don't start duplicate work, and control ordering by topic or partition.
 ---
 
 :::info

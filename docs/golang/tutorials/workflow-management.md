@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Workflow Management
+description: List, visualize, cancel, resume, fork, and rewind Go durable workflows with DBOS, from code or the DBOS Console.
 ---
 
 You can view and manage your durable workflow executions via the [DBOS Console](../../conductor/workflow-management.md) or programmatically.

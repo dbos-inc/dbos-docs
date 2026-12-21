@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Vercel
+description: Run background jobs, durable workflows, and AI agents on Vercel with Next.js and DBOS, using Vercel Functions as workers and cron to start them.
 ---
 
 #  Use DBOS On Vercel

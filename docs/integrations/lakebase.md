@@ -1,6 +1,7 @@
 ---
 sidebar_position: 19
 title: Lakebase
+description: Connect a DBOS application to Databricks Lakebase Postgres and use it to store the state of your durable workflows.
 hide_table_of_contents: true
 ---
 

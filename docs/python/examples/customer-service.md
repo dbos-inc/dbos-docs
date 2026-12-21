@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Reliable Customer Service Agent
+description: Build a customer service AI agent in Python with LangGraph and DBOS that processes refunds reliably and waits for human approval when needed.
 ---
 
 In this example, you'll learn how to build a reliable AI-powered customer service agent with DBOS and [LangGraph](https://langchain-ai.github.io/langgraph/). This example demonstrates how **DBOS makes it easy to connect your AI agent to your existing production systems**, especially when integrating **human decision-making** into automated processes.

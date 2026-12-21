@@ -1,7 +1,7 @@
 ---
 sidebar_position: 15
 title: Cross-Language Interaction
-description: DBOS applications and clients in different languages can interoperate using portable JSON serialization
+description: Start and message durable workflows across Python, TypeScript, Go, Java, and Rust applications using the portable JSON serialization format in DBOS.
 ---
 
 A DBOS client in one language can enqueue workflows, send messages, and read events in an application written in another language.

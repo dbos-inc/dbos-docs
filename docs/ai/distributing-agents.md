@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Parallelizing & Scaling Agents
+description: Run many AI agents and tool calls in parallel across servers and control LLM rate limits and concurrency, using DBOS durable queues.
 hide_table_of_contents: false
 ---
 

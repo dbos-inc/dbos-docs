@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues & Concurrency
+description: Run Python background tasks on a Postgres-backed queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis or broker.
 toc_max_heading_level: 3
 ---
 

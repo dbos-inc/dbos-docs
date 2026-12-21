@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Logfire
+description: Send OpenTelemetry traces and logs from DBOS workflows and AI agents to Pydantic Logfire for monitoring and debugging.
 ---
 
 #  Use DBOS With Logfire

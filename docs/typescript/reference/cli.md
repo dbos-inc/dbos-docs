@@ -1,6 +1,7 @@
 ---
 sidebar_position: 100
 title: DBOS CLI
+description: Command reference for the DBOS TypeScript CLI, for listing, cancelling, resuming, and forking workflows, creating the schema, and starting your app.
 ---
 
 ## Workflow Management Commands

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: Scheduling Workflows
+description: Run Python cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
 ---
 
 You can schedule DBOS [workflows](./workflow-tutorial.md) to run on a cron schedule.

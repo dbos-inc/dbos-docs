@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Spring Boot Starter
+description: Reference for the DBOS Spring Boot starter, covering its auto-configured beans, configuration properties, and @TransactionalStep.
 toc_max_heading_level: 3
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Streaming Responses
+description: Stream LLM output and agent progress to clients in real time with DBOS durable streams, which are saved so readers can continue after a server restart.
 hide_table_of_contents: false
 ---
 

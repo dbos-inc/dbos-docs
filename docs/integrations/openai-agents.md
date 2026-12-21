@@ -1,6 +1,7 @@
 ---
 sidebar_position: 31
 title: OpenAI Agents SDK
+description: Add durable execution to OpenAI Agents SDK agents with DBOS, so they recover from crashes without repeating completed model and tool calls.
 hide_table_of_contents: false
 ---
 

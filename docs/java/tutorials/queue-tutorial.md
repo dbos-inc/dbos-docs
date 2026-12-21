@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Queues & Concurrency
+description: Run Java background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no broker.
 toc_max_heading_level: 4
 ---
 

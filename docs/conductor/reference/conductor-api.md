@@ -1,6 +1,7 @@
 ---
 sidebar_position: 33
 title: Conductor API
+description: HTTP API reference for DBOS Conductor. Manage applications, workflows, queues, schedules, alerts, roles, and API keys from your own code or scripts.
 ---
 
 Conductor is the control plane for your durable workflows, and this HTTP API is how you drive it programmatically: register applications with Conductor and tune their settings, search workflows, cancel or fork them, inspect queues and schedules, drive schedules, read metrics and audit logs, and manage members, roles, and API keys.

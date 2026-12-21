@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues
+description: API reference for DBOS queues in Python, including enqueue options, concurrency limits, rate limits, and changing a queue at runtime.
 ---
 
 Queues let you submit functions for durable execution without starting them immediately.

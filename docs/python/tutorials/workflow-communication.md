@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Communicating with Workflows
+description: Send messages to running Python workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
 ---
 
 DBOS provides a few different ways to communicate with your workflows.

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Cross-App Communication
+description: Start workflows and exchange messages between DBOS applications on separate networks or clouds through DBOS Conductor, without sharing database access.
 ---
 
 A DBOS application can interact with another DBOS application through Conductor, without access to that application's system database.

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 200
 title: Upgrading to 3.0
+description: Upgrade a running application to DBOS Python 3.0, with each removed feature, what replaces it, and how to roll out the new version safely.
 toc_max_heading_level: 3
 ---
 

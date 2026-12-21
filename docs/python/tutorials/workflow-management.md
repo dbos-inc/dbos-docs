@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Workflow Management
+description: List, inspect, cancel, resume, fork, and rewind Python durable workflows with DBOS, from code, the command line, or the DBOS Console.
 ---
 
 You can view and manage your durable workflow executions via the [DBOS Console](../../conductor/workflow-management.md), programmatically, or via command line.

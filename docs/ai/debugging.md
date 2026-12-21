@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Observability & Reproducibility
+description: Debug and observe AI agents in production by reviewing every recorded step, then reproduce a failure by forking the DBOS workflow from the step that went wrong.
 hide_table_of_contents: false
 ---
 

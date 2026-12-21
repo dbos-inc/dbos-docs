@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Steps
+description: Call APIs and LLMs reliably from Python workflows with DBOS steps, which save their results and retry failures with exponential backoff.
 ---
 
 When using DBOS workflows, you should annotate any function that performs complex operations or accesses external APIs or services as a _step_.

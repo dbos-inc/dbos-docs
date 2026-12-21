@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Learn DBOS Python
+description: Learn to build crash-proof Python applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
 pagination_next: python/tutorials/workflow-tutorial
 pagination_prev: quickstart
 ---

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Distributed Recovery
+description: How DBOS Conductor detects a failed or disconnected server and automatically recovers its durable workflows on another healthy executor.
 ---
 
 If your application is connected to [DBOS Conductor](./overview.md), workflow recovery is automatic.

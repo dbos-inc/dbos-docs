@@ -1,6 +1,7 @@
 ---
 sidebar_position: 100
 title: Secrets and Environment Variables
+description: Store API keys and environment variables securely as DBOS Cloud secrets, and import, list, or delete them from the command line.
 ---
 
 We recommend using _secrets_ to securely manage your application's secrets and environment variables in DBOS Cloud.

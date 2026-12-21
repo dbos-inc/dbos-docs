@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: CI/CD Slackbot
+description: Build a Slackbot in Python that starts deployments and reports their progress, using DBOS durable workflows and queues for the background work.
 ---
 
 In this example, we use DBOS and [Bolt](https://slack.dev/bolt-python) to build a CI/CD Slackbot that helps you trigger application deployments and track deployment pipeline progress directly from Slack. It listens to commands such as `/deploy` and `/check_status` in a Slack channel and posts status updates back to the channel.

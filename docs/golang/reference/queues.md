@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues
+description: API reference for DBOS queues in Go, including registering and reconfiguring queues, choosing which queues to run, and debouncing workflows.
 ---
 
 Workflow queues allow you to ensure that workflow functions will be run, without starting them immediately.

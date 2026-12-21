@@ -1,6 +1,7 @@
 ---
 sidebar_position: 28
 title: Transactional Outbox
+description: Implement the transactional outbox pattern in Python with DBOS to update your database and send a message atomically, without a separate outbox table.
 ---
 
 A **transactional outbox** is a common pattern that solves an important problem: how to reliably update a database record and send a message to another system.

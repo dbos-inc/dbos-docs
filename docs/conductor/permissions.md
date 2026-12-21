@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: Permissions and API Keys
+description: Control who can view and manage DBOS applications and workflows with role-based access control (RBAC), custom roles, and scoped API keys in DBOS Conductor.
 ---
 
 DBOS Conductor controls access to your organization's applications, workflows, and settings using **role-based access control (RBAC)** for users and **scoped API keys** for applications and automation.

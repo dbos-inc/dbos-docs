@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: CockroachDB
+description: Run durable workflows on CockroachDB by using it as the DBOS system database in Python, TypeScript, or Go applications.
 hide_table_of_contents: true
 ---
 

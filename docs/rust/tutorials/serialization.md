@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: Serialization
+description: Choose how DBOS for Rust serializes workflow data with Serde, share workflows across languages with portable JSON, or encrypt it with a custom serializer.
 ---
 
 DBOS records workflow inputs and results, step results, events, messages and stream values in the system database.

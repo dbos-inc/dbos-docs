@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Upgrading Workflow Code
+description: Deploy breaking code changes without disrupting long-running Java workflows, using DBOS patching and versioning.
 toc_max_heading_level: 3
 ---
 

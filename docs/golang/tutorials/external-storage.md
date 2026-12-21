@@ -1,7 +1,7 @@
 ---
 sidebar_position: 112
 title: External Storage
-description: Keep large objects in S3 or on disk and pass small references between Go workflows and steps.
+description: Handle large files and datasets in Go workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
 toc_max_heading_level: 3
 ---
 

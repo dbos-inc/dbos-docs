@@ -1,6 +1,7 @@
 ---
 sidebar_position: 80
 title: Audit Logs
+description: See who changed what in your DBOS organization, and when, with an append-only audit log of workflow, API key, role, and settings changes in DBOS Conductor.
 toc_max_heading_level: 3
 ---
 

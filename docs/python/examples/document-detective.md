@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Document Ingestion Pipeline
+description: Build a document ingestion pipeline for RAG in Python that indexes PDFs in parallel and recovers from failures, using DBOS durable queues.
 ---
 
 In this example, we'll use DBOS to build a **reliable and scalable data processing pipeline**.

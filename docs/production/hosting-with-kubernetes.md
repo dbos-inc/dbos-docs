@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: Deploying With Kubernetes
+description: Deploy durable workflows on Kubernetes with DBOS, covering migrations, availability, code upgrades, and KEDA autoscaling, with an AWS EKS walkthrough.
 ---
 
 This guide covers deploying a DBOS application on Kubernetes.

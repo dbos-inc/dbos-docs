@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Metrics
+description: Monitor durable workflows, steps, and executors in Prometheus, Grafana, or any OpenMetrics-compatible tool with the DBOS Conductor metrics endpoint.
 toc_max_heading_level: 3
 ---
 

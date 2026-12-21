@@ -1,6 +1,7 @@
 ---
 sidebar_position: 35
 title: Queue Worker
+description: Run Node.js and TypeScript background jobs in a separate worker service that scales independently of your web server, using DBOS queues on Postgres.
 ---
 
 :::info

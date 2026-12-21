@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Deploying to DBOS Cloud
+description: Deploy a durable application to DBOS Cloud, a serverless platform with autoscaling, managed workflow recovery, and built-in observability.
 hide_table_of_contents: true
 ---
 import InstallNode from '@site/docs/partials/_install_node.mdx';

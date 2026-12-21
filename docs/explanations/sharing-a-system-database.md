@@ -1,6 +1,7 @@
 ---
 sidebar_position: 12
 title: Sharing a System Database
+description: Run several DBOS applications, even in different languages, on one Postgres system database, and call one application's workflows from another.
 ---
 
 Multiple DBOS applications, potentially in different languages, can share a single system database.

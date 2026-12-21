@@ -1,5 +1,6 @@
 ---
 title: Troubleshooting & FAQ
+description: Fix common DBOS problems, such as a stuck queue, a workflow that never finishes, or a serialization error, and get answers on database sizing and limits.
 ---
 
 ### Where do I find the DBOS tables?

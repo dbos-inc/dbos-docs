@@ -1,6 +1,7 @@
 ---
 sidebar_position: 5
 title: Production Checklist
+description: Production checklist for durable workflows with DBOS, covering Postgres sizing and connections, scalability, availability, and safe library upgrades.
 toc_max_heading_level: 3
 ---
 
