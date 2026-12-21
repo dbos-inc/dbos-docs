@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues
+title_meta: Queues API Reference for Go
 description: API reference for DBOS queues in Go, including registering and reconfiguring queues, choosing which queues to run, and debouncing workflows.
 ---
 

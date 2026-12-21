@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Develop with AI
+title_meta: Build Go Apps with AI Coding Agents
 description: Use AI coding agents to build reliable Go applications with DBOS and Postgres.
 ---
 

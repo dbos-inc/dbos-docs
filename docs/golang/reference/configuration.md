@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Configuration
+title_meta: DBOS Go Configuration Reference
 description: Configuration reference for DBOS in Go, covering the Postgres or SQLite system database, migrations, and connecting to DBOS Conductor.
 ---
 

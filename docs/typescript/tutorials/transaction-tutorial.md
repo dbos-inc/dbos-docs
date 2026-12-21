@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Transactions & Datasources
+title_meta: Database Transactions in TypeScript Workflows
 description: Run database transactions inside TypeScript workflows with DBOS datasources for Knex, Drizzle, and other clients, committed together with a checkpoint.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 45
 title: Transactions & Datasources
+title_meta: Datasources API Reference for TypeScript
 description: API reference for DBOS datasources in TypeScript, which run database transactions inside durable workflows and commit each one with its checkpoint.
 ---
 

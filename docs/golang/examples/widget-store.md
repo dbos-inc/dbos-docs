@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Fault-Tolerant Checkout
+title_meta: Fault-Tolerant Checkout with Go & Gin
 description: Build a fault-tolerant checkout in Go with Gin and DBOS that finishes every order after a crash, including inventory and payment.
 ---
 

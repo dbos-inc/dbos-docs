@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Workflows & Steps
+title_meta: Workflows & Steps API Reference for Rust
 description: API reference for durable workflows and steps in Rust with DBOS, including step options, concurrency macros, patching, and errors.
 toc_max_heading_level: 3
 ---

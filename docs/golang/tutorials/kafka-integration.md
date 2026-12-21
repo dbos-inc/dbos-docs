@@ -1,6 +1,7 @@
 ---
 sidebar_position: 85
 title: Integrating with Kafka
+title_meta: Reliable Kafka Message Processing in Go
 description: Process Kafka messages in Go with DBOS durable workflows, so redelivered messages don't start duplicate work, and control ordering by topic or partition.
 ---
 

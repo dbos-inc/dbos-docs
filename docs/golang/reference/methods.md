@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: DBOS Methods & Variables
+title_meta: DBOS Go Methods API Reference
 description: API reference for the DBOS Go functions that enqueue and manage workflows, send messages, stream data, and create schedules.
 toc_max_heading_level: 3
 ---

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Steps
+title_meta: Rust Workflow Steps & Automatic Retries
 description: Call APIs and LLMs reliably from Rust workflows with DBOS steps, which save their results and retry failures with exponential backoff.
 ---
 

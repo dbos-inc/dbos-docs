@@ -1,6 +1,7 @@
 ---
 sidebar_position: 100
 title: DBOS Client
+title_meta: DBOS Client API Reference for Python
 description: API reference for DBOSClient in Python, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
 ---
 

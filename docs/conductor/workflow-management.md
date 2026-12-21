@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Workflow Management
+title_meta: Monitor & Manage Workflows with DBOS Conductor
 description: View, search, cancel, resume, and fork durable workflows from the DBOS Console, and inspect each workflow's steps to find out why it failed.
 ---
 

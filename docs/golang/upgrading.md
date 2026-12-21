@@ -1,6 +1,7 @@
 ---
 sidebar_position: 200
 title: Upgrading
+title_meta: Upgrade DBOS Transact for Go
 description: Upgrade DBOS Transact for Go, check workflow replay compatibility, and review changes to APIs and queue behavior.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 138
 title: Workflow Archiving
+title_meta: Archive Python Workflow History to S3
 description: Archive Python workflow history from Postgres to Parquet files in S3 with DBOS, then query, view, or re-import the archived workflows.
 toc_max_heading_level: 3
 ---

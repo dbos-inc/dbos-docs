@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Workflows & Steps
+title_meta: Workflows & Steps API Reference for Java
 description: API reference for the DBOS @Workflow and @Step annotations in Java, plus workflow handles, step options, and transactional step factories.
 toc_max_heading_level: 3
 ---

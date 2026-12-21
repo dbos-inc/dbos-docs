@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Workflow Management
+title_meta: Cancel, Resume & Fork Java Workflows
 description: List, inspect, cancel, resume, fork, and rewind Java durable workflows with DBOS, from code or the DBOS Console.
 ---
 

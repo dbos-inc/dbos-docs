@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Develop with AI
+title_meta: Build Java Apps with AI Coding Agents
 description: Build durable Java workflows with DBOS Agent Skills and AI coding agents.
 ---
 

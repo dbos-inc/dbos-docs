@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: DBOS Methods & Variables
+title_meta: DBOS Java Methods API Reference
 description: API reference for the DBOS Java methods that enqueue and manage workflows, send messages, publish events, stream data, and sleep durably.
 toc_max_heading_level: 3
 ---

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 90
 title: Testing
+title_meta: Testing Durable Workflows in Rust
 description: Test DBOS workflows in Rust as plain async functions without a database, or as durable workflows against a real Postgres database.
 ---
 

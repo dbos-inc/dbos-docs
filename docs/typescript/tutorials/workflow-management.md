@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Workflow Management
+title_meta: Cancel, Resume & Fork TypeScript Workflows
 description: List, inspect, cancel, resume, fork, and rewind TypeScript durable workflows with DBOS, from code, the command line, or the DBOS Console.
 ---
 

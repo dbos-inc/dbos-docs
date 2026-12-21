@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Workflows
+title_meta: Durable Workflows in TypeScript
 description: Write durable workflows in TypeScript with DBOS that resume from the last completed step after a crash, with idempotency, timeouts, and durable sleep.
 toc_max_heading_level: 3
 ---

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Durable Objects
+title_meta: Durable Objects in Go for Stateful AI Agents
 description: Build long-lived AI agents, user sessions, and other stateful entities in Go with DBOS durable objects, whose methods run as durable workflows.
 ---
 

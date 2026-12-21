@@ -1,6 +1,7 @@
 ---
 sidebar_position: 90
 title: Testing & Mocking
+title_meta: Testing Durable Workflows in Go
 description: Unit test DBOS workflows in Go by mocking the DBOS context with mockery, including steps, child workflows, and workflow management calls.
 ---
 

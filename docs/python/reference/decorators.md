@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Workflows & Steps
+title_meta: Workflows & Steps API Reference for Python
 description: API reference for the DBOS Python decorators that turn functions into durable workflows, retryable steps, Kafka consumers, and durable objects.
 ---
 

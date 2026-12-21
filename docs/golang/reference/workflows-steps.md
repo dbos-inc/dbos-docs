@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Workflows & Steps
+title_meta: Workflows & Steps API Reference for Go
 description: API reference for registering and running durable workflows, steps, and durable objects in Go with DBOS, including patching and error types.
 ---
 

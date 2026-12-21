@@ -1,6 +1,7 @@
 ---
 sidebar_position: 45
 title: Datasources
+title_meta: Datasources API Reference for Go
 description: API reference for DBOS datasources in Go, which commit your database writes and the durability record in one transaction that runs exactly once.
 ---
 

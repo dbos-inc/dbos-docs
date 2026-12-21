@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Communicating with Workflows
+title_meta: TypeScript Workflow Messages, Events & Streams
 description: Send messages to running TypeScript workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
 ---
 

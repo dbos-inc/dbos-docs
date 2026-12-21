@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Workflows & Steps
+title_meta: Workflows & Steps API Reference for TypeScript
 description: API reference for registering durable workflows, steps, and durable objects in TypeScript with DBOS, including step retries and patching.
 ---
 
