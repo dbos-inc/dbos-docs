@@ -1,7 +1,7 @@
 ---
 sidebar_position: 30
 title: Transactions & Datasources
-description: Learn how to perform database operations
+description: Run database transactions inside TypeScript workflows with DBOS datasources for Knex, Drizzle, and other clients, committed together with a checkpoint.
 ---
 
 DBOS Transactions are a special kind of step intended for database access.  They execute as a single [database transaction](https://en.wikipedia.org/wiki/Database_transaction), atomically committing both user-defined changes and a DBOS checkpoint.

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: DBOS Lifecycle
+description: API reference for creating, launching, and shutting down a DBOS instance in Rust, registering workflows, and recovering interrupted ones.
 toc_max_heading_level: 3
 ---
 

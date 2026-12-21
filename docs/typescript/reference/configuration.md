@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Configuration
+description: Configuration reference for DBOS in TypeScript, covering the Postgres database, logging and tracing, queues, schedulers, and serialization.
 ---
 
 ## Configuring DBOS

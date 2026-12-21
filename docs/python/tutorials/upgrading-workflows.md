@@ -1,6 +1,7 @@
 ---
 sidebar_position: 65
 title: Upgrading Workflow Code
+description: Deploy breaking code changes without disrupting long-running Python workflows, using DBOS patching, automatic upgrades, and versioning.
 toc_max_heading_level: 3
 ---
 

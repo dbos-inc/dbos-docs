@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Nest.js
+description: Run reliable background jobs in NestJS by adding DBOS durable workflows to your services, so interrupted work resumes after a crash or restart.
 ---
 
 # DBOS + Nest.js

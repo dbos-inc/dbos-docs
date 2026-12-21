@@ -1,6 +1,7 @@
 ---
 sidebar_position: 36
 title: Advanced Queue Patterns
+description: Implement fair queueing across tenants, rate limiting, and debouncing for Python background tasks with DBOS queues on Postgres.
 ---
 
 This example demonstrates how to build several advanced queue patterns with DBOS.

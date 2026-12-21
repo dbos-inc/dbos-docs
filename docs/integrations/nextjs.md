@@ -1,6 +1,7 @@
 ---
 sidebar_position: 55
 title: Next.js
+description: Run reliable background jobs from a Next.js app by enqueueing DBOS durable workflows from Server Actions and running them in a separate worker process.
 ---
 
 # DBOS + Next.js

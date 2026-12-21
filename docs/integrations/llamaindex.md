@@ -1,6 +1,7 @@
 ---
 sidebar_position: 32
 title: LlamaIndex
+description: Build durable LlamaIndex agents that resume where they left off after a crash or restart, by running LlamaIndex Workflows on the DBOS runtime.
 hide_table_of_contents: false
 ---
 

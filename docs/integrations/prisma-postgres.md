@@ -1,6 +1,7 @@
 ---
 sidebar_position: 22
 title: Prisma Postgres
+description: Connect a DBOS application to Prisma Postgres and use it to store the state of your durable workflows and queues.
 hide_table_of_contents: true
 ---
 

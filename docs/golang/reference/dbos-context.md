@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: DBOS Context & Client
+description: API reference for the DBOS Context and Client in Go, used to launch DBOS, set workflow timeouts, and manage workflows from other applications.
 pagination_prev: null
 ---
 

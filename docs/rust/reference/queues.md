@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Queues
+description: API reference for DBOS queues in Rust, including registering and updating queues, queue options, and enqueueing workflows.
 toc_max_heading_level: 3
 ---
 

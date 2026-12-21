@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Autoscaling and Version Management
+description: Autoscale durable workflow workers by queue backlog with DBOS Conductor, for example with KEDA on Kubernetes, and size each application version separately.
 toc_max_heading_level: 3
 ---
 

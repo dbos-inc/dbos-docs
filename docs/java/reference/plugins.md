@@ -1,6 +1,7 @@
 ---
 sidebar_position: 200
 title: DBOS Plugin Architecture
+description: Extend DBOS Transact for Java with lifecycle listeners and integrations for other Java frameworks and external event sources.
 toc_max_heading_level: 3
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Steps
+description: Call APIs and LLMs reliably from Java workflows with DBOS steps, which save their results and can retry failures automatically.
 ---
 
 When using DBOS workflows, you should call any method that performs complex operations or accesses external APIs or services as a _step_.

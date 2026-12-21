@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Django
+description: Add durable workflows and reliable background jobs to an existing Django application with DBOS, including how to make views and Django ORM calls recoverable.
 ---
 
 # DBOS + Django

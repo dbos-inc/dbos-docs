@@ -1,6 +1,7 @@
 ---
 sidebar_position: 65
 title: Kotlin Extensions
+description: API reference for the DBOS Kotlin extension functions, which run steps and start workflows using trailing lambda syntax.
 toc_max_heading_level: 3
 ---
 

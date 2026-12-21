@@ -1,7 +1,7 @@
 ---
 sidebar_position: 90
 title: Integrating with Kafka
-description: Overview of using DBOS with Kafka
+description: Process Kafka messages in Python with exactly-once semantics by running a DBOS durable workflow per message, with ordering, batching, and consumer groups.
 ---
 
 In this guide, you'll learn how to use DBOS workflows to process Kafka messages with exactly-once semantics.

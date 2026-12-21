@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Cargo Features
+description: Reference for the Cargo features of the dbos crate, including the durable execution engine, macros, and async runtime support in DBOS for Rust.
 ---
 
 The [`dbos`](https://crates.io/crates/dbos) crate's Cargo features:

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1000
 title: Cloud CLI Reference
-description: DBOS Cloud CLI reference
+description: Command reference for the DBOS Cloud CLI, covering login, Postgres database instances, application deploys, logs, versions, and secrets.
 pagination_next: null
 ---
 

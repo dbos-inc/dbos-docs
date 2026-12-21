@@ -1,6 +1,7 @@
 ---
 sidebar_position: 200
 title: Upgrading
+description: Upgrade DBOS Transact for Java, with the changes in each release, rolling upgrade steps, and code changes that may be required.
 ---
 
 ## Upgrading a Running Application

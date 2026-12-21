@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: DBOS Client
+description: API reference for DBOSClient in TypeScript, used to enqueue, monitor, message, and manage durable workflows from outside your DBOS application.
 ---
 
 `DBOSClient` provides a programmatic way to interact with your DBOS application from external code or from another DBOS application.

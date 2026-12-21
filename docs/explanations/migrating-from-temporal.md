@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Migrating From Temporal
+description: Migrate a Temporal application to DBOS, with a mapping from activities, signals, queries, task queues, and timers to their DBOS equivalents.
 hide_table_of_contents: false
 ---
 

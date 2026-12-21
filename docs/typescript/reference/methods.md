@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: DBOS Methods & Variables
+description: API reference for the DBOS TypeScript methods that start and manage workflows, send messages, publish events, sleep durably, and create schedules.
 ---
 
 ## DBOS Methods

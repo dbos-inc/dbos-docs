@@ -1,6 +1,7 @@
 ---
 sidebar_position: 21
 title: Workflow Management
+description: View, cancel, resume, and fork the durable workflows of an application running on DBOS Cloud from the DBOS Console.
 ---
 
 ## Viewing Workflows

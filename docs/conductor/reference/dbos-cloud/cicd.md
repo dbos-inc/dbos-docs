@@ -1,6 +1,7 @@
 ---
 sidebar_position: 90
 title: CI/CD Best Practices
+description: Set up CI/CD for applications on DBOS Cloud, with separate staging and production environments and non-interactive authentication for deploys.
 ---
 
 ## Staging and Production Environments

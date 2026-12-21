@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Application Management
+description: Deploy, update, scale, and delete applications on DBOS Cloud, manage application versions, and see how workflows recover after a restart.
 pagination_prev: null
 ---
 

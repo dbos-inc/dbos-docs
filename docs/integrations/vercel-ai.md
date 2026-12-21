@@ -1,6 +1,7 @@
 ---
 sidebar_position: 34
 title: Vercel AI SDK
+description: Make Vercel AI SDK agents durable with DBOS, so model calls, tool calls, streams, and subagents are checkpointed in Postgres and resume after a crash.
 hide_table_of_contents: false
 ---
 

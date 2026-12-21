@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: AI Quickstart
+description: Make AI agents recover from crashes and restarts with DBOS durable workflows, in plain Python or TypeScript or with Pydantic AI, OpenAI Agents, and other frameworks.
 hide_table_of_contents: true
 ---
 

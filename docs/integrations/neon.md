@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Neon
+description: Connect a DBOS application to Neon serverless Postgres and use it to store the state of your durable workflows and queues.
 hide_table_of_contents: true
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Learn DBOS Rust
+description: Learn to build crash-proof Rust applications with DBOS, from durable workflows and steps to queues that run tasks in parallel.
 pagination_prev: quickstart
 ---
 

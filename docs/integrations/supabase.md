@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Supabase
+description: Connect a DBOS application to Supabase Postgres and use it to store the state of your durable workflows and queues.
 hide_table_of_contents: true
 ---
 

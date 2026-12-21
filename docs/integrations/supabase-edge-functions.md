@@ -1,6 +1,7 @@
 ---
 sidebar_position: 11
 title: Supabase Edge Functions
+description: Run background jobs, durable workflows, and AI agents on Supabase Edge Functions with DBOS, using pg_cron to start a worker when there is work to do.
 ---
 
 #  Use DBOS On Supabase Edge Functions

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 48
 title: Communicating with Workflows
+description: Send messages to running Rust workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
 ---
 
 DBOS provides a few different ways to communicate with your workflows.

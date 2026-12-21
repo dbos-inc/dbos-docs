@@ -1,7 +1,7 @@
 ---
 sidebar_position: 80
 title: Workflows on Class Instances
-description: Register multiple instances of a workflow class to share logic with per-instance configuration.
+description: Run the same Java workflow class with different configurations, such as one per tenant or API endpoint, by registering named instances with DBOS.
 ---
 
 DBOS supports registering multiple instances of the same workflow implementation class under different names.

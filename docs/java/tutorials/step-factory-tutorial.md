@@ -1,6 +1,7 @@
 ---
 sidebar_position: 25
 title: Transactional Steps
+description: Run database transactions exactly once inside Java workflows with DBOS transactional steps for JDBC, Jdbi, jOOQ, and Spring.
 toc_max_heading_level: 4
 ---
 

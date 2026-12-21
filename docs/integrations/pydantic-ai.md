@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Pydantic AI
+description: Build durable Pydantic AI agents with DBOS that keep their progress through API failures and restarts and support human-in-the-loop approval.
 hide_table_of_contents: false
 ---
 

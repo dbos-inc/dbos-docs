@@ -1,6 +1,7 @@
 ---
 sidebar_position: 33
 title: Google ADK
+description: Add durable execution to Google ADK agents with DBOS, so they keep their progress through API failures, crashes, and restarts.
 hide_table_of_contents: false
 ---
 

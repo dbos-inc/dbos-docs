@@ -1,6 +1,7 @@
 ---
 sidebar_position: 90
 title: Testing
+description: Test DBOS workflows in Rust as plain async functions without a database, or as durable workflows against a real Postgres database.
 ---
 
 A DBOS workflow is an ordinary `async fn`, so you can test it at two levels: as plain code, without a database, and as a durable workflow, against a real Postgres.

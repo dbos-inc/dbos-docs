@@ -1,6 +1,7 @@
 ---
 sidebar_position: 71
 title: Deploying With Google Cloud Run
+description: Deploy durable workflows and queue workers on Google Cloud Run with Cloud SQL for PostgreSQL and DBOS, including scaling and safe code upgrades.
 ---
 
 # Deploying a DBOS App on Google Cloud Run

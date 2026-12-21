@@ -1,6 +1,7 @@
 ---
 sidebar_position: 55
 title: S3 Mirror
+description: Copy large datasets between S3 buckets in parallel with a Python application whose transfers are durable and observable, built with DBOS workflows and queues.
 ---
 
 S3Mirror is a DBOS-powered utility for performant, durable and observable data transfers between S3 buckets. This app was created in collaboration with Bristol Myers Squibb for reliable transfers of genomic datasets. Read our joint manuscript, including a performance benchmark, on bioRxiv [here](https://www.biorxiv.org/content/10.1101/2025.06.13.657723v1).

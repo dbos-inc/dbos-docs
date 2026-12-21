@@ -1,5 +1,6 @@
 ---
 title: DBOS Enterprise Extensions
+description: DBOS Enterprise Extensions add features such as workflow suspension, sharding, archiving, and external storage to the open-source DBOS Transact library.
 ---
 DBOS Enterprise Extensions add advanced durable execution features to the open-source (MIT-licensed) DBOS Transact library.
 They are distributed as a separate package under the [DBOS Conductor and Enterprise Extensions Software License](https://www.dbos.dev/conductor-license).
