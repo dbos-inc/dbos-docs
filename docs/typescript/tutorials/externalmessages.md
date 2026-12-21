@@ -1,6 +1,7 @@
 ---
 sidebar_position: 65
 title: Kafka Integration
+title_meta: Reliable Kafka Message Processing in TypeScript
 description: Process Kafka messages in Node.js and TypeScript with exactly-once semantics using DBOS durable workflows, with deduplication, ordering, and rate limits.
 ---
 

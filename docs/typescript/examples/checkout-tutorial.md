@@ -1,6 +1,7 @@
 ---
 sidebar_position: 1
 title: Fault-Tolerant Checkout
+title_meta: Fault-Tolerant Checkout with TypeScript & Fastify
 description: Build a fault-tolerant checkout in TypeScript with Fastify and DBOS that finishes every order after a crash, including inventory and payment.
 ---
 

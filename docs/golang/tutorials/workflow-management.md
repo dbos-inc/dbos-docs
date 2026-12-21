@@ -1,6 +1,7 @@
 ---
 sidebar_position: 50
 title: Workflow Management
+title_meta: Cancel, Resume & Fork Go Workflows
 description: List, visualize, cancel, resume, fork, and rewind Go durable workflows with DBOS, from code or the DBOS Console.
 ---
 

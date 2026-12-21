@@ -1,6 +1,7 @@
 ---
 sidebar_position: 112
 title: External Storage
+title_meta: Store Large Workflow Data in S3 with TypeScript
 description: Handle large files and datasets in TypeScript workflows by keeping them in Amazon S3 or another store and checkpointing only a reference with DBOS.
 toc_max_heading_level: 3
 ---

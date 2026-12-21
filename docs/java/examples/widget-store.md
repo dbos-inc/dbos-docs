@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Fault-Tolerant Checkout
+title_meta: Fault-Tolerant Checkout with Java & Spring Boot
 description: Build a fault-tolerant checkout in Java with Spring Boot and DBOS that finishes every order after a crash, including inventory and payment.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 150
 title: DBOS CLI
+title_meta: DBOS Python CLI Reference
 description: Command reference for the DBOS Python CLI, for listing, cancelling, resuming, and forking workflows, running migrations, and starting your app.
 ---
 

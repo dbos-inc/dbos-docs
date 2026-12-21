@@ -1,6 +1,7 @@
 ---
 sidebar_position: 25
 title: Transactions & Datasources
+title_meta: Exactly-Once Database Transactions in Go
 description: Run database transactions exactly once inside Go workflows with DBOS datasources, even if your program crashes and the workflow is recovered.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Workflow Retention Policies
+title_meta: Workflow Retention Policies in DBOS Conductor
 description: Control how long DBOS keeps completed workflow history in Postgres, and limit database disk usage, with time and row retention policies in DBOS Conductor.
 ---
 

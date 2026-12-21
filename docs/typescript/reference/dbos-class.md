@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: DBOS Lifecycle
+title_meta: DBOS Lifecycle API Reference for TypeScript
 description: API reference for the DBOS lifecycle in TypeScript, including how to configure, launch, migrate, and shut down a DBOS application.
 pagination_prev: null
 ---

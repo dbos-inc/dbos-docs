@@ -1,6 +1,7 @@
 ---
 sidebar_position: 110
 title: Testing Workflows
+title_meta: Testing Durable Workflows in Java
 description: Unit test DBOS workflows in Java by mocking DBOS with Mockito, without a database, and run integration tests with Spring Boot or Postgres.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 45
 title: Queues & Concurrency
+title_meta: TypeScript & Node.js Task Queues on Postgres
 description: Run Node.js and TypeScript background jobs on a Postgres-backed queue with DBOS, with concurrency limits, rate limits, priorities, and no Redis.
 toc_max_heading_level: 3
 ---

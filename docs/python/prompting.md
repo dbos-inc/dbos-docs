@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Develop with AI
+title_meta: Build Python Apps with AI Coding Agents
 description: Build durable Python applications with DBOS Agent Skills, Claude Code, Cursor, Codex, and other AI coding agents.
 ---
 

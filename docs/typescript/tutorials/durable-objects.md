@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Durable Objects
+title_meta: Durable Objects in TypeScript for Stateful AI Agents
 description: Build long-lived AI agents, user sessions, and other stateful entities in TypeScript with DBOS durable objects, which keep their state in Postgres.
 ---
 

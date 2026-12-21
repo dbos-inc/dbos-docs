@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: DBOS Methods & Variables
+title_meta: DBOS Python Methods API Reference
 description: API reference for the DBOS Python methods that start and manage workflows, send messages, publish events, sleep durably, and create schedules.
 ---
 

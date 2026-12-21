@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Scheduling Workflows
+title_meta: TypeScript & Node.js Cron Jobs
 description: Run Node.js and TypeScript cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
 ---
 

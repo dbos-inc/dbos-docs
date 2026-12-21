@@ -1,6 +1,7 @@
 ---
 sidebar_position: 130
 title: Testing Your App
+title_meta: Testing Durable Workflows in Python
 description: Test DBOS workflows and steps in Python with pytest, by mocking dependencies or running against a real database.
 ---
 

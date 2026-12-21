@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Communicating with Workflows
+title_meta: Java Workflow Messages, Events & Streams
 description: Send messages to running Java workflows, publish their progress, and stream their output to clients with DBOS messages, events, and streams.
 ---
 

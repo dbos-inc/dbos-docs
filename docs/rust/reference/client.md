@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: DBOS Client
+title_meta: DBOS Client API Reference for Rust
 description: API reference for the DBOS Client in Rust, used to enqueue, monitor, message, and manage durable workflows from another application.
 toc_max_heading_level: 3
 ---

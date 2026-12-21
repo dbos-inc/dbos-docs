@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Add DBOS To Your App
+title_meta: Add Durable Workflows to a Java App
 description: Add durable workflows to an existing Java application with the open-source DBOS library and Postgres, so interrupted work resumes after a crash.
 ---
 

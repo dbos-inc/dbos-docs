@@ -1,6 +1,7 @@
 ---
 sidebar_position: 110
 title: Sharding
+title_meta: Scale TypeScript Workflows with Sharded Postgres
 description: Scale TypeScript durable workflows beyond a single Postgres server by sharding the DBOS system database with Citus or PgDog.
 toc_max_heading_level: 3
 ---

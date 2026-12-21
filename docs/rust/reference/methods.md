@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: DBOS Methods & Functions
+title_meta: DBOS Rust Methods API Reference
 description: API reference for the DBOS Rust functions and methods that manage workflows, send messages, publish events, stream data, and sleep durably.
 toc_max_heading_level: 3
 ---

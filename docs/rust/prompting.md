@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Develop with AI
+title_meta: Build Rust Apps with AI Coding Agents
 description: Build durable Rust applications with DBOS Agent Skills and automatic workflow recovery.
 ---
 

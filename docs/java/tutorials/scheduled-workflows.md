@@ -1,6 +1,7 @@
 ---
 sidebar_position: 70
 title: Scheduled Workflows
+title_meta: Java Cron Jobs & Scheduled Workflows
 description: Run Java cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules that survive restarts.
 ---
 

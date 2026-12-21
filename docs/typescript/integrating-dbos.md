@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Add DBOS To Your App
+title_meta: Add Durable Workflows to a TypeScript App
 description: Add durable workflows to an existing Node.js or TypeScript application with the open-source DBOS library and Postgres.
 ---
 

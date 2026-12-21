@@ -1,6 +1,7 @@
 ---
 sidebar_position: 104
 title: Testing & Mocking
+title_meta: Testing Durable Workflows in TypeScript
 description: Test DBOS workflows and steps in TypeScript with Jest or Vitest, using unit tests with mocks or integration tests against a real database.
 ---
 

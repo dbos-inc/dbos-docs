@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Configuration
+title_meta: DBOS Rust Configuration Reference
 description: Configuration reference for DBOS in Rust, covering the Config and ClientConfig structs, environment variables, and DBOS Conductor settings.
 ---
 

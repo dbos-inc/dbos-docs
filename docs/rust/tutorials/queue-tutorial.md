@@ -1,6 +1,7 @@
 ---
 sidebar_position: 45
 title: Queues & Concurrency
+title_meta: Rust Task Queues on Postgres
 description: Run Rust background jobs on a Postgres-backed task queue with DBOS, with concurrency limits, rate limits, priorities, deduplication, and no Redis.
 toc_max_heading_level: 3
 ---

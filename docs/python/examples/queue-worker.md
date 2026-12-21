@@ -1,6 +1,7 @@
 ---
 sidebar_position: 35
 title: Queue Worker
+title_meta: Python Background Worker Service Example
 description: Run Python background tasks in a separate worker service that scales independently of your web server, using DBOS queues on Postgres.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 40
 title: Queues
+title_meta: Queues API Reference for TypeScript
 description: API reference for DBOS queues in TypeScript, including registering queues, enqueue options, and changing concurrency and rate limits at runtime.
 ---
 

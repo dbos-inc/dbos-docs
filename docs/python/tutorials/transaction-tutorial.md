@@ -1,6 +1,7 @@
 ---
 sidebar_position: 30
 title: Transactions & Datasources
+title_meta: Exactly-Once Database Transactions in Python
 description: Run database transactions exactly once inside Python workflows with DBOS datasources for PostgreSQL and SQLite, even if the process crashes.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 15
 title: Configuration
+title_meta: DBOS Python Configuration Reference
 description: Configuration reference for DBOS in Python, covering the Postgres database, DBOS Conductor, logging and tracing, schedulers, Kafka, and serialization.
 ---
 

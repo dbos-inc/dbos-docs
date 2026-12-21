@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Datasources
+title_meta: Datasources API Reference for Python
 description: API reference for DBOS datasources in Python, which run SQLAlchemy transactions inside durable workflows with exactly-once guarantees.
 ---
 

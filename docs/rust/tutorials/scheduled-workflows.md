@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Scheduling Workflows
+title_meta: Rust Cron Jobs & Scheduled Workflows
 description: Run Rust cron jobs on multiple servers without duplicate runs, and backfill missed runs, with DBOS schedules stored in Postgres.
 ---
 

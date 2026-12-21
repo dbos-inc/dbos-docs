@@ -1,6 +1,7 @@
 ---
 sidebar_position: 90
 title: Integrating with Kafka
+title_meta: Reliable Kafka Message Processing in Python
 description: Process Kafka messages in Python with exactly-once semantics by running a DBOS durable workflow per message, with ordering, batching, and consumer groups.
 ---
 

@@ -1,6 +1,7 @@
 ---
 sidebar_position: 60
 title: Workflow Management
+title_meta: Cancel, Resume & Fork Python Workflows
 description: List, inspect, cancel, resume, fork, and rewind Python durable workflows with DBOS, from code, the command line, or the DBOS Console.
 ---
 

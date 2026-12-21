@@ -1,6 +1,7 @@
 ---
 sidebar_position: 10
 title: Hacker News Research Agent
+title_meta: Build a Deep Research AI Agent in TypeScript
 description: Build a deep research AI agent in TypeScript that searches Hacker News, writes a report, and recovers from crashes, using DBOS durable workflows.
 ---
 

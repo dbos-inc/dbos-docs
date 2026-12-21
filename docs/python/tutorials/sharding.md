@@ -1,6 +1,7 @@
 ---
 sidebar_position: 135
 title: Sharding
+title_meta: Scale Python Workflows with Sharded Postgres
 description: Scale Python durable workflows beyond a single Postgres server by sharding the DBOS system database with Citus or PgDog.
 toc_max_heading_level: 3
 ---

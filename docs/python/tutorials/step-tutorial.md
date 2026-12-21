@@ -1,6 +1,7 @@
 ---
 sidebar_position: 20
 title: Steps
+title_meta: Python Workflow Steps & Automatic Retries
 description: Call APIs and LLMs reliably from Python workflows with DBOS steps, which save their results and retry failures with exponential backoff.
 ---
 
