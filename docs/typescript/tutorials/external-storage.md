@@ -31,10 +31,9 @@ import { S3Client } from "@aws-sdk/client-s3";
 DBOS.setConfig({
   name: "dbos-app",
   systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL,
-  conductorKey: process.env.DBOS_CONDUCTOR_KEY,
   externalStores: [new S3ExternalStore(new S3Client({}), "my-bucket", { prefix: "dbos" })],
 });
-await DBOS.launch();
+await DBOS.launch({ conductorKey: process.env.DBOS_CONDUCTOR_KEY });
 ```
 
 DBOS provides two stores, and you can also [write your own](#custom-stores):
