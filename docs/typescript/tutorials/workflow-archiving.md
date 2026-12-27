@@ -32,10 +32,9 @@ import { ParquetArchive } from "@dbos-inc/dbos-enterprise";
 DBOS.setConfig({
   name: "dbos-app",
   systemDatabaseUrl: process.env.DBOS_SYSTEM_DATABASE_URL,
-  conductorKey: process.env.DBOS_CONDUCTOR_KEY,
   workflowArchive: new ParquetArchive("s3://my-bucket/dbos-archive"),
 });
-await DBOS.launch();
+await DBOS.launch({ conductorKey: process.env.DBOS_CONDUCTOR_KEY });
 ```
 
 You must configure the archive in every process of your application.
