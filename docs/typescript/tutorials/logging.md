@@ -193,6 +193,40 @@ To record LLM-specific data—model, token usage, prompts—attach attributes to
 For the current endpoint and credentials, see the [Langfuse OpenTelemetry docs](https://langfuse.com/docs/opentelemetry/get-started).
 
 </TabItem>
+<TabItem value="langwatch" label="LangWatch">
+
+[LangWatch](https://langwatch.ai/) is an open-source platform to trace, evaluate, and test LLM apps and agents. It accepts OpenTelemetry over HTTP. Point an OTLP exporter at its endpoint, authenticated with your project API key:
+
+```typescript
+import { DBOS } from '@dbos-inc/dbos-sdk';
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
+
+// Set up your provider
+const sdk = new NodeSDK({
+  traceExporter: new OTLPTraceExporter({
+    // If you self-host LangWatch, use your own host
+    url: 'https://app.langwatch.ai/api/otel/v1/traces',
+    headers: { Authorization: `Bearer ${process.env.LANGWATCH_API_KEY}` },
+  }),
+});
+sdk.start();
+
+// Configure and launch DBOS
+DBOS.setConfig({
+  name: 'my-app',
+  applicationVersion: '0.1.0',
+  tracingEnabled: true,           // DBOS creates spans; your provider exports them
+  otelAttributeFormat: 'semconv', // emit dbos.* attribute names (recommended)
+});
+await DBOS.launch();
+```
+
+Each DBOS workflow becomes a LangWatch trace and each step a nested span.
+To record LLM-specific data (model, token usage, prompts), attach attributes to the current span from inside your steps (see [Adding custom attributes and events](#adding-custom-attributes-and-events) below).
+For the current endpoint and credentials, see the [LangWatch OpenTelemetry guide](https://langwatch.ai/docs/integration/opentelemetry/guide).
+
+</TabItem>
 </Tabs>
 
 :::tip
